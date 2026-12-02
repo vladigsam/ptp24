@@ -105,7 +105,8 @@ SYSTEM = """Ти си редактор на ПТП 24 – български н�
 def call_claude(cands, published):
     body = {
         'model': MODEL, 'max_tokens': 6000, 'system': SYSTEM,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6,
+                   'user_location': {'type': 'approximate', 'country': 'BG', 'timezone': 'Europe/Sofia'}}],
         'messages': [{'role': 'user', 'content':
             f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
             '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands) +
