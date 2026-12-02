@@ -145,6 +145,42 @@ def clean(it):
     except Exception:
         return None
 
+
+# ---------- Статични файлове за роботите (RSS, sitemap, предварително изобразена емисия) ----------
+def esc(x): return html.escape(str(x or ''), quote=True)
+
+def rfc822(i):
+    try:
+        t = dt.datetime.strptime(i['date'] + ' ' + (i.get('time') or '12:00'), '%Y-%m-%d %H:%M').replace(tzinfo=TZ)
+    except Exception:
+        t = NOW
+    return t.strftime('%a, %d %b %Y %H:%M:%S %z')
+
+def statics(items):
+    rss = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>',
+           '<title>ПТП 24 – катастрофи и пътни новини</title><link>https://ptp24.eu/</link>',
+           '<description>ПТП, катастрофи и съдебна хроника от цяла България, обновявани всеки час.</description><language>bg</language>',
+           f'<lastBuildDate>{NOW.strftime("%a, %d %b %Y %H:%M:%S %z")}</lastBuildDate>']
+    for i in items[:40]:
+        rss.append(f'<item><title>{esc(i["title"])}</title><link>https://ptp24.eu/#{esc(i["id"])}</link>'
+                   f'<guid isPermaLink="false">{esc(i["id"])}</guid><pubDate>{rfc822(i)}</pubDate>'
+                   f'<category>{esc(i["type"])}</category><category>{esc(i["region"])}</category>'
+                   f'<description>{esc(i["summary"])}</description></item>')
+    rss.append('</channel></rss>')
+    open(os.path.join(ROOT, 'rss.xml'), 'w', encoding='utf-8').write('\n'.join(rss))
+    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f' <url><loc>https://ptp24.eu/</loc><lastmod>{NOW.isoformat(timespec="seconds")}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>\n</urlset>\n')
+    ip = os.path.join(ROOT, 'index.html')
+    page = open(ip, encoding='utf-8').read()
+    cards = '\n'.join(
+        f'<article class="card" id="{esc(i["id"])}"><div class="kick"><span class="tag">{esc(i["type"])}</span>'
+        f'<span>{esc(i["region"])} · {esc(i["date"])} {esc(i.get("time",""))}</span></div>'
+        f'<h3>{esc(i["title"])}</h3><p>{esc(i["summary"])}</p></article>' for i in items[:30])
+    page2 = re.sub(r'<!--SEO-->.*?<!--/SEO-->', lambda m: '<!--SEO-->\n' + cards + '\n<!--/SEO-->', page, flags=re.S)
+    if page2 != page:
+        open(ip, 'w', encoding='utf-8').write(page2)
+
 def main():
     data = json.load(open(NEWS, encoding='utf-8'))
     items = data.get('items', [])
@@ -182,6 +218,10 @@ def main():
     data['items'] = items
     data['updated'] = NOW.isoformat(timespec='seconds')
     json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    try:
+        statics(items)
+    except Exception as e:
+        log('statics', e)
     log('добавени', added)
 
 if __name__ == '__main__':
