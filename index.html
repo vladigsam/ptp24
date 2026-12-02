@@ -106,6 +106,23 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .card details[open] summary{margin-bottom:6px}
 .empty{color:var(--mut);padding:20px 0}
 .toll{font-weight:700;color:var(--red2)}
+/* съдебна хроника */
+.court{margin-top:44px}
+.lede{margin:6px 0 0;color:var(--mut)}
+.tl{list-style:none;margin:0;padding:0 0 0 22px;border-left:3px solid var(--ink);display:grid;gap:26px}
+.tl li{position:relative;display:grid;gap:8px;max-width:860px}
+.tl li::before{content:"";position:absolute;left:-32px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--red)}
+.tl h3{font-size:22px}
+.tl p{margin:0}
+.stage{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--ln);border-radius:6px;padding:2px 8px;color:var(--ink);background:var(--soft)}
+/* ОДМВР карти */
+.odl li{display:grid;gap:6px;align-content:start;justify-content:stretch}
+.odl li a.n{font-weight:600;text-decoration:none}
+.odl li a.n:hover{text-decoration:underline}
+.odl li time{font-size:12.5px;color:var(--mut)}
+.odl li .lt{font-size:13.5px;color:var(--mut);text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.odl li .lt:hover{color:var(--blue)}
+.odl li .cnt{font-size:12.5px;font-weight:700;color:var(--red2)}
 /* експерти */
 .experts{background:var(--ink);color:var(--bg);margin-top:40px}
 .experts .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);padding-block:clamp(34px,5vw,64px)}
@@ -119,8 +136,8 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .btn:focus-visible,.share a:focus-visible,.share button:focus-visible,nav a:focus-visible,.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 /* ОДМВР */
 .od{padding-block:clamp(30px,4vw,56px)}
-.odl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin-top:16px;padding:0;list-style:none}
-.odl li{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.odl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin-top:16px;padding:0;list-style:none}
+.odl li{border:1px solid var(--ln);border-radius:10px;padding:12px 14px;font-size:15px}
 .odl li span{color:var(--mut);font-size:13px;white-space:nowrap}
 footer{border-top:3px solid var(--ink);padding-block:26px;font-size:14px;color:var(--mut)}
 footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
@@ -134,7 +151,7 @@ footer b{color:var(--ink)}
 <div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява всеки час</span><span class="clock" id="clock"></span></div></div>
 <header class="mast"><div class="wrap">
  <a class="logo" href="#"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
- <nav><a href="#emisia">Емисия</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a></nav>
+ <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a></nav>
 </div></header>
 <div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
 
@@ -155,6 +172,11 @@ footer b{color:var(--ink)}
  <div class="feedhd"><h2 id="feedtitle">Емисия</h2>
   <div class="filters" id="flt"></div></div>
  <div class="feed" id="feed"></div>
+</section>
+
+<section class="wrap court" id="sadebna">
+ <div class="feedhd"><div><h2>Съдебна хроника</h2><p class="lede">Развитие по делата за пътни произшествия – мерки, присъди, обжалвания.</p></div></div>
+ <ol class="tl" id="court"></ol>
 </section>
 
 <section class="experts" id="eksperti"><div class="wrap">
@@ -178,13 +200,12 @@ footer b{color:var(--ink)}
 
 <section class="wrap od" id="odmvr">
  <h2>ОДМВР по области</h2>
- <p class="src" style="font-size:15px;max-width:70ch">Следим съобщенията на 28-те областни дирекции на МВР, сводките на МВР за изминалото денонощие и регионалните медии.</p>
  <ul class="odl" id="odl"></ul>
 </section>
 </main>
 
 <footer><div class="wrap">
- <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>Новините са кратък преразказ на публикации в медиите и съобщения на МВР, с връзка към източника.</div>
+ <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България</div>
  <div>Автотехнически експертизи: <a href="https://ekspertizi.online/">ekspertizi.online</a><br>© <span id="yr"></span> ПТП 24</div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -216,24 +237,28 @@ let DATA={items:[]},REG=null,TYPE='Всички';
 function draw(){
  const it=DATA.items.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
  const L=it.find(n=>n.top)||it[0];
- if(L){document.getElementById('lead').innerHTML=`<div class="pic">${scene(L,1)}</div><div class="kick"><span class="tag">${esc(L.type)}</span><span>${fd(L.date)}, ${esc(L.time)}</span>${toll(L)}</div><h1 id="${esc(L.id)}">${esc(L.title)}</h1><p>${esc(L.summary)}</p>${L.expert?`<div class="exp"><b>Експертът обяснява</b>${esc(L.expert)}</div>`:''}<div class="src">Източник: ${srcs(L)}</div>${shareBar(L)}`}
+ if(L){document.getElementById('lead').innerHTML=`<div class="pic">${scene(L,1)}</div><div class="kick"><span class="tag">${esc(L.type)}</span><span>${fd(L.date)}, ${esc(L.time)}</span>${toll(L)}</div><h1 id="${esc(L.id)}">${esc(L.title)}</h1><p>${esc(L.summary)}</p>${L.expert?`<div class="exp"><b>Експертът обяснява</b>${esc(L.expert)}</div>`:''}<div class="src">${srcs(L)}</div>${shareBar(L)}`}
  document.getElementById('tkr').innerHTML=(it.concat(it)).map(n=>`<a href="#${esc(n.id)}">${esc(n.region)}: ${esc(n.title)}</a>`).join('');
  const cnt={};it.forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
  document.getElementById('map').innerHTML=R.map(r=>{const c=cnt[r[0]]||0;return `<button type="button" style="grid-column:${r[1]+1};grid-row:${r[2]+1}" data-r="${esc(r[0])}" data-n="${Math.min(c,3)}" aria-pressed="${REG===r[0]}" title="${esc(r[0])}: ${c} новини">${esc(short[r[0]]||r[0])}${c?`<b>${c}</b>`:''}</button>`}).join('');
  document.getElementById('mapnote').textContent=REG?`Избрана: ${REG}`:'';
  const types=['Всички',...new Set(it.map(n=>n.type))];
  document.getElementById('flt').innerHTML=types.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===TYPE}">${esc(t)}</button>`).join('')+(REG?`<button type="button" data-clear="1">× ${esc(REG)}</button>`:'');
- const f=it.filter(n=>n!==L).filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE));
+ const f=it.filter(n=>n!==L&&n.type!=='Съдебна хроника').filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE));
  const shown=REG||TYPE!=='Всички'?it.filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE)):f;
  document.getElementById('feedtitle').textContent=REG?`Емисия – ${REG}`:'Емисия';
- document.getElementById('feed').innerHTML=shown.length?shown.map(n=>`<article class="card" id="${esc(n.id)}"><div class="thumb">${scene(n)}</div><div class="kick"><span class="tag ${n.type==='ПТП'?'':'g'}">${esc(n.type)}</span><span>${fd(n.date)}, ${esc(n.time)}</span>${toll(n)}</div><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details><div class="src">Източник: ${srcs(n)}</div>${shareBar(n)}</article>`).join(''):'<p class="empty">Няма новини по избрания филтър.</p>';
+ document.getElementById('feed').innerHTML=shown.length?shown.map(n=>`<article class="card" id="${esc(n.id)}"><div class="thumb">${scene(n)}</div><div class="kick"><span class="tag ${n.type==='ПТП'?'':'g'}">${esc(n.type)}</span><span>${fd(n.date)}, ${esc(n.time)}</span>${toll(n)}</div><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details><div class="src">${srcs(n)}</div>${shareBar(n)}</article>`).join(''):'<p class="empty">Няма новини по избрания филтър.</p>';
+ const C=it.filter(n=>n.type==='Съдебна хроника'&&(!REG||n.region===REG));
+ document.getElementById('court').innerHTML=C.length?C.map(n=>`<li id="${esc(n.id)}"><div class="kick"><span>${fd(n.date)}</span>${n.case?`<span class="stage">${esc(n.case)}</span>`:''}${toll(n)}</div><h3>${esc(n.title)}</h3><div class="src" style="font-size:14.5px">${esc(n.region)} · ${esc(n.place)}</div><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details><div class="src">${srcs(n)}</div>${shareBar(n)}</li>`).join(''):'<li class="empty">Няма съдебни новини за избраната област.</li>';
+ const OD=DATA.odmvr||{};
+ document.getElementById('odl').innerHTML=R.map(r=>{const o=OD[r[0]]||{},c=cnt[r[0]]||0,nm=r[0]==='София (столица)'?'СДВР – София':'ОДМВР – '+(r[0]==='София област'?'София (област)':r[0]);
+  return `<li>${o.site?`<a class="n" href="${esc(o.site)}" target="_blank" rel="noopener">${esc(nm)}</a>`:`<b>${esc(nm)}</b>`}${c?`<span class="cnt">${c} ${c===1?'новина':'новини'} в ПТП 24</span>`:''}${o.last?`<time datetime="${esc(o.last.date)}">${fd(o.last.date)}</time><a class="lt" href="${esc(o.last.url)}" target="_blank" rel="noopener">${esc(o.last.title)}</a>`:''}</li>`}).join('');
  const s=DATA.stats;if(s){document.getElementById('stats').innerHTML=`<div><b>${nf(s.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(s.killed)}</b><span>загинали</span></div><div><b>${nf(s.injured)}</b><span>ранени</span></div>`;
   document.getElementById('statsrc').innerHTML=`${esc(s.label)} · <a href="${esc(s.source.url)}" target="_blank" rel="noopener">${esc(s.source.name)}</a>`}
 }
-document.getElementById('odl').innerHTML=R.map(r=>`<li>${r[0]==='София (столица)'?'СДВР – София':'ОДМВР – '+esc(r[0]==='София област'?'София (област)':r[0])}</li>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.r){REG=REG===b.dataset.r?null:b.dataset.r;draw();document.getElementById('emisia').scrollIntoView({behavior:'smooth'})}
- else if(b.dataset.t){TYPE=b.dataset.t;draw()}
+ else if(b.dataset.t){if(b.dataset.t==='Съдебна хроника'){document.getElementById('sadebna').scrollIntoView({behavior:'smooth'});return}TYPE=b.dataset.t;draw()}
  else if(b.dataset.clear){REG=null;draw()}
  else if(b.dataset.copy){const t=document.getElementById('toast');navigator.clipboard.writeText(b.dataset.copy).then(()=>{t.textContent='Линкът е копиран'},()=>{t.textContent=b.dataset.copy});t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}});
 const ck=()=>{const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('bg-BG',{weekday:'long',day:'numeric',month:'long'})+', '+d.toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'})};ck();setInterval(ck,30000);
