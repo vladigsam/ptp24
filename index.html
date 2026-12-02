@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПТП 24 – катастрофи и пътни новини от цяла България</title>
+<meta name="description" content="ПТП 24 – всички катастрофи и пътни новини от 28-те области на България, обновявани всеки час. Сводки на ОДМВР, експертни коментари на вещи лица и автоексперти.">
+<link rel="canonical" href="https://ptp24.eu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ПТП 24">
+<meta property="og:title" content="ПТП 24 – катастрофите в България, обновявани всеки час">
+<meta property="og:description" content="Новини за ПТП по области, сводки на ОДМВР и коментари на вещи лица.">
+<meta property="og:url" content="https://ptp24.eu/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: бърз, ясен, сериозен – като спешна новинарска емисия, без жълтина
+   IDEA: денонощна дежурна стая – тикер с последни, водеща новина, карта на страната с броя случаи по области
+   PICTURE: плочкова карта на 28-те области (ОДМВР), която свети според броя новини и филтрира емисията
+   COLOUR and TYPE: бяла хартия, черно мастило, сигнално червено #e10600 за „на живо“; PT Serif за заглавия, Golos Text за текст
+   LAYOUT: червена лента с часа и тикер, водеща новина + карта, емисия в колони, експерти, сводка, подвал */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1113);--ink:light-dark(#111315,#eceef0);--mut:light-dark(#5b6168,#9aa1a8);
+--ln:light-dark(#e4e4e0,#262a2f);--soft:light-dark(#f4f4f1,#171a1d);--red:#e10600;--red2:light-dark(#b30500,#ff4a40);--blue:light-dark(#0b4fd6,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Golos Text",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:"PT Serif",Georgia,serif;font-weight:700;line-height:1.12;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3vw,36px)}
+/* горна лента */
+.bar{background:var(--red);color:#fff;font-size:14px}
+.bar .wrap{display:flex;gap:16px;align-items:center;min-height:38px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.clock{margin-left:auto;white-space:nowrap;opacity:.95}
+/* мастхед */
+.mast{border-bottom:3px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:10}
+.mast .wrap{display:flex;align-items:center;gap:18px;padding-block:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo b{font-family:"PT Serif",Georgia,serif;font-size:34px;letter-spacing:-.02em;line-height:1}
+.logo b i{font-style:normal;color:var(--red)}
+.logo span{font-size:13px;color:var(--mut);line-height:1.25;max-width:150px}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+.tick{border-bottom:1px solid var(--ln);overflow:hidden;white-space:nowrap}
+.tick .wrap{display:flex;align-items:center;gap:14px;min-height:42px}
+.tick em{font-style:normal;font-weight:700;color:var(--red2);flex:none;font-size:14px}
+.tkv{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.tkr{display:inline-flex;gap:40px;animation:run 60s linear infinite;font-size:15px}
+.tkr a{text-decoration:none}.tkr a:hover{text-decoration:underline}
+@keyframes run{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tkr,.dot{animation:none}}
+/* водеща + карта */
+.top{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,3vw,40px);padding-block:clamp(22px,3vw,36px)}
+@media(max-width:900px){.top{grid-template-columns:1fr}}
+.lead{display:grid;gap:14px;align-content:start}
+.pic{aspect-ratio:16/8;border-radius:14px;background:#1d2126;position:relative;overflow:hidden}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.kick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.tag{background:var(--red);color:#fff;font-weight:700;font-size:12.5px;padding:3px 8px;border-radius:5px}
+.tag.g{background:var(--ink);color:var(--bg)}
+.lead h1{font-size:clamp(28px,3.6vw,44px)}
+.lead p{margin:0;font-size:17.5px}
+.exp{border-left:4px solid var(--red);background:var(--soft);padding:12px 14px;border-radius:0 10px 10px 0;font-size:15.5px}
+.exp b{display:block;font-size:13px;color:var(--red2);margin-bottom:2px}
+.src{font-size:14px;color:var(--mut)}
+.src a{color:var(--blue)}
+.share{display:flex;gap:8px;flex-wrap:wrap}
+.share a,.share button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer}
+.share a:hover,.share button:hover{border-color:var(--ink)}
+/* карта */
+.mapbox{border:1px solid var(--ln);border-radius:14px;padding:18px;background:var(--soft);align-self:start}
+.mapbox h2{font-size:22px}
+.mapbox p{margin:6px 0 14px;color:var(--mut);font-size:14.5px}
+.bg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.bg button{aspect-ratio:1;border:0;border-radius:7px;font:inherit;font-size:clamp(9px,.95vw,11px);overflow:hidden;line-height:1.1;cursor:pointer;background:light-dark(#e3e4df,#24282d);color:var(--ink);display:grid;place-items:center;padding:2px;text-align:center;position:relative}
+.bg button b{display:block;font-size:clamp(12px,1.4vw,16px)}
+.bg button[data-n="1"]{background:#f6b3ad;color:#111}.bg button[data-n="2"]{background:#ef6a60;color:#fff}.bg button[data-n="3"]{background:var(--red);color:#fff}
+.bg button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}
+.bg button:focus-visible{outline:3px solid var(--blue)}
+.legend{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+/* сводка */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin-top:16px}
+.stats div{background:var(--bg);padding:12px}
+.stats b{display:block;font-family:"PT Serif",Georgia,serif;font-size:clamp(22px,2.4vw,30px);line-height:1.1}
+.stats span{font-size:13px;color:var(--mut)}
+.stats div:nth-child(2) b{color:var(--red2)}
+/* емисия */
+.feedhd{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-top:3px solid var(--ink);padding-top:14px;margin-bottom:16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px 26px}
+.card{display:grid;gap:8px;align-content:start;padding-bottom:20px;border-bottom:1px solid var(--ln)}
+.thumb{aspect-ratio:16/8;border-radius:10px;background:#1d2126;position:relative;overflow:hidden}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.card h3{font-size:21px}
+.card p{margin:0;color:var(--mut);font-size:15.5px}
+.card details summary{cursor:pointer;color:var(--blue);font-weight:500;font-size:14.5px;min-height:32px;padding-top:4px}
+.card details[open] summary{margin-bottom:6px}
+.empty{color:var(--mut);padding:20px 0}
+.toll{font-weight:700;color:var(--red2)}
+/* експерти */
+.experts{background:var(--ink);color:var(--bg);margin-top:40px}
+.experts .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);padding-block:clamp(34px,5vw,64px)}
+@media(max-width:860px){.experts .wrap{grid-template-columns:1fr}}
+.experts p{opacity:.85;max-width:60ch}
+.experts ul{padding:0;margin:16px 0 0;list-style:none;display:grid;gap:10px}
+.experts li{border-left:3px solid var(--red);padding-left:12px}
+.mic{display:grid;gap:12px;background:light-dark(#1b1e22,#e9ebed);color:light-dark(#fff,#111);border-radius:16px;padding:22px}
+.mic h3{font-size:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.btn:focus-visible,.share a:focus-visible,.share button:focus-visible,nav a:focus-visible,.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* ОДМВР */
+.od{padding-block:clamp(30px,4vw,56px)}
+.odl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin-top:16px;padding:0;list-style:none}
+.odl li{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.odl li span{color:var(--mut);font-size:13px;white-space:nowrap}
+footer{border-top:3px solid var(--ink);padding-block:26px;font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+footer b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){.logo b{font-size:28px}nav a{padding:8px 9px;font-size:14px}.stats b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява всеки час</span><span class="clock" id="clock"></span></div></div>
+<header class="mast"><div class="wrap">
+ <a class="logo" href="#"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
+ <nav><a href="#emisia">Емисия</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a></nav>
+</div></header>
+<div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
+
+<main>
+<section class="wrap top">
+ <article class="lead" id="lead"></article>
+ <aside class="mapbox" id="karta">
+  <h2>Катастрофите по области</h2>
+  <p>28-те области и техните ОДМВР. Изберете област, за да видите само нейните новини.</p>
+  <div class="bg" id="map" role="group" aria-label="Области"></div>
+  <div class="legend"><span><i style="background:light-dark(#e3e4df,#24282d)"></i>няма</span><span><i style="background:#f6b3ad"></i>1</span><span><i style="background:#ef6a60"></i>2</span><span><i style="background:#e10600"></i>3+</span><span id="mapnote"></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="src" id="statsrc" style="margin-top:8px"></div>
+ </aside>
+</section>
+
+<section class="wrap" id="emisia">
+ <div class="feedhd"><h2 id="feedtitle">Емисия</h2>
+  <div class="filters" id="flt"></div></div>
+ <div class="feed" id="feed"></div>
+</section>
+
+<section class="experts" id="eksperti"><div class="wrap">
+ <div>
+  <h2>Експертите обясняват</h2>
+  <p>Всяка новина завършва с бележка какво изследва автотехническата експертиза в подобен случай. Каним вещи лица, автоексперти, пътни полицаи и юристи на интервю за най-обсъжданите произшествия.</p>
+  <ul>
+   <li>Можеше ли водачът да спре навреме?</li>
+   <li>Как се определя скоростта по следите и деформациите?</li>
+   <li>Какво значи „несъобразена скорост“ при мъгла и поледица?</li>
+   <li>Как се изчислява щетата и кой я плаща?</li>
+  </ul>
+ </div>
+ <div class="mic">
+  <h3>Вие сте вещо лице или автоексперт?</h3>
+  <p style="margin:0;opacity:.85">Станете експерт-коментатор на ПТП 24. Изпращаме ви въпросите, вие отговаряте писмено или в кратко видео – с името и професията ви под всяко интервю.</p>
+  <a class="btn" href="mailto:redakcia@ptp24.eu?subject=%D0%95%D0%BA%D1%81%D0%BF%D0%B5%D1%80%D1%82-%D0%BA%D0%BE%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%82%D0%BE%D1%80%20%D0%BD%D0%B0%20%D0%9F%D0%A2%D0%9F%2024">Пишете ни: redakcia@ptp24.eu</a>
+  <p style="margin:0;font-size:14px;opacity:.7">Имате снимка или видео от произшествие? Изпратете ги на същия адрес.</p>
+ </div>
+</div></section>
+
+<section class="wrap od" id="odmvr">
+ <h2>ОДМВР по области</h2>
+ <p class="src" style="font-size:15px;max-width:70ch">Следим съобщенията на 28-те областни дирекции на МВР, сводките на МВР за изминалото денонощие и регионалните медии.</p>
+ <ul class="odl" id="odl"></ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>Новините са кратък преразказ на публикации в медиите и съобщения на МВР, с връзка към източника.</div>
+ <div>Автотехнически експертизи: <a href="https://ekspertizi.online/">ekspertizi.online</a><br>© <span id="yr"></span> ПТП 24</div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const R=[['Видин',0,0],['Монтана',1,0],['Враца',2,0],['Плевен',3,0],['Велико Търново',4,0],['Русе',5,0],['Разград',6,0],['Силистра',7,0],['Добрич',8,0],
+['София (столица)',1,1],['София област',2,1],['Ловеч',3,1],['Габрово',4,1],['Търговище',5,1],['Шумен',6,1],['Варна',7,1],
+['Кюстендил',0,2],['Перник',1,2],['Пазарджик',2,2],['Пловдив',3,2],['Стара Загора',4,2],['Сливен',5,2],['Ямбол',6,2],['Бургас',7,2],
+['Благоевград',1,3],['Смолян',2,3],['Кърджали',3,3],['Хасково',4,3]];
+const short={'Монтана':'Монт.','Плевен':'Плевен','Велико Търново':'В.Търн.','Разград':'Разгр.','Силистра':'Силис.','Добрич':'Добрич','София (столица)':'София','София област':'Соф.обл.','Габрово':'Габр.','Търговище':'Търг.','Кюстендил':'Кюст.','Пазарджик':'Пазар.','Пловдив':'Пловд.','Стара Загора':'Ст.Заг.','Благоевград':'Благ.','Смолян':'Смолян','Кърджали':'Кърдж.','Хасково':'Хаск.'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'];
+const fd=d=>{const p=String(d).split('-');return p.length===3?`${+p[2]} ${MON[+p[1]-1]} ${p[0]}`:esc(d)};
+const nf=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+/* пиктограми */
+const ICON={
+truck:`<rect x="60" y="70" width="150" height="62" rx="6" fill="#e9ecef"/><rect x="210" y="88" width="52" height="44" rx="6" fill="#e10600"/><rect x="222" y="94" width="28" height="16" rx="3" fill="#1d2126" opacity=".7"/>`,
+car:`<path d="M70 120 L95 86 Q102 78 115 78 H200 Q212 78 220 88 L245 120 Z" fill="#e9ecef"/><rect x="62" y="112" width="190" height="26" rx="10" fill="#e10600"/><path d="M110 88 H150 V112 H96 Z M160 88 H205 L222 112 H160 Z" fill="#1d2126" opacity=".55"/>`,
+bus:`<rect x="55" y="66" width="210" height="70" rx="12" fill="#e9ecef"/><g fill="#1d2126" opacity=".55"><rect x="68" y="78" width="30" height="24" rx="3"/><rect x="106" y="78" width="30" height="24" rx="3"/><rect x="144" y="78" width="30" height="24" rx="3"/><rect x="182" y="78" width="30" height="24" rx="3"/><rect x="222" y="78" width="32" height="32" rx="3"/></g><rect x="55" y="120" width="210" height="6" fill="#e10600"/>`,
+gavel:`<g transform="rotate(-30 160 100)"><rect x="110" y="62" width="90" height="34" rx="6" fill="#e9ecef"/><rect x="150" y="94" width="12" height="70" rx="4" fill="#e10600"/></g><rect x="95" y="140" width="130" height="10" rx="3" fill="#e9ecef"/>`,
+pileup:`<g fill="#e9ecef"><rect x="40" y="92" width="70" height="34" rx="8"/><rect x="108" y="84" width="70" height="34" rx="8" transform="rotate(-8 143 101)"/><rect x="176" y="92" width="70" height="34" rx="8" transform="rotate(10 211 109)"/></g><g fill="#e10600"><rect x="40" y="118" width="70" height="8" rx="3"/><rect x="246" y="96" width="40" height="30" rx="6"/></g>`};
+const scene=(n,big)=>`<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="160" fill="#1d2126"/><rect y="138" width="320" height="22" fill="#2b3036"/><g stroke="#fff" stroke-width="3" stroke-dasharray="18 14" opacity=".55"><path d="M0 149H320"/></g>${ICON[n.icon]||ICON.car}<circle cx="290" cy="26" r="${big?9:7}" fill="#e10600"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle><text x="16" y="30" fill="#fff" font-family="Golos Text,system-ui,sans-serif" font-size="${big?15:14}" font-weight="700">${esc(n.region).toUpperCase()}</text><text x="16" y="50" fill="#c9ced3" font-family="Golos Text,system-ui,sans-serif" font-size="12">${esc(n.place)}</text></svg>`;
+const toll=n=>{const a=[];if(n.killed)a.push(n.killed===1?'1 загинал':`${n.killed} загинали`);if(n.injured)a.push(n.injured===1?'1 ранен':`${n.injured} ранени`);return a.length?`<span class="toll">${a.join(', ')}</span>`:''};
+const srcs=n=>(n.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="nofollow noopener">${esc(s.name)}</a>`).join(', ');
+const shareBar=n=>{const u=encodeURIComponent('https://ptp24.eu/#'+n.id),t=encodeURIComponent(n.title);
+ return `<div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a><a href="viber://forward?text=${t}%20${u}">Viber</a><a href="https://x.com/intent/post?text=${t}&url=${u}" target="_blank" rel="noopener">X</a><button type="button" data-copy="https://ptp24.eu/#${esc(n.id)}">Копирай линка</button></div>`};
+let DATA={items:[]},REG=null,TYPE='Всички';
+function draw(){
+ const it=DATA.items.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ const L=it.find(n=>n.top)||it[0];
+ if(L){document.getElementById('lead').innerHTML=`<div class="pic">${scene(L,1)}</div><div class="kick"><span class="tag">${esc(L.type)}</span><span>${fd(L.date)}, ${esc(L.time)}</span>${toll(L)}</div><h1 id="${esc(L.id)}">${esc(L.title)}</h1><p>${esc(L.summary)}</p>${L.expert?`<div class="exp"><b>Експертът обяснява</b>${esc(L.expert)}</div>`:''}<div class="src">Източник: ${srcs(L)}</div>${shareBar(L)}`}
+ document.getElementById('tkr').innerHTML=(it.concat(it)).map(n=>`<a href="#${esc(n.id)}">${esc(n.region)}: ${esc(n.title)}</a>`).join('');
+ const cnt={};it.forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
+ document.getElementById('map').innerHTML=R.map(r=>{const c=cnt[r[0]]||0;return `<button type="button" style="grid-column:${r[1]+1};grid-row:${r[2]+1}" data-r="${esc(r[0])}" data-n="${Math.min(c,3)}" aria-pressed="${REG===r[0]}" title="${esc(r[0])}: ${c} новини">${esc(short[r[0]]||r[0])}${c?`<b>${c}</b>`:''}</button>`}).join('');
+ document.getElementById('mapnote').textContent=REG?`Избрана: ${REG}`:'';
+ const types=['Всички',...new Set(it.map(n=>n.type))];
+ document.getElementById('flt').innerHTML=types.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===TYPE}">${esc(t)}</button>`).join('')+(REG?`<button type="button" data-clear="1">× ${esc(REG)}</button>`:'');
+ const f=it.filter(n=>n!==L).filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE));
+ const shown=REG||TYPE!=='Всички'?it.filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE)):f;
+ document.getElementById('feedtitle').textContent=REG?`Емисия – ${REG}`:'Емисия';
+ document.getElementById('feed').innerHTML=shown.length?shown.map(n=>`<article class="card" id="${esc(n.id)}"><div class="thumb">${scene(n)}</div><div class="kick"><span class="tag ${n.type==='ПТП'?'':'g'}">${esc(n.type)}</span><span>${fd(n.date)}, ${esc(n.time)}</span>${toll(n)}</div><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details><div class="src">Източник: ${srcs(n)}</div>${shareBar(n)}</article>`).join(''):'<p class="empty">Няма новини по избрания филтър.</p>';
+ const s=DATA.stats;if(s){document.getElementById('stats').innerHTML=`<div><b>${nf(s.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(s.killed)}</b><span>загинали</span></div><div><b>${nf(s.injured)}</b><span>ранени</span></div>`;
+  document.getElementById('statsrc').innerHTML=`${esc(s.label)} · <a href="${esc(s.source.url)}" target="_blank" rel="noopener">${esc(s.source.name)}</a>`}
+}
+document.getElementById('odl').innerHTML=R.map(r=>`<li>${r[0]==='София (столица)'?'СДВР – София':'ОДМВР – '+esc(r[0]==='София област'?'София (област)':r[0])}</li>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r){REG=REG===b.dataset.r?null:b.dataset.r;draw();document.getElementById('emisia').scrollIntoView({behavior:'smooth'})}
+ else if(b.dataset.t){TYPE=b.dataset.t;draw()}
+ else if(b.dataset.clear){REG=null;draw()}
+ else if(b.dataset.copy){const t=document.getElementById('toast');navigator.clipboard.writeText(b.dataset.copy).then(()=>{t.textContent='Линкът е копиран'},()=>{t.textContent=b.dataset.copy});t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}});
+const ck=()=>{const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('bg-BG',{weekday:'long',day:'numeric',month:'long'})+', '+d.toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'})};ck();setInterval(ck,30000);
+document.getElementById('yr').textContent=new Date().getFullYear();
+const load=()=>fetch('novini/news.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{DATA=j;draw()}).catch(()=>{document.getElementById('feed').innerHTML='<p class="empty">Новините не могат да се заредят в момента.</p>'});
+load();setInterval(load,10*60*1000);
+}
+</script>
+</body>
+</html>
