@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ПТП 24 – ежечасно обхождане: ОДМВР (пътни съобщения) + новини и съдебни дела за ПТП.
 Без външни библиотеки. Claude API се вика само когато има нови заглавия."""
-import json, os, re, sys, html, hashlib, urllib.request, urllib.parse, datetime as dt
+import json, os, re, sys, html, hashlib, urllib.request, urllib.error, urllib.parse, datetime as dt
 from zoneinfo import ZoneInfo
 from xml.etree import ElementTree as ET
 
@@ -47,8 +47,13 @@ def odmvr():
                 title = re.sub(r'\s+', ' ', title)
                 if len(title) < 20 or not ROAD.search(title) or NOT_ROAD.search(title):
                     continue
-                tail = page[m.end(): m.end() + 600]
-                d = DATE_RE.search(tail) or DATE_RE.search(page[max(0, m.start() - 600): m.start()])
+                after = DATE_RE.search(page[m.end(): m.end() + 600])
+                seg = page[max(0, m.start() - 600): m.start()]
+                before = list(DATE_RE.finditer(seg))
+                db = before[-1] if before else None
+                da = (len(seg) - db.end()) if db else 10**6   # разстояние до датата преди връзката
+                dafter = after.start() if after else 10**6
+                d = db if da <= dafter else after
                 date = f'{d.group(3)}-{MONTHS[d.group(2)]:02d}-{int(d.group(1)):02d}' if d else ''
                 url = urllib.parse.urljoin('https://www.mvr.bg/', m.group(1))
                 if not best or date > best['date']:
@@ -109,8 +114,12 @@ def call_claude(cands, published):
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
         headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
                  'content-type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        res = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            res = json.load(r)
+    except urllib.error.HTTPError as e:
+        log('Claude HTTP', e.code, e.read().decode('utf-8', 'replace')[:1500])
+        raise
     text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
     m = re.search(r'\[.*\]', text, re.S)
     log('usage', res.get('usage'))
