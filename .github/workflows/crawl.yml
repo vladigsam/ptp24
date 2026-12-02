@@ -51,7 +51,7 @@ jobs:
         run: |
           git config user.name "ptp24-bot"
           git config user.email "ptp24-bot@users.noreply.github.com"
-          git add novini/news.json
+          git add novini/news.json rss.xml sitemap.xml index.html
           git diff --cached --quiet && echo "няма промени" && exit 0
           git commit -m "Новини $(TZ=Europe/Sofia date '+%Y-%m-%d %H:%M')"
           git push
