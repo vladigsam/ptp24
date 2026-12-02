@@ -123,7 +123,7 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .odl li time{font-size:12.5px;color:var(--mut)}
 .odl li .lt{font-size:13.5px;color:var(--mut);text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .odl li .lt:hover{color:var(--blue)}
-.odl li .cnt{font-size:12.5px;font-weight:700;color:var(--red2)}
+.odl li .cnt{font-size:13.5px;font-weight:600;color:var(--red2);text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.odl li .cnt:hover{text-decoration:underline}.odl li .cnt small{font-weight:400;color:var(--mut)}
 /* експерти */
 .experts{background:var(--ink);color:var(--bg);margin-top:40px}
 .experts .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);padding-block:clamp(34px,5vw,64px)}
@@ -254,7 +254,7 @@ function draw(){
  document.getElementById('court').innerHTML=C.length?C.map(n=>`<li id="${esc(n.id)}"><div class="kick"><span>${fd(n.date)}</span>${n.case?`<span class="stage">${esc(n.case)}</span>`:''}${toll(n)}</div><h3>${hl(n)}</h3><div class="src" style="font-size:14.5px">${esc(n.region)} · ${esc(n.place)}</div><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details>${shareBar(n)}</li>`).join(''):'<li class="empty">Няма съдебни новини за избраната област.</li>';
  const OD=DATA.odmvr||{};
  document.getElementById('odl').innerHTML=R.map(r=>{const o=OD[r[0]]||{},c=cnt[r[0]]||0,nm=r[0]==='София (столица)'?'СДВР – София':'ОДМВР – '+(r[0]==='София област'?'София (област)':r[0]);
-  return `<li>${o.site?`<a class="n" href="${esc(o.site)}" target="_blank" rel="noopener">${esc(nm)}</a>`:`<b>${esc(nm)}</b>`}${c?`<span class="cnt">${c} ${c===1?'новина':'новини'} в ПТП 24</span>`:''}${o.last?`<time datetime="${esc(o.last.date)}">${fd(o.last.date)}</time><a class="lt" href="${esc(o.last.url)}" target="_blank" rel="noopener">${esc(o.last.title)}</a>`:''}</li>`}).join('');
+  return `<li>${o.site?`<a class="n" href="${esc(o.site)}" target="_blank" rel="noopener">${esc(nm)}</a>`:`<b>${esc(nm)}</b>`}${(()=>{const m=it.filter(n=>n.region===r[0]).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];return m?`<a class="cnt" href="#${esc(m.id)}">${esc(m.title)}${c>1?` <small>(+${c-1})</small>`:''}</a>`:''})()}${o.last?`<time datetime="${esc(o.last.date)}">${fd(o.last.date)}</time><a class="lt" href="${esc(o.last.url)}" target="_blank" rel="noopener">${esc(o.last.title)}</a>`:''}</li>`}).join('');
  const s=DATA.stats;if(s){document.getElementById('stats').innerHTML=`<div><b>${nf(s.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(s.killed)}</b><span>загинали</span></div><div><b>${nf(s.injured)}</b><span>ранени</span></div>`;
   document.getElementById('statsrc').innerHTML=`${esc(s.label)} · <a href="${esc(s.source.url)}" target="_blank" rel="noopener">${esc(s.source.name)}</a>`}
 }
