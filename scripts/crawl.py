@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""ПТП 24 – ежечасно обхождане: ОДМВР (пътни съобщения) + новини и съдебни дела за ПТП.
+Без външни библиотеки. Claude API се вика само когато има нови заглавия."""
+import json, os, re, sys, html, hashlib, urllib.request, urllib.parse, datetime as dt
+from zoneinfo import ZoneInfo
+from xml.etree import ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NEWS = os.path.join(ROOT, 'novini', 'news.json')
+TZ = ZoneInfo('Europe/Sofia')
+NOW = dt.datetime.now(TZ)
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'}
+MODEL = os.environ.get('PTP24_MODEL', 'claude-sonnet-5-5')
+TOKEN = os.environ.get('ANTHROPIC_ACCESS_TOKEN', '')
+MAX_ITEMS = 80
+
+SLUGS = {'Благоевград':'blagoevgrad','Бургас':'burgas','Варна':'varna','Велико Търново':'veliko-tarnovo','Видин':'vidin','Враца':'vratza','Габрово':'gabrovo','Добрич':'dobrich','Кърджали':'kardjali','Кюстендил':'kustendil','Ловеч':'lovech','Монтана':'montana','Пазарджик':'pazardjik','Перник':'pernik','Плевен':'pleven','Пловдив':'plovdiv','Разград':'razgrad','Русе':'ruse','Силистра':'silistra','Сливен':'sliven','Смолян':'smolyan','София област':'sofia','Стара Загора':'stara-zagora','Търговище':'targovishte','Хасково':'haskovo','Шумен':'shumen','Ямбол':'yambol','София (столица)':'sdvr'}
+REGIONS = list(SLUGS)
+TYPES = {'ПТП', 'Съдебна хроника', 'Анализ'}
+ICONS = {'car', 'truck', 'bus', 'pileup', 'gavel'}
+MONTHS = {'Януари':1,'Февруари':2,'Март':3,'Април':4,'Май':5,'Юни':6,'Юли':7,'Август':8,'Септември':9,'Октомври':10,'Ноември':11,'Декември':12}
+ROAD = re.compile(r'ПТП|катастроф|пътнотранспорт|пътна полиция|пострада|пешеход|водач|шофьор|мотоцикл|велосипед|блъсна|самокат|скорост|дрогиран|промил|дрифт|гуми|организация(та)? на движение|движението по|на пътя|път I|път II|магистрал|АМ „|пътни|пътен', re.I)
+NOT_ROAD = re.compile(r'регистрац|регистрационн|самоличност', re.I)
+QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пешеходец', 'тежка катастрофа магистрала',
+           'присъда катастрофа шофьор', 'съд причинил смърт катастрофа', 'катастрофа обвинение шофьор']
+
+def get(url, timeout=25):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode('utf-8', 'replace')
+
+def log(*a): print(*a, file=sys.stderr, flush=True)
+
+# ---------- ОДМВР ----------
+A_RE = re.compile(r'<a[^>]+href="([^"]*?/(?:%D0%BD%D0%BE%D0%B2%D0%B8%D0%BD%D0%B8|новини)/(\d+))"[^>]*>(.*?)</a>', re.S | re.I)
+DATE_RE = re.compile(r'(\d{1,2}) (' + '|'.join(MONTHS) + r') (20\d\d)')
+
+def odmvr():
+    out = {}
+    for reg, slug in SLUGS.items():
+        rec = {'site': f'https://www.mvr.bg/{slug}'}
+        try:
+            page = get(rec['site'])
+            best = None
+            for m in A_RE.finditer(page):
+                title = html.unescape(re.sub(r'<[^>]+>', '', m.group(3))).strip()
+                title = re.sub(r'\s+', ' ', title)
+                if len(title) < 20 or not ROAD.search(title) or NOT_ROAD.search(title):
+                    continue
+                tail = page[m.end(): m.end() + 600]
+                d = DATE_RE.search(tail) or DATE_RE.search(page[max(0, m.start() - 600): m.start()])
+                date = f'{d.group(3)}-{MONTHS[d.group(2)]:02d}-{int(d.group(1)):02d}' if d else ''
+                url = urllib.parse.urljoin('https://www.mvr.bg/', m.group(1))
+                if not best or date > best['date']:
+                    best = {'date': date, 'title': title[:160], 'url': url}
+            if best:
+                rec['last'] = best
+        except Exception as e:
+            log('ОДМВР', reg, e)
+            rec['_err'] = True
+        out[reg] = rec
+    return out
+
+# ---------- Кандидати от Google News RSS ----------
+def candidates(known_titles, known_urls):
+    seen, out = set(), []
+    for q in QUERIES:
+        url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': q + ' when:1d', 'hl': 'bg', 'gl': 'BG', 'ceid': 'BG:bg'})
+        try:
+            root = ET.fromstring(get(url))
+        except Exception as e:
+            log('RSS', q, e); continue
+        for it in root.iter('item'):
+            t = (it.findtext('title') or '').strip()
+            src = (it.findtext('source') or '').strip()
+            if src and t.endswith(' - ' + src):
+                t = t[: -len(src) - 3]
+            key = norm(t)
+            if not t or key in seen or key in known_titles:
+                continue
+            seen.add(key)
+            out.append({'title': t, 'source': src, 'published': it.findtext('pubDate') or ''})
+    return out[:30]
+
+def norm(s):
+    return re.sub(r'[^0-9a-zа-я]+', '', s.lower())[:80]
+
+# ---------- Claude ----------
+SYSTEM = """Ти си редактор на ПТП 24 – български новинарски сайт за пътнотранспортни произшествия и съдебни дела за ПТП, с бележка от автоексперт.
+Получаваш списък със заглавия от последните часове. Задачата:
+1. Избери само събития в България, които са ПТП (катастрофа, блъснат пешеходец/велосипедист, верижна катастрофа и т.н.) или развитие по съдебно/досъдебно производство за ПТП (мярка, обвинение, присъда, обжалване). Пропусни всичко друго (криминални новини без ПТП, политика, чужбина, реклами, общи кампании).
+2. Пропусни събитията от списъка „вече публикувани“. Обедини заглавия за едно и също събитие.
+3. За всяко избрано събитие провери с web_search и вземи фактите от поне един надежден източник. Ако не можеш да потвърдиш – пропусни го.
+4. Пиши на български, със свои думи (никога не копирай изречения от източника, най-много 8 поредни думи), неутрално, без сензация. Не посочвай имена на пострадали и загинали; на обвиняеми/осъдени – само инициали, ако са в източника. Не правиш правни изводи за вина. Не измисляй числа, места и часове – ако липсват, не ги пиши.
+5. „expert“ е 1–2 изречения: какво изследва автотехническата експертиза при такъв случай (механизъм, скорост, видимост, опасна зона, техническа възможност), без изводи за конкретната вина.
+Отговори САМО с JSON масив (може и празен []), всеки елемент:
+{"date":"YYYY-MM-DD","time":"HH:MM","region":<една от областите>,"place":"<място>","type":"ПТП"|"Съдебна хроника"|"Анализ","icon":"car"|"truck"|"bus"|"pileup"|"gavel","killed":<int>,"injured":<int>,"title":"<заглавие до 110 знака>","summary":"<2–4 изречения>","expert":"<1–2 изречения>","case":"<само за съдебна хроника: етап, напр. Присъда на първа инстанция>","sources":[{"name":"<медия>","url":"<пълен URL на статията>"}]}
+Области: """ + ', '.join(REGIONS) + '. За ПТП в столицата използвай „София (столица)“. icon: gavel за съдебна хроника; truck при тежкотоварен; bus при автобус; pileup при 3+ МПС; иначе car.'
+
+def call_claude(cands, published):
+    body = {
+        'model': MODEL, 'max_tokens': 6000, 'system': SYSTEM,
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6,
+                   'user_location': {'type': 'approximate', 'country': 'BG', 'timezone': 'Europe/Sofia'}}],
+        'messages': [{'role': 'user', 'content':
+            f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
+            '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands) +
+            '\n\nВече публикувани (не ги повтаряй):\n' + '\n'.join(f'- {t}' for t in published[:40])}]}
+    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
+        headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
+                 'content-type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        res = json.load(r)
+    text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
+    m = re.search(r'\[.*\]', text, re.S)
+    log('usage', res.get('usage'))
+    return json.loads(m.group(0)) if m else []
+
+def clean(it):
+    try:
+        if it.get('region') not in REGIONS or it.get('type') not in TYPES:
+            return None
+        if not re.fullmatch(r'20\d\d-\d\d-\d\d', it.get('date', '')):
+            return None
+        srcs = [s for s in it.get('sources', []) if re.match(r'https?://', s.get('url', '')) and s.get('name')]
+        if not srcs or not it.get('title') or not it.get('summary'):
+            return None
+        o = {k: it.get(k, '') for k in ('date', 'time', 'region', 'place', 'type', 'title', 'summary', 'expert', 'case')}
+        o['time'] = o['time'] if re.fullmatch(r'\d\d:\d\d', o['time'] or '') else ''
+        o['icon'] = it.get('icon') if it.get('icon') in ICONS else ('gavel' if o['type'] == 'Съдебна хроника' else 'car')
+        o['killed'] = max(0, int(it.get('killed') or 0)); o['injured'] = max(0, int(it.get('injured') or 0))
+        o['sources'] = [{'name': s['name'][:60], 'url': s['url']} for s in srcs[:3]]
+        o['title'] = o['title'][:140]
+        o['id'] = o['date'] + '-' + hashlib.sha1(o['sources'][0]['url'].encode()).hexdigest()[:8]
+        if not o['case']: o.pop('case')
+        return o
+    except Exception:
+        return None
+
+def main():
+    data = json.load(open(NEWS, encoding='utf-8'))
+    items = data.get('items', [])
+    od = odmvr()
+    old = data.get('odmvr', {})
+    for k, v in od.items():          # при грешка пазим старите данни
+        if v.pop('_err', False) and k in old:
+            od[k] = old[k]
+    data['odmvr'] = od
+    data['odmvr_checked'] = NOW.isoformat(timespec='seconds')
+
+    known_urls = {s['url'] for i in items for s in i.get('sources', [])}
+    known_titles = {norm(i['title']) for i in items}
+    cands = candidates(known_titles, known_urls)
+    log('кандидати', len(cands))
+    added = 0
+    if cands and TOKEN:
+        try:
+            for raw in call_claude(cands, [i['title'] for i in sorted(items, key=lambda x: x['date'], reverse=True)]):
+                o = clean(raw)
+                if not o or o['id'] in {i['id'] for i in items} or o['sources'][0]['url'] in known_urls or norm(o['title']) in known_titles:
+                    continue
+                items.append(o); added += 1
+        except Exception as e:
+            log('Claude', e)
+    elif cands:
+        log('няма ANTHROPIC_ACCESS_TOKEN – пропускам преразказа')
+
+    items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
+    items = items[:MAX_ITEMS]
+    for i in items: i.pop('top', None)
+    lead = next((i for i in items if i['type'] == 'ПТП' and i['date'] >= (NOW - dt.timedelta(days=2)).strftime('%Y-%m-%d') and (i['killed'] or i['injured'])), None) \
+        or next((i for i in items if i['type'] == 'ПТП'), items[0] if items else None)
+    if lead: lead['top'] = True
+    data['items'] = items
+    data['updated'] = NOW.isoformat(timespec='seconds')
+    json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    log('добавени', added)
+
+if __name__ == '__main__':
+    main()
