@@ -146,6 +146,48 @@ def clean(it):
         return None
 
 
+
+# ---------- Статистика 2026 от началото на годината (ежедневната справка на МВР) ----------
+YTD_PROMPT = ("Намери в интернет най-новата ежедневна справка на МВР (България) за пътнотранспортните произшествия "
+    "и данните ОТ НАЧАЛОТО НА ГОДИНАТА: брой тежки ПТП, загинали, ранени, и ако е посочено – загиналите за същия период на миналата година. "
+    "Използвай само числа, изрично посочени в справката на МВР или в медия, която я цитира (БТА, БНТ, БНР, Mediapool и др.). Не изчислявай и не предполагай. "
+    "Отговори САМО с JSON обект: {\"to_date\":\"YYYY-MM-DD\" (последният ден, който включват данните),"
+    "\"crashes\":<int>,\"killed\":<int>,\"injured\":<int>,\"killed_prev\":<int или null>,"
+    "\"source_name\":\"<медия или МВР>\",\"source_url\":\"<пълен URL>\"}")
+
+def ytd(prev):
+    """Веднъж на ден питаме Claude (с търсене) за данните на МВР от началото на годината."""
+    today = NOW.strftime('%Y-%m-%d')
+    if prev and prev.get('checked', '')[:10] == today:
+        return prev
+    body = {'model': MODEL, 'max_tokens': 1200,
+            'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 3}],
+            'messages': [{'role': 'user', 'content': f'Днес е {NOW:%Y-%m-%d} (София). ' + YTD_PROMPT}]}
+    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
+        headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
+                 'content-type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        res = json.load(r)
+    text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
+    m = re.search(r'\{.*\}', text, re.S)
+    if not m:
+        raise ValueError('няма JSON')
+    d = json.loads(m.group(0))
+    to = str(d.get('to_date', ''))
+    c, k, i = int(d['crashes']), int(d['killed']), int(d['injured'])
+    url = str(d.get('source_url', ''))
+    if not re.fullmatch(r'20\d\d-\d\d-\d\d', to) or to[:4] != today[:4] or not re.match(r'https?://', url):
+        raise ValueError(f'невалидни данни {d}')
+    if not (0 < k < 2000 and 0 < c < 20000 and 0 < i < 30000 and k < c):
+        raise ValueError(f'неправдоподобни числа {d}')
+    if prev and prev.get('year') == to[:4] and (to < prev['to_date'] or k < prev['killed'] or c < prev['crashes']):
+        raise ValueError(f'по-стари данни от наличните {d}')
+    kp = d.get('killed_prev')
+    return {'year': to[:4], 'to_date': to, 'crashes': c, 'killed': k, 'injured': i,
+            'killed_prev': int(kp) if isinstance(kp, (int, float)) and kp > 0 else None,
+            'source': {'name': str(d.get('source_name') or 'МВР')[:60], 'url': url},
+            'checked': NOW.isoformat(timespec='seconds')}
+
 # ---------- Статични файлове за роботите (RSS, sitemap, предварително изобразена емисия) ----------
 def esc(x): return html.escape(str(x or ''), quote=True)
 
@@ -191,6 +233,14 @@ def main():
             od[k] = old[k]
     data['odmvr'] = od
     data['odmvr_checked'] = NOW.isoformat(timespec='seconds')
+
+    if TOKEN:
+        prev = data.get('ytd')
+        try:
+            data['ytd'] = ytd(prev)
+        except Exception as e:
+            log('ytd', e)
+            if prev: prev['checked'] = NOW.isoformat(timespec='seconds')
 
     known_urls = {s['url'] for i in items for s in i.get('sources', [])}
     known_titles = {norm(i['title']) for i in items}
