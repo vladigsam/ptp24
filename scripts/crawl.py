@@ -2,6 +2,7 @@
 """ПТП 24 – ежечасно обхождане: ОДМВР (пътни съобщения) + новини и съдебни дела за ПТП.
 Без външни библиотеки. Claude API се вика само когато има нови заглавия."""
 import json, os, re, sys, html, hashlib, urllib.request, urllib.error, urllib.parse, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 from xml.etree import ElementTree as ET
 
@@ -22,7 +23,12 @@ MONTHS = {'Януари':1,'Февруари':2,'Март':3,'Април':4,'М�
 ROAD = re.compile(r'ПТП|катастроф|пътнотранспорт|пътна полиция|пострада|пешеход|водач|шофьор|мотоцикл|велосипед|блъсна|самокат|скорост|дрогиран|промил|дрифт|гуми|организация(та)? на движение|движението по|на пътя|път I|път II|магистрал|АМ „|пътни|пътен', re.I)
 NOT_ROAD = re.compile(r'регистрац|регистрационн|самоличност', re.I)
 QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пешеходец', 'тежка катастрофа магистрала',
-           'присъда катастрофа шофьор', 'съд причинил смърт катастрофа', 'катастрофа обвинение шофьор']
+           'присъда катастрофа шофьор', 'съд причинил смърт катастрофа', 'катастрофа обвинение шофьор',
+           'пътен инцидент', 'загина на пътя', 'моторист катастрофа', 'верижна катастрофа', 'блъснат велосипедист',
+           'кола се обърна', 'тир катастрофа', 'катастрофа ранени', 'катастрофа автобус', 'блъсна дете',
+           'дрогиран шофьор катастрофа', 'пиян шофьор катастрофа', 'катастрофа влак кола']
+CRASH = re.compile(r'ПТП|катастроф|пътнотранспортн|пострада|блъсна|блъснат|загина|ранен|сблъс|удари|обърна|излезе от пътя|пешеход|велосипедист|мотоциклетист|самокат', re.I)
+MAX_GOOGLE, MAX_OD = 40, 30
 
 def get(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
@@ -35,12 +41,27 @@ def log(*a): print(*a, file=sys.stderr, flush=True)
 A_RE = re.compile(r'<a[^>]+href="([^"]*?/(?:%D0%BD%D0%BE%D0%B2%D0%B8%D0%BD%D0%B8|новини)/(\d+))"[^>]*>(.*?)</a>', re.S | re.I)
 DATE_RE = re.compile(r'(\d{1,2}) (' + '|'.join(MONTHS) + r') (20\d\d)')
 
+SEC_RE = re.compile(r'href="([^"]*?/(?:%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80|пресцентър)/(?:%D0%BD%D0%BE%D0%B2%D0%B8%D0%BD%D0%B8|новини|%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD|информационен-бюлетин))"', re.I)
+ITEM_RE = re.compile(r'<a[^>]+href="([^"]*?/(?:%D0%BD%D0%BE%D0%B2%D0%B8%D0%BD%D0%B8|новини|%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD|информационен-бюлетин)/(\d+))"[^>]*>(.*?)</a>', re.S | re.I)
+HOMES = {}
+
+def near_date(page, m):
+    after = DATE_RE.search(page[m.end(): m.end() + 600])
+    seg = page[max(0, m.start() - 600): m.start()]
+    before = list(DATE_RE.finditer(seg))
+    db = before[-1] if before else None
+    da = (len(seg) - db.end()) if db else 10**6
+    dafter = after.start() if after else 10**6
+    d = db if da <= dafter else after
+    return f'{d.group(3)}-{MONTHS[d.group(2)]:02d}-{int(d.group(1)):02d}' if d else ''
+
 def odmvr():
     out = {}
     for reg, slug in SLUGS.items():
         rec = {'site': f'https://www.mvr.bg/{slug}'}
         try:
             page = get(rec['site'])
+            HOMES[reg] = page
             best = None
             for m in A_RE.finditer(page):
                 title = html.unescape(re.sub(r'<[^>]+>', '', m.group(3))).strip()
@@ -66,6 +87,59 @@ def odmvr():
         out[reg] = rec
     return out
 
+# ---------- Съобщения и бюлетини на всички 28 ОДМВР ----------
+def body_paras(page):
+    m = re.search(r'class="page-content"[^>]*>(.*?)(?:class="share-widget|</main>)', page, re.S)
+    part = m.group(1) if m else page
+    part = re.sub(r'<(script|style)[^>]*>.*?</\1>', '', part, flags=re.S)
+    paras = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', p))).strip() for p in re.findall(r'<p[^>]*>(.*?)</p>', part, re.S)]
+    return [p for p in paras if p]
+
+def od_region(reg, seen):
+    home = HOMES.get(reg) or ''
+    secs = []
+    for h in SEC_RE.findall(home):
+        u = urllib.parse.urljoin('https://www.mvr.bg/', h)
+        if u not in secs: secs.append(u)
+    days = {NOW.strftime('%Y-%m-%d'), (NOW - dt.timedelta(days=1)).strftime('%Y-%m-%d')}
+    links = []
+    for su in secs[:3]:
+        try:
+            lp = get(su)
+        except Exception as e:
+            log('ОДМВР списък', reg, e); continue
+        for m in ITEM_RE.finditer(lp):
+            u = urllib.parse.urljoin('https://www.mvr.bg/', m.group(1))
+            if u in seen or near_date(lp, m) not in days or u in [x[0] for x in links]:
+                continue
+            t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', m.group(3)))).strip()
+            bul = 'бюлетин' in urllib.parse.unquote(m.group(1)).lower()
+            if bul or (ROAD.search(t) and not NOT_ROAD.search(t)):
+                links.append((u, t, bul))
+    out, done = [], []
+    for u, t, bul in links[:6]:
+        try:
+            paras = body_paras(get(u))
+        except Exception as e:
+            log('ОДМВР статия', reg, e); continue
+        done.append(u)
+        if bul:     # от бюлетина – само абзаците за ПТП
+            ptp = [p for p in paras if len(p) > 60 and CRASH.search(p)]
+            for k, p in enumerate(ptp[:5]):
+                out.append({'title': p[:900], 'source': f'ОДМВР – {reg} (бюлетин)', 'url': u, 'od': True})
+        else:
+            txt = ' '.join(paras)[:1200]
+            if CRASH.search(t + ' ' + txt):
+                out.append({'title': t + ' – ' + txt, 'source': f'ОДМВР – {reg}', 'url': u, 'od': True})
+    return out, done
+
+def od_candidates(seen):
+    res, done = [], []
+    with ThreadPoolExecutor(6) as ex:
+        for o, d in ex.map(lambda r: od_region(r, seen), REGIONS):
+            res += o; done += d
+    return res[:MAX_OD], done
+
 # ---------- Кандидати от Google News RSS ----------
 def candidates(known_titles, known_urls):
     seen, out = set(), []
@@ -81,11 +155,13 @@ def candidates(known_titles, known_urls):
             if src and t.endswith(' - ' + src):
                 t = t[: -len(src) - 3]
             key = norm(t)
-            if not t or key in seen or key in known_titles:
+            if not t or key in seen or key in known_titles or key in SEEN:
                 continue
             seen.add(key)
             out.append({'title': t, 'source': src, 'published': it.findtext('pubDate') or ''})
-    return out[:30]
+    return out[:MAX_GOOGLE]
+
+SEEN = set()
 
 def norm(s):
     return re.sub(r'[^0-9a-zа-я]+', '', s.lower())[:80]
@@ -95,7 +171,7 @@ SYSTEM = """Ти си редактор на ПТП 24 – български н�
 Получаваш списък със заглавия от последните часове. Задачата:
 1. Избери само събития в България, които са ПТП (катастрофа, блъснат пешеходец/велосипедист, верижна катастрофа и т.н.) или развитие по съдебно/досъдебно производство за ПТП (мярка, обвинение, присъда, обжалване). Пропусни всичко друго (криминални новини без ПТП, политика, чужбина, реклами, общи кампании).
 2. Пропусни събитията от списъка „вече публикувани“. Обедини заглавия за едно и също събитие.
-3. За всяко избрано събитие провери с web_search и вземи фактите от поне един надежден източник. Ако не можеш да потвърдиш – пропусни го.
+3. За всяко избрано събитие провери с web_search и вземи фактите от поне един надежден източник. Ако не можеш да потвърдиш – пропусни го. Изключение: съобщенията с източник „ОДМВР“ са официални – за тях не е нужно търсене; използвай текста им и като източник посочи {"name":"ОДМВР – <област>","url":<дадения URL>}. Ако има и медия за същото събитие, добави и нея.
 4. Пиши на български, със свои думи (никога не копирай изречения от източника, най-много 8 поредни думи), неутрално, без сензация. Не посочвай имена на пострадали и загинали; на обвиняеми/осъдени – само инициали, ако са в източника. Не правиш правни изводи за вина. Не измисляй числа, места и часове – ако липсват, не ги пиши.
 5. „expert“ е 1–2 изречения: какво изследва автотехническата експертиза при такъв случай (механизъм, скорост, видимост, опасна зона, техническа възможност), без изводи за конкретната вина.
 Отговори САМО с JSON масив (може и празен []), всеки елемент:
@@ -104,11 +180,13 @@ SYSTEM = """Ти си редактор на ПТП 24 – български н�
 
 def call_claude(cands, published):
     body = {
-        'model': MODEL, 'max_tokens': 6000, 'system': SYSTEM,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
+        'model': MODEL, 'max_tokens': 10000, 'system': SYSTEM,
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 8}],
         'messages': [{'role': 'user', 'content':
             f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
-            '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands) +
+            '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands if not c.get('od')) +
+            '\n\nСъобщения на ОДМВР (официален източник):\n' +
+            '\n'.join(f'- [{c["source"]}] {c["title"]} URL: {c["url"]}' for c in cands if c.get('od')) +
             '\n\nВече публикувани (не ги повтаряй):\n' + '\n'.join(f'- {t}' for t in published[:40])}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
         headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
@@ -139,7 +217,8 @@ def clean(it):
         o['killed'] = max(0, int(it.get('killed') or 0)); o['injured'] = max(0, int(it.get('injured') or 0))
         o['sources'] = [{'name': s['name'][:60], 'url': s['url']} for s in srcs[:3]]
         o['title'] = o['title'][:140]
-        o['id'] = o['date'] + '-' + hashlib.sha1(o['sources'][0]['url'].encode()).hexdigest()[:8]
+        u0 = o['sources'][0]['url']
+        o['id'] = o['date'] + '-' + hashlib.sha1((u0 + (o['title'] if 'mvr.bg' in u0 else '')).encode()).hexdigest()[:8]
         if not o['case']: o.pop('case')
         return o
     except Exception:
@@ -244,20 +323,31 @@ def main():
 
     known_urls = {s['url'] for i in items for s in i.get('sources', [])}
     known_titles = {norm(i['title']) for i in items}
+    SEEN.update(data.get('seen', []))
     cands = candidates(known_titles, known_urls)
-    log('кандидати', len(cands))
+    try:
+        odc, od_done = od_candidates(SEEN | known_urls)
+    except Exception as e:
+        log('ОДМВР кандидати', e); odc, od_done = [], []
+    log('кандидати', len(cands), 'ОДМВР', len(odc))
+    cands += odc
     added = 0
+    ok = not cands
     if cands and TOKEN:
         try:
             for raw in call_claude(cands, [i['title'] for i in sorted(items, key=lambda x: x['date'], reverse=True)]):
                 o = clean(raw)
-                if not o or o['id'] in {i['id'] for i in items} or o['sources'][0]['url'] in known_urls or norm(o['title']) in known_titles:
+                if not o or o['id'] in {i['id'] for i in items} or (o['sources'][0]['url'] in known_urls and 'mvr.bg' not in o['sources'][0]['url']) or norm(o['title']) in known_titles:
                     continue
                 items.append(o); added += 1
+            ok = True
         except Exception as e:
             log('Claude', e)
     elif cands:
         log('няма ANTHROPIC_ACCESS_TOKEN – пропускам преразказа')
+    if TOKEN and ok:   # запомняме обработеното, за да не се праща отново към Claude
+        new = [norm(c['title']) for c in cands if not c.get('od')] + od_done
+        data['seen'] = (data.get('seen', []) + [x for x in new if x not in SEEN])[-2000:]
 
     items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
     items = items[:MAX_ITEMS]
