@@ -425,7 +425,7 @@ load();setInterval(load,10*60*1000);
 </script>
 <script>
 {
-const ENDPOINT='https://formsubmit.co/ajax/samohodov@gmail.com',SIGNAL='https://signal.ptp24.eu/upload',SITEKEY='0x4AAAAAAGdPi_MZgdxv4GkO';
+const ENDPOINT='/api/kontakt',SIGNAL='https://signal.ptp24.eu/upload',SITEKEY='0x4AAAAAAGdPi_MZgdxv4GkO';
 const f=document.getElementById('frm'),st=document.getElementById('fstat'),btn=document.getElementById('fbtn'),msg=document.getElementById('fmsg'),cnt=document.getElementById('fcnt');
 const OBL=['Благоевград','Бургас','Варна','Велико Търново','Видин','Враца','Габрово','Добрич','Кърджали','Кюстендил','Ловеч','Монтана','Пазарджик','Перник','Плевен','Пловдив','Разград','Русе','Силистра','Сливен','Смолян','София (столица)','София област','Стара Загора','Търговище','Хасково','Шумен','Ямбол'];
 const sel=document.getElementById('foblast');OBL.forEach(o=>sel.add(new Option(o,o)));
@@ -478,7 +478,7 @@ async function send(){st.className='fstat';st.textContent='';
  const d={'Тема':tip(),'Име':f.elements.ime.value.trim(),'Имейл':f.elements.email.value.trim(),'Телефон':f.elements.telefon.value.trim()};
  f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='file'||i.type==='hidden'||!i.name||i.name.startsWith('cf-')||!i.closest('label'))return;if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
  d['Съобщение']=msg.value.trim();d['Страница']=location.href;
- d._subject='ПТП 24 – '+tip()+' – '+d['Име'];d._replyto=d['Имейл'];d._template='table';d._captcha='false';
+ d._subject='ПТП 24 – '+tip()+' – '+d['Име'];
  btn.disabled=true;btn.textContent='Изпращане…';
  const up=media&&files.length;
  if(up){try{await upload(d);d['Файлове']=files.length+' бр., '+mb(files.reduce((a,x)=>a+x.size,0))+' – качени в PTP24.eu/signali'}
