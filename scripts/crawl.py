@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ПТП 24 – ежечасно обхождане: ОДМВР (пътни съобщения) + новини и съдебни дела за ПТП.
 Без външни библиотеки. Claude API се вика само когато има нови заглавия."""
-import json, os, re, sys, html, hashlib, urllib.request, urllib.error, urllib.parse, datetime as dt
+import json, os, re, sys, html, hashlib, random, urllib.request, urllib.error, urllib.parse, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 from xml.etree import ElementTree as ET
@@ -226,6 +226,56 @@ def clean(it):
 
 
 
+# ---------- „Експертът обяснява“ отговаря на част от въпросите в коментарите ----------
+ANS = os.path.join(ROOT, 'novini', 'otgovori.json')
+EXP_SYS = '''Ти си автоексперт (вещо лице по автотехника) в сайта ПТП 24. Получаваш нови коментари на читатели под новини за ПТП.
+Избери САМО коментари, които съдържат ясен, логичен технически въпрос (скорост, спирачен път, видимост, опасна зона, механизъм на удара, техническо състояние, как се изследва нещо при експертиза).
+Пропусни: мнения, емоции, обиди, политически и правни въпроси (вина, наказание, присъда, обезщетение, застраховка), медицински въпроси и въпроси за конкретни хора.
+Отговорът: 1–3 изречения на български, учтиво и неутрално, общо техническо обяснение какво и как се изследва. Не правиш изводи за вина, не даваш правни съвети, не твърдиш факти, които ги няма в новината, не гадаеш числа за конкретния случай. Ако без данни от делото не може да се каже – кажи го и обясни какво би изследвала експертизата.
+Отговори САМО с JSON масив (може и празен []): [{"c":"<id на коментара>","t":"<отговор>"}], най-много 3 елемента.'''
+
+def expert_replies(data, items):
+    seen = set(data.get('kom_seen', []))
+    recent = [i for i in items if i['date'] >= (NOW - dt.timedelta(days=4)).strftime('%Y-%m-%d')][:40]
+    new = []
+    for i in recent:
+        try:
+            lst = json.loads(get('https://ptp24.eu/api/komentari?id=' + urllib.parse.quote(i['id']), timeout=15))
+        except Exception as e:
+            log('коментари', i['id'], e); continue
+        for c in lst:
+            if c.get('i') and c['i'] not in seen and not c.get('x') and '?' in c.get('t', ''):
+                new.append((i, c))
+            seen.add(c.get('i'))
+    data['kom_seen'] = list(seen)[-3000:]
+    if not new:
+        return 0
+    random.shuffle(new)
+    new = new[:12]
+    body = {'model': MODEL, 'max_tokens': 1500, 'system': EXP_SYS, 'messages': [{'role': 'user', 'content':
+        '\n\n'.join(f'Новина: {i["title"]}\n{i["summary"]}\nКоментар [{c["i"]}] от {c["n"]}: {c["t"][:800]}' for i, c in new)}]}
+    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
+        headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
+                 'content-type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        res = json.load(r)
+    text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
+    m = re.search(r'\[.*\]', text, re.S)
+    out = json.loads(m.group(0)) if m else []
+    byc = {c['i']: i['id'] for i, c in new}
+    ans = json.load(open(ANS, encoding='utf-8')) if os.path.exists(ANS) else {}
+    n = 0
+    for a in out[:3]:
+        cid, t = str(a.get('c', '')), str(a.get('t', '')).strip()
+        if cid in byc and 10 < len(t) < 700 and random.random() < 0.7:   # произволно – не на всеки
+            ans.setdefault(byc[cid], []).append({'c': cid, 't': t, 'd': NOW.isoformat(timespec='seconds')})
+            n += 1
+    keep = {i['id'] for i in items}
+    ans = {k: v for k, v in ans.items() if k in keep}
+    json.dump(ans, open(ANS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    log('експерт отговори', n, 'от', len(new))
+    return n
+
 # ---------- Статистика 2026 от началото на годината (ежедневната справка на МВР) ----------
 YTD_PROMPT = ("Намери в интернет най-новата ежедневна справка на МВР (България) за пътнотранспортните произшествия "
     "и данните ОТ НАЧАЛОТО НА ГОДИНАТА: брой тежки ПТП, загинали, ранени, и ако е посочено – загиналите за същия период на миналата година. "
@@ -356,6 +406,11 @@ def main():
         or next((i for i in items if i['type'] == 'ПТП'), items[0] if items else None)
     if lead: lead['top'] = True
     data['items'] = items
+    if TOKEN:
+        try:
+            expert_replies(data, items)
+        except Exception as e:
+            log('експерт', e)
     data['updated'] = NOW.isoformat(timespec='seconds')
     json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     try:
