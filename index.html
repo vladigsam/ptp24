@@ -185,6 +185,18 @@ footer b{color:var(--ink)}
 .fmedia{border:2px dashed var(--ln);border-radius:12px;padding:14px;background:var(--bg);display:grid;gap:10px}
 .fmedia b{font-size:15px}
 .fmedia p{margin:0;font-size:14px;color:var(--mut)}
+.fdrop{display:grid;place-items:center;gap:6px;text-align:center;border:1px solid var(--ln);border-radius:10px;padding:16px;background:var(--soft);cursor:pointer;font-size:14px;font-weight:600}
+.fdrop.on{border-color:var(--blue);outline:2px solid var(--blue)}
+.fdrop small{font-weight:400;color:var(--mut)}
+.fdrop input{position:absolute;width:1px;height:1px;opacity:0}
+.fdrop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.flist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ln);padding:4px 0}
+.flist li span{color:var(--mut);white-space:nowrap}
+.flist button{border:0;background:none;color:var(--red2);font:inherit;cursor:pointer;padding:0 4px}
+.fprog{height:10px;border-radius:99px;background:var(--ln);overflow:hidden}
+.fprog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.for{font-size:13px;color:var(--mut);text-align:center}
 .fchk{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400}
 .fchk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--red)}
 .fhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -233,15 +245,9 @@ footer b{color:var(--ink)}
  <div class="feedhd"><h2 id="feedtitle">Емисия</h2>
   <div class="filters" id="flt"></div></div>
  <div class="feed" id="feed"><!--SEO-->
-<article class="card" id="2026-12-03-fde0b247"><div class="kick"><span class="tag">ПТП</span><span>Велико Търново · 2026-12-03 14:13</span></div><h3>Две коли се удариха на натоварено кръстовище в центъра на Велико Търново</h3><p>Два леки автомобила са се сблъскали на кръстовището пред Общината във Велико Търново. Според очевидци има само материални щети и няма пострадали. Инцидентът затрудни движението в централната част на града. Първоначално се предполага, че причината е неотстъпено предимство, а настилката е мокра и на места заснежена и заледена.</p></article>
-<article class="card" id="2026-12-03-cea5fe60"><div class="kick"><span class="tag">Съдебна хроника</span><span>Пловдив · 2026-12-03 10:38</span></div><h3>ВКС потвърди окончателно условната присъда по делото за смъртта на млад мъж край Песнопой</h3><p>Върховният касационен съд остави в сила условната присъда на Х.С. за инцидента от 8 септември 2021 г. край Песнопой, при който млад мъж пада от автомобил и умира два дни по-късно. Наложени са 1 година и 4 месеца лишаване от свобода с 3-годишен изпитателен срок. ВКС приема, че условното осъждане не е явно несправедливо. Решението е окончателно и не подлежи на обжалване.</p></article>
-<article class="card" id="2026-12-03-57aac4b0"><div class="kick"><span class="tag">Анализ</span><span>Ямбол · 2026-12-03 10:36</span></div><h3>ИПБ твърди, че разследването за катастрофата на „Тракия“ е спряно без експертизи</h3><p>Институтът за пътна безопасност заяви, че разследването на верижната катастрофа на АМ „Тракия“ е спряно. Според института няма изготвени експертизи и няма повдигнати обвинения. Едно издание отбелязва, че в публикуваните официални съобщения на прокуратурата няма данни разследването да е прекратено или спряно. Преди това ВСС обяви, че пред разследването са възникнали „непреодолими пречки“.</p></article>
-<article class="card" id="2026-12-03-2f1ce9bc"><div class="kick"><span class="tag">ПТП</span><span>Хасково · 2026-12-03 08:42</span></div><h3>Шофьор е ранен при изпреварване на пътя към село Клокотница</h3><p>Катастрофата е станала сутринта на 3 декември на пътя от Хасково към Клокотница. Три превозни средства се движели в посока Хасково. Последният автомобил започнал изпреварване, а водачът на първия предприел ляв завой, след което последвал удар. Пострадал е шофьорът на изпреварващата кола. Откаран е в хасковската болница, а от Пътна полиция съобщават, че няма опасност за живота му.</p></article>
-<article class="card" id="2026-12-03-7de68e7d"><div class="kick"><span class="tag">ПТП</span><span>Ямбол · 2026-12-03 08:12</span></div><h3>Изписаха най-тежко пострадалия от верижната катастрофа на АМ „Тракия“</h3><p>Болницата „Сърце и Мозък“ в Бургас изписа 62-годишен румънски гражданин, който е пострадал най-тежко при верижната катастрофа на АМ „Тракия“ от 10 ноември. Лекувала го е 23 дни. Десет от тях е прекарал в реанимация, а три денонощия е бил в медикаментозна кома. Според лекарите вече диша и се движи самостоятелно и може да пътува към Румъния със собствен превоз. При катастрофите в района на Зимница са загинали 13 души, а 51 са ранени.</p></article>
 <article class="card" id="2026-12-02-2b6d1b19"><div class="kick"><span class="tag">ПТП</span><span>Видин · 2026-12-02 18:00</span></div><h3>Трима загинали при сблъсък на път II-11 между Арчар и Ботево</h3><p>На второкласния път между Арчар и Ботево са се ударили два автомобила. В единия са пътували тримата загинали, а шофьорът на другия е в тежко състояние. Инцидентът е станал след 18:00 ч., съобщиха от спешния център. Ранен мъж е откаран в болницата във Видин и се оплаква от болки в корема. Движението е ограничено и са въведени обходни маршрути. Причините за катастрофата тепърва ще се установяват.</p></article>
 <article class="card" id="2026-12-02-dupnitsa-sad"><div class="kick"><span class="tag">Съдебна хроника</span><span>Кюстендил · 2026-12-02 17:16</span></div><h3>Три години затвор за шофьор, причинил смърт край Дупница след употреба на наркотици</h3><p>Окръжният съд в Кюстендил наложи три години лишаване от свобода при общ режим и три години лишаване от право да управлява на 28-годишен водач. Той е причинил смъртта на човек при катастрофа край Дупница след употреба на наркотици, а в същата сутрин отново е бил хванат да шофира под въздействието им. Автомобилът му е отнет в полза на държавата. Делото е минало по съкратената процедура; присъдата не е окончателна.</p></article>
 <article class="card" id="2026-12-02-9c2d1de7"><div class="kick"><span class="tag">Съдебна хроника</span><span>Силистра · 2026-12-02 16:00</span></div><h3>Окръжният съд в Силистра потвърди регресен иск за 10 000 лв. след катастрофа край Черник</h3><p>Окръжният съд в Силистра потвърди решение, по което водач трябва да върне на застрахователя „Евроинс“ 10 000 лв. като част от изплатено обезщетение за тежка катастрофа край Черник. Застрахователят е изплатил на пострадалата общо 130 000 лв. през 2021 г. и след това предявил регресна претенция. Районният съд в Дулово е уважил частичен иск за 10 000 лв. плюс 2427,91 лв. мораторна лихва.</p></article>
-<article class="card" id="2026-12-02-79cb4c32"><div class="kick"><span class="tag">ПТП</span><span>Сливен · 2026-12-02 14:15</span></div><h3>Шофьор загина, след като кола излезе от пътя и се удари в дърво край Твърдица</h3><p>Сигналът за произшествието на път I-6 край Твърдица е получен на 2 декември в 14:15 ч. По първоначални данни лек автомобил „Мицубиши“ е напуснал платното и се е ударил в дърво. 67-годишният водач е починал на място, а 71-годишен пътник е откаран в болницата в Сливен. Причините се установяват, а по случая е образувано досъдебно производство.</p></article>
 <article class="card" id="2026-12-02-7e9116b5"><div class="kick"><span class="tag">ПТП</span><span>Варна · 2026-12-02 14:13</span></div><h3>Камион блъсна лек автомобил на „Хемус“ при Провадия, тестът на шофьора отчел метамфетамин</h3><p>На АМ „Хемус“ в района на Провадия е станало произшествие с материални щети, съобщиха от ОДМВР-Варна. По данни на полицията 26-годишен водач на товарен автомобил се е разсеял заради мобилен телефон, застигнал е и е ударил колата пред себе си. Наркотестът му отчел метамфетамин и е образувано досъдебно производство.</p></article>
 <article class="card" id="2026-12-02-ruse-potsdam"><div class="kick"><span class="tag">ПТП</span><span>Русе · 2026-12-02 13:18</span></div><h3>БМВ самокатастрофира в Русе, двама мъже са леко ранени</h3><p>Лек автомобил с русенска регистрация е самокатастрофирал на ул. „Потсдам“ в посока към мола около 17:15 ч. на 1 декември. Двама мъже са пострадали леко, съобщават от ОДМВР – Русе.</p></article>
 <article class="card" id="2026-12-02-trakia-km333"><div class="kick"><span class="tag">ПТП</span><span>Бургас · 2026-12-02 12:12</span></div><h3>Два тира се завъртяха на АМ „Тракия“ – движението към София беше спряно</h3><p>Около обед на 2 декември два тежкотоварни автомобила се завъртяха на платното при 333-ти километър на магистралата. Движението в посока София беше временно спряно, съобщават от ОДМВР – Бургас. Данни за пострадали в първоначалната информация няма.</p></article>
@@ -321,8 +327,12 @@ footer b{color:var(--ink)}
    </div>
    <div class="fmedia" data-show="Сигнал за ПТП|Снимка или видео">
     <b>Снимки и видео</b>
-    <p>Качете файловете в Google Drive, Dropbox, WeTransfer, YouTube (непубликувано) или Facebook и поставете линка тук. Проверете дали линкът е достъпен за всеки с него.</p>
-    <label class="fld">Линк към материалите<input type="url" name="link" maxlength="500" placeholder="https://" inputmode="url"><span class="ferr"></span></label>
+    <label class="fdrop" id="fdrop"><input type="file" id="ffiles" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.3gp">📎 Изберете или пуснете тук снимки и видео<small>до 5 файла, до 500 MB всеки · jpg, png, heic, mp4, mov и др.</small></label>
+    <ul class="flist" id="flist" hidden></ul>
+    <div id="fts"></div>
+    <div class="fprog" id="fprog" hidden><i></i></div>
+    <p class="for">или</p>
+    <label class="fld">Линк към материалите <small>Google Drive, Dropbox, WeTransfer, YouTube</small><input type="url" name="link" maxlength="500" placeholder="https://" inputmode="url"><span class="ferr"></span></label>
     <label class="fchk"><input type="checkbox" name="prava" value="да"><span>Аз съм автор на материала и разрешавам ПТП 24 да го публикува.</span></label>
     <span class="ferr" id="fpravaerr"></span>
    </div>
@@ -415,7 +425,7 @@ load();setInterval(load,10*60*1000);
 </script>
 <script>
 {
-const ENDPOINT='https://formsubmit.co/ajax/samohodov@gmail.com';
+const ENDPOINT='https://formsubmit.co/ajax/samohodov@gmail.com',SIGNAL='https://signal.ptp24.eu/upload',SITEKEY='0x4AAAAAAGdPi_MZgdxv4GkO';
 const f=document.getElementById('frm'),st=document.getElementById('fstat'),btn=document.getElementById('fbtn'),msg=document.getElementById('fmsg'),cnt=document.getElementById('fcnt');
 const OBL=['Благоевград','Бургас','Варна','Велико Търново','Видин','Враца','Габрово','Добрич','Кърджали','Кюстендил','Ловеч','Монтана','Пазарджик','Перник','Плевен','Пловдив','Разград','Русе','Силистра','Сливен','Смолян','София (столица)','София област','Стара Загора','Търговище','Хасково','Шумен','Ямбол'];
 const sel=document.getElementById('foblast');OBL.forEach(o=>sel.add(new Option(o,o)));
@@ -436,23 +446,46 @@ const check=(inp)=>{const v=inp.value.trim();let t='';
 ['ime','email','telefon','link','saobshtenie'].forEach(n=>{const i=f.elements[n];i.addEventListener('blur',()=>check(i));i.addEventListener('input',()=>{if(i.classList.contains('bad'))check(i)})});
 msg.addEventListener('input',()=>cnt.textContent=msg.value.length+' / 3000');
 const t0=Date.now();
+// Качване на файлове (QNAP през Cloudflare Tunnel)
+const fin=document.getElementById('ffiles'),fl=document.getElementById('flist'),drop=document.getElementById('fdrop'),prog=document.getElementById('fprog'),pe=document.getElementById('fpravaerr');
+const OKX=/\.(mp4|mov|m4v|avi|mkv|3gp|webm|jpe?g|png|heic|heif|webp)$/i,MAXB=500*1048576;
+let files=[],tsId=null,tsTok='';
+const mb=b=>(b/1048576).toLocaleString('bg-BG',{maximumFractionDigits:1})+' MB';
+const ts=()=>{if(window.turnstile){if(tsId===null)tsId=turnstile.render('#fts',{sitekey:SITEKEY,language:'bg',callback:t=>tsTok=t,'expired-callback':()=>tsTok='','error-callback':()=>tsTok=''});return}
+ if(document.getElementById('tsjs'))return;window.ptpTs=ts;const sc=document.createElement('script');sc.id='tsjs';sc.async=true;sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ptpTs';document.head.appendChild(sc)};
+const listF=()=>{fl.hidden=!files.length;fl.innerHTML='';files.forEach((x,i)=>{const li=document.createElement('li');li.textContent=x.name;const sp=document.createElement('span');sp.textContent=mb(x.size)+' ';const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Махни '+x.name);b.onclick=()=>{files.splice(i,1);listF()};sp.appendChild(b);li.appendChild(sp);fl.appendChild(li)})};
+const addF=list=>{let err='';for(const x of list){if(files.length>=5){err='Най-много 5 файла.';break}if(!OKX.test(x.name)){err='„'+x.name+'“ не е снимка или видео.';continue}if(x.size>MAXB){err='„'+x.name+'“ е над 500 MB.';continue}if(!files.some(y=>y.name===x.name&&y.size===x.size))files.push(x)}
+ pe.textContent=err;listF();if(files.length)ts()};
+fin.addEventListener('change',()=>{addF(fin.files);fin.value=''});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>addF(e.dataTransfer.files));
+const upload=d=>new Promise((res,rej)=>{const fd=new FormData();fd.append('place',[d['Област'],d['Място']].filter(Boolean).join(', '));fd.append('when',d['Кога']||'');fd.append('text',d['Съобщение']);fd.append('contact',[d['Име'],d['Имейл'],d['Телефон']].filter(Boolean).join(', '));fd.append('consent','да');fd.append('token',tsTok);files.forEach(x=>fd.append('file',x,x.name));
+ const x=new XMLHttpRequest();x.open('POST',SIGNAL);prog.hidden=false;const bar=prog.firstElementChild;bar.style.width='0';
+ x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);bar.style.width=p+'%';btn.textContent='Качване… '+p+' %'}};
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200&&j.ok?res():rej(j.error||'Файловете не бяха качени.')};
+ x.onerror=()=>rej('Няма връзка със сървъра за файлове.');x.send(fd)});
 f.addEventListener('submit',async e=>{e.preventDefault();st.className='fstat';st.textContent='';
  let ok=['ime','email','telefon','saobshtenie'].map(n=>check(f.elements[n])).every(Boolean);
  const media=!f.querySelector('.fmedia').hidden,link=f.elements.link.value.trim();
  if(media)ok=check(f.elements.link)&&ok;
- const pe=document.getElementById('fpravaerr');pe.textContent=media&&link&&!f.elements.prava.checked?'Потвърдете, че сте автор и разрешавате публикуване.':'';if(pe.textContent)ok=false;
+ pe.textContent=media&&(link||files.length)&&!f.elements.prava.checked?'Потвърдете, че сте автор и разрешавате публикуване.':'';if(pe.textContent)ok=false;
  const se=document.getElementById('fsagerr');se.textContent=f.elements.saglasie.checked?'':'Нужно е съгласие, за да ви отговорим.';if(se.textContent)ok=false;
- if(!ok){const b=f.querySelector('.bad')||f.elements.saglasie;b.focus();return}
+ if(!ok){const b=f.querySelector('.bad')||(pe.textContent?f.elements.prava:f.elements.saglasie);b.focus();return}
+ if(media&&files.length&&!tsTok){st.className='fstat no';st.textContent='Изчакайте проверката за робот под файловете (няколко секунди) и натиснете „Изпрати“ отново.';ts();return}
  if(f.elements._honey.value||Date.now()-t0<3000){st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено.';f.reset();show();return}
  const d={'Тема':tip(),'Име':f.elements.ime.value.trim(),'Имейл':f.elements.email.value.trim(),'Телефон':f.elements.telefon.value.trim()};
- f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
+ f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='file')return;if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
  d['Съобщение']=msg.value.trim();d['Страница']=location.href;
  d._subject='ПТП 24 – '+tip()+' – '+d['Име'];d._replyto=d['Имейл'];d._template='table';d._captcha='false';
  btn.disabled=true;btn.textContent='Изпращане…';
+ const up=media&&files.length;
+ if(up){try{await upload(d);d['Файлове']=files.length+' бр., '+mb(files.reduce((a,x)=>a+x.size,0))+' – качени в PTP24.eu/signali'}
+  catch(m){st.className='fstat no';st.textContent=String(m)+' Опитайте отново или изпратете линк към файловете.';btn.disabled=false;btn.textContent='Изпрати';prog.hidden=true;if(tsId!==null){turnstile.reset(tsId);tsTok=''}return}}
  try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
   const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw 0;
-  st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено. Ще ви отговорим на '+d['Имейл']+'.';f.reset();show();cnt.textContent='0 / 3000'}
- catch(_){st.className='fstat no';st.innerHTML='Съобщението не беше изпратено. Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.'}
+  st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено. Ще ви отговорим на '+d['Имейл']+'.';f.reset();show();cnt.textContent='0 / 3000';files=[];listF();prog.hidden=true;if(tsId!==null){turnstile.reset(tsId);tsTok=''}}
+ catch(_){st.className='fstat no';st.innerHTML=(up?'Файловете са получени, но с':'С')+'ъобщението не беше изпратено. Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.'}
  finally{btn.disabled=false;btn.textContent='Изпрати'}});
 }
 </script>
