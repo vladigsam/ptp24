@@ -492,9 +492,9 @@ async function send(){st.className='fstat';st.textContent='';
  if(up){try{await upload(d);d['Файлове']=files.length+' бр., '+mb(files.reduce((a,x)=>a+x.size,0))+' – качени в PTP24.eu/signali'}
   catch(m){st.className='fstat no';st.textContent=String(m)+' Опитайте отново или изпратете линк към файловете.';btn.disabled=false;btn.textContent='Изпрати';prog.hidden=true;if(tsId!==null){turnstile.reset(tsId);tsTok=''}return}}
  try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
-  const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw 0;
-  st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено. Ще ви отговорим на '+d['Имейл']+'.';f.reset();show();cnt.textContent='0 / 3000';files=[];listF();prog.hidden=true;if(tsId!==null){turnstile.reset(tsId);tsTok=''}}
- catch(_){st.className='fstat no';st.innerHTML=(up?'Файловете са получени, но с':'С')+'ъобщението не беше изпратено. Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.'}
+  const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw (j.error||0);
+  st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено (№ '+(j.id||'')+'). '+(j.potv?'На '+d['Имейл']+' изпратихме писмо – моля, натиснете „Потвърждавам“ в него. Ако не го виждате, проверете папка „Спам“.':'Ще ви отговорим на '+d['Имейл']+'.');f.reset();show();cnt.textContent='0 / 3000';files=[];listF();prog.hidden=true;if(tsId!==null){turnstile.reset(tsId);tsTok=''}}
+ catch(_){st.className='fstat no';if(typeof _==='string'&&_){st.textContent=_;return}st.innerHTML=(up?'Файловете са получени, но с':'С')+'ъобщението не беше изпратено. Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.'}
  finally{btn.disabled=false;btn.textContent='Изпрати'}}
 }
 </script>
