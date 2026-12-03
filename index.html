@@ -155,6 +155,46 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 footer{border-top:3px solid var(--ink);padding-block:26px;font-size:14px;color:var(--mut)}
 footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
 footer b{color:var(--ink)}
+/* Форма „Пишете ни“ */
+.pishi{padding-block:clamp(30px,4vw,56px)}
+.fbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px);margin-top:16px}
+@media(max-width:860px){.fbox{grid-template-columns:1fr}}
+.fside p{color:var(--mut);margin:0 0 12px}
+.fside ul{padding:0;margin:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.fside li{border-left:3px solid var(--red);padding-left:10px}
+.frm{border:1px solid var(--ln);background:var(--soft);border-radius:14px;padding:clamp(16px,2.4vw,24px);display:grid;gap:14px}
+.frm fieldset{border:0;margin:0;padding:0;min-width:0}
+.frm legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
+.ftypes{display:flex;gap:6px;flex-wrap:wrap}
+.ftypes label{position:relative}
+.ftypes input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.ftypes span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-size:14px;cursor:pointer}
+.ftypes input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ftypes input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.fld{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:5px;font-size:14px;font-weight:600}
+.fld>:is(input,select,textarea,.ferr){flex:1 1 100%}
+.fld em{font-style:normal;color:var(--red2)}
+.fld small{font-weight:400;color:var(--mut);font-size:13px}
+.frm input[type=text],.frm input[type=email],.frm input[type=tel],.frm input[type=url],.frm input[type=datetime-local],.frm select,.frm textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-height:46px;width:100%;box-sizing:border-box}
+.frm textarea{min-height:130px;resize:vertical}
+.frm :is(input,select,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:1px;border-color:transparent}
+.frm .bad{border-color:var(--red)!important}
+.ferr{color:var(--red2);font-size:13px;font-weight:500;min-height:0}
+.ferr:empty{display:none}
+.fmedia{border:2px dashed var(--ln);border-radius:12px;padding:14px;background:var(--bg);display:grid;gap:10px}
+.fmedia b{font-size:15px}
+.fmedia p{margin:0;font-size:14px;color:var(--mut)}
+.fchk{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400}
+.fchk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--red)}
+.fhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fend{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.fend .cnt{font-size:13px;color:var(--mut)}
+.fstat{border-radius:10px;padding:12px 14px;font-size:15px}
+.fstat.ok{background:light-dark(#e7f6ec,#13261a);color:light-dark(#0d5a2a,#8fe0aa)}
+.fstat.no{background:light-dark(#fdecea,#2a1513);color:var(--red2)}
+.fstat:empty{display:none}
+[data-show][hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:600px){.logo b{font-size:28px}nav a{padding:8px 9px;font-size:14px}.stats b{font-size:22px}}
@@ -168,7 +208,7 @@ footer b{color:var(--ink)}
 <div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява всеки час</span><span class="clock" id="clock"></span></div></div>
 <header class="mast"><div class="wrap">
  <a class="logo" href="#"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
- <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a></nav>
+ <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a><a href="#pishete">Пишете ни</a></nav>
 </div></header>
 <div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
 
@@ -193,14 +233,9 @@ footer b{color:var(--ink)}
  <div class="feedhd"><h2 id="feedtitle">Емисия</h2>
   <div class="filters" id="flt"></div></div>
  <div class="feed" id="feed"><!--SEO-->
-<article class="card" id="2026-12-03-cea5fe60"><div class="kick"><span class="tag">Съдебна хроника</span><span>Пловдив · 2026-12-03 10:38</span></div><h3>ВКС потвърди окончателно условната присъда по делото за смъртта на млад мъж край Песнопой</h3><p>Върховният касационен съд остави в сила условната присъда на Х.С. за инцидента от 8 септември 2021 г. край Песнопой, при който млад мъж пада от автомобил и умира два дни по-късно. Наложени са 1 година и 4 месеца лишаване от свобода с 3-годишен изпитателен срок. ВКС приема, че условното осъждане не е явно несправедливо. Решението е окончателно и не подлежи на обжалване.</p></article>
-<article class="card" id="2026-12-03-57aac4b0"><div class="kick"><span class="tag">Анализ</span><span>Ямбол · 2026-12-03 10:36</span></div><h3>ИПБ твърди, че разследването за катастрофата на „Тракия“ е спряно без експертизи</h3><p>Институтът за пътна безопасност заяви, че разследването на верижната катастрофа на АМ „Тракия“ е спряно. Според института няма изготвени експертизи и няма повдигнати обвинения. Едно издание отбелязва, че в публикуваните официални съобщения на прокуратурата няма данни разследването да е прекратено или спряно. Преди това ВСС обяви, че пред разследването са възникнали „непреодолими пречки“.</p></article>
-<article class="card" id="2026-12-03-2f1ce9bc"><div class="kick"><span class="tag">ПТП</span><span>Хасково · 2026-12-03 08:42</span></div><h3>Шофьор е ранен при изпреварване на пътя към село Клокотница</h3><p>Катастрофата е станала сутринта на 3 декември на пътя от Хасково към Клокотница. Три превозни средства се движели в посока Хасково. Последният автомобил започнал изпреварване, а водачът на първия предприел ляв завой, след което последвал удар. Пострадал е шофьорът на изпреварващата кола. Откаран е в хасковската болница, а от Пътна полиция съобщават, че няма опасност за живота му.</p></article>
-<article class="card" id="2026-12-03-7de68e7d"><div class="kick"><span class="tag">ПТП</span><span>Ямбол · 2026-12-03 08:12</span></div><h3>Изписаха най-тежко пострадалия от верижната катастрофа на АМ „Тракия“</h3><p>Болницата „Сърце и Мозък“ в Бургас изписа 62-годишен румънски гражданин, който е пострадал най-тежко при верижната катастрофа на АМ „Тракия“ от 10 ноември. Лекувала го е 23 дни. Десет от тях е прекарал в реанимация, а три денонощия е бил в медикаментозна кома. Според лекарите вече диша и се движи самостоятелно и може да пътува към Румъния със собствен превоз. При катастрофите в района на Зимница са загинали 13 души, а 51 са ранени.</p></article>
 <article class="card" id="2026-12-02-2b6d1b19"><div class="kick"><span class="tag">ПТП</span><span>Видин · 2026-12-02 18:00</span></div><h3>Трима загинали при сблъсък на път II-11 между Арчар и Ботево</h3><p>На второкласния път между Арчар и Ботево са се ударили два автомобила. В единия са пътували тримата загинали, а шофьорът на другия е в тежко състояние. Инцидентът е станал след 18:00 ч., съобщиха от спешния център. Ранен мъж е откаран в болницата във Видин и се оплаква от болки в корема. Движението е ограничено и са въведени обходни маршрути. Причините за катастрофата тепърва ще се установяват.</p></article>
 <article class="card" id="2026-12-02-dupnitsa-sad"><div class="kick"><span class="tag">Съдебна хроника</span><span>Кюстендил · 2026-12-02 17:16</span></div><h3>Три години затвор за шофьор, причинил смърт край Дупница след употреба на наркотици</h3><p>Окръжният съд в Кюстендил наложи три години лишаване от свобода при общ режим и три години лишаване от право да управлява на 28-годишен водач. Той е причинил смъртта на човек при катастрофа край Дупница след употреба на наркотици, а в същата сутрин отново е бил хванат да шофира под въздействието им. Автомобилът му е отнет в полза на държавата. Делото е минало по съкратената процедура; присъдата не е окончателна.</p></article>
 <article class="card" id="2026-12-02-9c2d1de7"><div class="kick"><span class="tag">Съдебна хроника</span><span>Силистра · 2026-12-02 16:00</span></div><h3>Окръжният съд в Силистра потвърди регресен иск за 10 000 лв. след катастрофа край Черник</h3><p>Окръжният съд в Силистра потвърди решение, по което водач трябва да върне на застрахователя „Евроинс“ 10 000 лв. като част от изплатено обезщетение за тежка катастрофа край Черник. Застрахователят е изплатил на пострадалата общо 130 000 лв. през 2021 г. и след това предявил регресна претенция. Районният съд в Дулово е уважил частичен иск за 10 000 лв. плюс 2427,91 лв. мораторна лихва.</p></article>
-<article class="card" id="2026-12-02-79cb4c32"><div class="kick"><span class="tag">ПТП</span><span>Сливен · 2026-12-02 14:15</span></div><h3>Шофьор загина, след като кола излезе от пътя и се удари в дърво край Твърдица</h3><p>Сигналът за произшествието на път I-6 край Твърдица е получен на 2 декември в 14:15 ч. По първоначални данни лек автомобил „Мицубиши“ е напуснал платното и се е ударил в дърво. 67-годишният водач е починал на място, а 71-годишен пътник е откаран в болницата в Сливен. Причините се установяват, а по случая е образувано досъдебно производство.</p></article>
 <article class="card" id="2026-12-02-7e9116b5"><div class="kick"><span class="tag">ПТП</span><span>Варна · 2026-12-02 14:13</span></div><h3>Камион блъсна лек автомобил на „Хемус“ при Провадия, тестът на шофьора отчел метамфетамин</h3><p>На АМ „Хемус“ в района на Провадия е станало произшествие с материални щети, съобщиха от ОДМВР-Варна. По данни на полицията 26-годишен водач на товарен автомобил се е разсеял заради мобилен телефон, застигнал е и е ударил колата пред себе си. Наркотестът му отчел метамфетамин и е образувано досъдебно производство.</p></article>
 <article class="card" id="2026-12-02-ruse-potsdam"><div class="kick"><span class="tag">ПТП</span><span>Русе · 2026-12-02 13:18</span></div><h3>БМВ самокатастрофира в Русе, двама мъже са леко ранени</h3><p>Лек автомобил с русенска регистрация е самокатастрофирал на ул. „Потсдам“ в посока към мола около 17:15 ч. на 1 декември. Двама мъже са пострадали леко, съобщават от ОДМВР – Русе.</p></article>
 <article class="card" id="2026-12-02-trakia-km333"><div class="kick"><span class="tag">ПТП</span><span>Бургас · 2026-12-02 12:12</span></div><h3>Два тира се завъртяха на АМ „Тракия“ – движението към София беше спряно</h3><p>Около обед на 2 декември два тежкотоварни автомобила се завъртяха на платното при 333-ти километър на магистралата. Движението в посока София беше временно спряно, съобщават от ОДМВР – Бургас. Данни за пострадали в първоначалната информация няма.</p></article>
@@ -236,10 +271,64 @@ footer b{color:var(--ink)}
  <div class="mic">
   <h3>Вие сте вещо лице или автоексперт?</h3>
   <p style="margin:0;opacity:.85">Станете експерт-коментатор на ПТП 24. Изпращаме ви въпросите, вие отговаряте писмено или в кратко видео – с името и професията ви под всяко интервю.</p>
-  <a class="btn" href="mailto:redakcia@ptp24.eu?subject=%D0%95%D0%BA%D1%81%D0%BF%D0%B5%D1%80%D1%82-%D0%BA%D0%BE%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%82%D0%BE%D1%80%20%D0%BD%D0%B0%20%D0%9F%D0%A2%D0%9F%2024">Пишете ни: redakcia@ptp24.eu</a>
-  <p style="margin:0;font-size:14px;opacity:.7">Имате снимка или видео от произшествие? Изпратете ги на същия адрес.</p>
+  <a class="btn" href="#pishete" data-tip="Експерт-коментатор">Станете експерт-коментатор</a>
+  <p style="margin:0;font-size:14px;opacity:.7">Имате снимка или видео от произшествие? <a href="#pishete" data-tip="Снимка или видео" style="color:inherit">Изпратете ги през формата</a>.</p>
  </div>
 </div></section>
+
+<section class="wrap pishi" id="pishete">
+ <div class="feedhd"><div><h2>Пишете ни</h2><p class="lede">Сигнал за произшествие, снимка или видео, въпрос към експерт, корекция на новина.</p></div></div>
+ <div class="fbox">
+  <div class="fside">
+   <p>Съобщението стига директно до редакцията. Отговаряме на посочения имейл.</p>
+   <ul>
+    <li>Сигнал за ПТП – кога, къде, какво видяхте.</li>
+    <li>Снимки и видео – с линк към тях; публикуваме ги в оригинал, без обработка.</li>
+    <li>Въпрос към експерт – изберете тема, отговорът може да стане материал на сайта (без вашето име, ако не желаете).</li>
+    <li>Вещо лице или автоексперт? Станете експерт-коментатор.</li>
+   </ul>
+  </div>
+  <form class="frm" id="frm" novalidate>
+   <fieldset><legend>Тема</legend><div class="ftypes" id="ftypes">
+    <label><input type="radio" name="tip" value="Сигнал за ПТП" checked><span>Сигнал за ПТП</span></label>
+    <label><input type="radio" name="tip" value="Снимка или видео"><span>Снимка или видео</span></label>
+    <label><input type="radio" name="tip" value="Въпрос към експерт"><span>Въпрос към експерт</span></label>
+    <label><input type="radio" name="tip" value="Експерт-коментатор"><span>Експерт-коментатор</span></label>
+    <label><input type="radio" name="tip" value="Корекция на новина"><span>Корекция</span></label>
+    <label><input type="radio" name="tip" value="Друго"><span>Друго</span></label>
+   </div></fieldset>
+   <div class="frow">
+    <label class="fld">Име и фамилия <em>*</em><input type="text" name="ime" autocomplete="name" required maxlength="80"><span class="ferr"></span></label>
+    <label class="fld">Имейл <em>*</em><input type="email" name="email" autocomplete="email" required maxlength="120" inputmode="email"><span class="ferr"></span></label>
+    <label class="fld">Телефон <small>по желание</small><input type="tel" name="telefon" autocomplete="tel" maxlength="30" inputmode="tel"><span class="ferr"></span></label>
+   </div>
+   <div class="frow" data-show="Сигнал за ПТП|Снимка или видео">
+    <label class="fld">Кога <small>дата и час</small><input type="datetime-local" name="koga"></label>
+    <label class="fld">Област<select name="oblast" id="foblast"><option value="">– изберете –</option></select></label>
+    <label class="fld">Място <small>град, улица, път, км</small><input type="text" name="miasto" maxlength="160"></label>
+   </div>
+   <div class="frow" data-show="Експерт-коментатор">
+    <label class="fld">Професия / квалификация<input type="text" name="profesia" maxlength="120" placeholder="напр. вещо лице, автоексперт"></label>
+   </div>
+   <div class="frow" data-show="Корекция на новина">
+    <label class="fld">Коя новина <small>заглавие или линк</small><input type="text" name="novina" maxlength="300"></label>
+   </div>
+   <div class="fmedia" data-show="Сигнал за ПТП|Снимка или видео">
+    <b>Снимки и видео</b>
+    <p>Качете файловете в Google Drive, Dropbox, WeTransfer, YouTube (непубликувано) или Facebook и поставете линка тук. Проверете дали линкът е достъпен за всеки с него.</p>
+    <label class="fld">Линк към материалите<input type="url" name="link" maxlength="500" placeholder="https://" inputmode="url"><span class="ferr"></span></label>
+    <label class="fchk"><input type="checkbox" name="prava" value="да"><span>Аз съм автор на материала и разрешавам ПТП 24 да го публикува.</span></label>
+    <span class="ferr" id="fpravaerr"></span>
+   </div>
+   <label class="fld">Съобщение <em>*</em><textarea name="saobshtenie" required maxlength="3000" id="fmsg"></textarea><span class="ferr"></span></label>
+   <label class="fchk"><input type="checkbox" name="saglasie" value="да" required><span>Съгласен съм данните ми да се използват само за връзка по съобщението. Не ги публикуваме и не ги предоставяме на трети лица. <em style="color:var(--red2);font-style:normal">*</em></span></label>
+   <span class="ferr" id="fsagerr"></span>
+   <label class="fhp" aria-hidden="true">Не попълвайте<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+   <div class="fend"><button class="btn" type="submit" id="fbtn">Изпрати</button><span class="cnt" id="fcnt">0 / 3000</span></div>
+   <div class="fstat" id="fstat" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
 
 <section class="wrap od" id="odmvr">
  <h2>ОДМВР по области</h2>
@@ -316,6 +405,49 @@ const ck=()=>{const d=new Date();document.getElementById('clock').textContent=d.
 document.getElementById('yr').textContent=new Date().getFullYear();
 const load=()=>fetch('novini/news.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{DATA=j;draw()}).catch(()=>{document.getElementById('feed').innerHTML='<p class="empty">Новините не могат да се заредят в момента.</p>'});
 load();setInterval(load,10*60*1000);
+}
+</script>
+<script>
+{
+const ENDPOINT='https://formsubmit.co/ajax/samohodov@gmail.com';
+const f=document.getElementById('frm'),st=document.getElementById('fstat'),btn=document.getElementById('fbtn'),msg=document.getElementById('fmsg'),cnt=document.getElementById('fcnt');
+const OBL=['Благоевград','Бургас','Варна','Велико Търново','Видин','Враца','Габрово','Добрич','Кърджали','Кюстендил','Ловеч','Монтана','Пазарджик','Перник','Плевен','Пловдив','Разград','Русе','Силистра','Сливен','Смолян','София (столица)','София област','Стара Загора','Търговище','Хасково','Шумен','Ямбол'];
+const sel=document.getElementById('foblast');OBL.forEach(o=>sel.add(new Option(o,o)));
+const tip=()=>f.querySelector('input[name=tip]:checked').value;
+const show=()=>{const t=tip();f.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!el.dataset.show.split('|').includes(t)});
+ msg.placeholder={'Сигнал за ПТП':'Какво се случи? Участници, пострадали, затворено ли е движението…','Снимка или видео':'Какво показва материалът, откъде е заснет…','Въпрос към експерт':'Вашият въпрос…','Експерт-коментатор':'Опит, теми, по които можете да коментирате…','Корекция на новина':'Какво е неточно и какво е вярното…','Друго':'Вашето съобщение…'}[t]};
+f.querySelectorAll('input[name=tip]').forEach(r=>r.addEventListener('change',show));show();
+document.querySelectorAll('a[data-tip]').forEach(a=>a.addEventListener('click',()=>{const r=f.querySelector(`input[name=tip][value="${a.dataset.tip}"]`);if(r){r.checked=true;show()}}));
+const setErr=(inp,t)=>{const e=inp.parentElement.querySelector('.ferr');inp.classList.toggle('bad',!!t);inp.setAttribute('aria-invalid',t?'true':'false');if(e)e.textContent=t||''};
+const reEmail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const check=(inp)=>{const v=inp.value.trim();let t='';
+ if(inp.name==='ime')t=v.length<3?'Напишете име и фамилия.':'';
+ if(inp.name==='email')t=!v?'Имейлът е задължителен – на него ще ви отговорим.':!reEmail.test(v)?'Проверете имейла – липсва @ или домейн.':'';
+ if(inp.name==='telefon')t=v&&!/^[+\d][\d\s()\/-]{5,}$/.test(v)?'Проверете телефона.':'';
+ if(inp.name==='link')t=v&&!/^https?:\/\/\S+\.\S+/.test(v)?'Линкът трябва да започва с https://':'';
+ if(inp.name==='saobshtenie')t=v.length<10?'Напишете поне няколко думи.':'';
+ setErr(inp,t);return !t};
+['ime','email','telefon','link','saobshtenie'].forEach(n=>{const i=f.elements[n];i.addEventListener('blur',()=>check(i));i.addEventListener('input',()=>{if(i.classList.contains('bad'))check(i)})});
+msg.addEventListener('input',()=>cnt.textContent=msg.value.length+' / 3000');
+const t0=Date.now();
+f.addEventListener('submit',async e=>{e.preventDefault();st.className='fstat';st.textContent='';
+ let ok=['ime','email','telefon','saobshtenie'].map(n=>check(f.elements[n])).every(Boolean);
+ const media=!f.querySelector('.fmedia').hidden,link=f.elements.link.value.trim();
+ if(media)ok=check(f.elements.link)&&ok;
+ const pe=document.getElementById('fpravaerr');pe.textContent=media&&link&&!f.elements.prava.checked?'Потвърдете, че сте автор и разрешавате публикуване.':'';if(pe.textContent)ok=false;
+ const se=document.getElementById('fsagerr');se.textContent=f.elements.saglasie.checked?'':'Нужно е съгласие, за да ви отговорим.';if(se.textContent)ok=false;
+ if(!ok){const b=f.querySelector('.bad')||f.elements.saglasie;b.focus();return}
+ if(f.elements._honey.value||Date.now()-t0<3000){st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено.';f.reset();show();return}
+ const d={'Тема':tip(),'Име':f.elements.ime.value.trim(),'Имейл':f.elements.email.value.trim(),'Телефон':f.elements.telefon.value.trim()};
+ f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
+ d['Съобщение']=msg.value.trim();d['Страница']=location.href;
+ d._subject='ПТП 24 – '+tip()+' – '+d['Име'];d._replyto=d['Имейл'];d._template='table';d._captcha='false';
+ btn.disabled=true;btn.textContent='Изпращане…';
+ try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
+  const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw 0;
+  st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено. Ще ви отговорим на '+d['Имейл']+'.';f.reset();show();cnt.textContent='0 / 3000'}
+ catch(_){st.className='fstat no';st.innerHTML='Съобщението не беше изпратено. Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.'}
+ finally{btn.disabled=false;btn.textContent='Изпрати'}});
 }
 </script>
 </body>
