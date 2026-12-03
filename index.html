@@ -339,7 +339,7 @@ footer b{color:var(--ink)}
    <label class="fld">Съобщение <em>*</em><textarea name="saobshtenie" required maxlength="3000" id="fmsg"></textarea><span class="ferr"></span></label>
    <label class="fchk"><input type="checkbox" name="saglasie" value="да" required><span>Съгласен съм данните ми да се използват само за връзка по съобщението. Не ги публикуваме и не ги предоставяме на трети лица. <em style="color:var(--red2);font-style:normal">*</em></span></label>
    <span class="ferr" id="fsagerr"></span>
-   <label class="fhp" aria-hidden="true">Не попълвайте<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+   <label class="fhp" aria-hidden="true">Не попълвайте<input type="text" name="_honey" tabindex="-1" autocomplete="off" readonly></label>
    <div class="fend"><button class="btn" type="submit" id="fbtn">Изпрати</button><span class="cnt" id="fcnt">0 / 3000</span></div>
    <div class="fstat" id="fstat" role="status" aria-live="polite"></div>
   </form>
@@ -450,7 +450,7 @@ const t0=Date.now();
 const fin=document.getElementById('ffiles'),fl=document.getElementById('flist'),drop=document.getElementById('fdrop'),prog=document.getElementById('fprog'),pe=document.getElementById('fpravaerr');
 const OKX=/\.(mp4|mov|m4v|avi|mkv|3gp|webm|jpe?g|png|heic|heif|webp)$/i,MAXB=500*1048576;
 let files=[],tsId=null,tsTok='';
-const mb=b=>(b/1048576).toLocaleString('bg-BG',{maximumFractionDigits:1})+' MB';
+const mb=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toLocaleString('bg-BG',{maximumFractionDigits:1})+' MB';
 const ts=()=>{if(window.turnstile){if(tsId===null)tsId=turnstile.render('#fts',{sitekey:SITEKEY,language:'bg',callback:t=>tsTok=t,'expired-callback':()=>tsTok='','error-callback':()=>tsTok=''});return}
  if(document.getElementById('tsjs'))return;window.ptpTs=ts;const sc=document.createElement('script');sc.id='tsjs';sc.async=true;sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ptpTs';document.head.appendChild(sc)};
 const listF=()=>{fl.hidden=!files.length;fl.innerHTML='';files.forEach((x,i)=>{const li=document.createElement('li');li.textContent=x.name;const sp=document.createElement('span');sp.textContent=mb(x.size)+' ';const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Махни '+x.name);b.onclick=()=>{files.splice(i,1);listF()};sp.appendChild(b);li.appendChild(sp);fl.appendChild(li)})};
@@ -465,7 +465,8 @@ const upload=d=>new Promise((res,rej)=>{const fd=new FormData();fd.append('place
  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);bar.style.width=p+'%';btn.textContent='Качване… '+p+' %'}};
  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200&&j.ok?res():rej(j.error||'Файловете не бяха качени.')};
  x.onerror=()=>rej('Няма връзка със сървъра за файлове.');x.send(fd)});
-f.addEventListener('submit',async e=>{e.preventDefault();st.className='fstat';st.textContent='';
+f.addEventListener('submit',e=>{e.preventDefault();send().catch(err=>{st.className='fstat no';st.innerHTML='Възникна грешка ('+String(err&&err.message||err).replace(/[<>&]/g,'')+'). Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.';btn.disabled=false;btn.textContent='Изпрати'})});
+async function send(){st.className='fstat';st.textContent='';
  let ok=['ime','email','telefon','saobshtenie'].map(n=>check(f.elements[n])).every(Boolean);
  const media=!f.querySelector('.fmedia').hidden,link=f.elements.link.value.trim();
  if(media)ok=check(f.elements.link)&&ok;
@@ -475,7 +476,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();st.className='fstat';st
  if(media&&files.length&&!tsTok){st.className='fstat no';st.textContent='Изчакайте проверката за робот под файловете (няколко секунди) и натиснете „Изпрати“ отново.';ts();return}
  if(f.elements._honey.value||Date.now()-t0<3000){st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено.';f.reset();show();return}
  const d={'Тема':tip(),'Име':f.elements.ime.value.trim(),'Имейл':f.elements.email.value.trim(),'Телефон':f.elements.telefon.value.trim()};
- f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='file')return;if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
+ f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='file'||i.type==='hidden'||!i.name||i.name.startsWith('cf-')||!i.closest('label'))return;if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
  d['Съобщение']=msg.value.trim();d['Страница']=location.href;
  d._subject='ПТП 24 – '+tip()+' – '+d['Име'];d._replyto=d['Имейл'];d._template='table';d._captcha='false';
  btn.disabled=true;btn.textContent='Изпращане…';
@@ -486,7 +487,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();st.className='fstat';st
   const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)!=='true')throw 0;
   st.className='fstat ok';st.textContent='Благодарим! Съобщението е изпратено. Ще ви отговорим на '+d['Имейл']+'.';f.reset();show();cnt.textContent='0 / 3000';files=[];listF();prog.hidden=true;if(tsId!==null){turnstile.reset(tsId);tsTok=''}}
  catch(_){st.className='fstat no';st.innerHTML=(up?'Файловете са получени, но с':'С')+'ъобщението не беше изпратено. Опитайте отново или пишете на <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a>.'}
- finally{btn.disabled=false;btn.textContent='Изпрати'}});
+ finally{btn.disabled=false;btn.textContent='Изпрати'}}
 }
 </script>
 </body>
