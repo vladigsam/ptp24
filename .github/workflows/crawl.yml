@@ -1,8 +1,7 @@
 name: ptp24-crawl
 on:
-  schedule:
-    - cron: '23 5-21 * * *'     # всеки час 07–23 ч. (зимно време, UTC+2)
-    - cron: '23 0,3 * * *'      # нощем на 3 часа
+  # Часовото пускане идва от Cloudflare Worker ptp24-cron (23 0,3,5-21 * * * UTC) чрез workflow_dispatch.
+  # Графикът на GitHub беше ненадежден, затова е изключен.
   workflow_dispatch:
 permissions:
   id-token: write
@@ -15,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: OIDC токен от GitHub
