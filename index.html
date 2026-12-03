@@ -547,7 +547,7 @@ function meUI(){document.getElementById('acct').textContent=ME?ME.ime:'Вход'
  document.querySelectorAll('.kf').forEach(f=>{f.querySelectorAll('[data-guest]').forEach(e=>e.hidden=!!ME);f.querySelectorAll('[data-user]').forEach(e=>e.hidden=!ME);f.querySelectorAll('[data-me]').forEach(e=>e.textContent=ME?ME.ime:'')})}
 async function api(p,o){const r=await fetch('/api/'+p,o?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),credentials:'same-origin'}:{credentials:'same-origin'});const j=await r.json().catch(()=>({}));return {ok:r.ok&&String(j.success)!=='false',j}}
 if(document.querySelector('#feed .card')&&typeof draw==='function')try{draw()}catch(e){}
-api('az').then(r=>{ME=r.j&&r.j.ime?r.j:null;meUI()}).catch(()=>{});
+api('az').then(r=>{ME=r.j&&r.j.ime?r.j:null;meUI();if(ME&&ME.mc)openA('akaunt')}).catch(()=>{});
 document.addEventListener('toggle',async e=>{const d=e.target;if(!d.matches||!d.matches('details.kom')||!d.open||d.dataset.ld)return;d.dataset.ld=1;meUI();const l=d.querySelector('.kl');l.innerHTML='<p class="kn">Зареждане…</p>';
  try{const [r,a]=await Promise.all([fetch('/api/komentari?id='+encodeURIComponent(d.dataset.id)).then(r=>r.json()),getAns()]);l.innerHTML=r.length?r.map(c=>kitem(c)+kexp(a,d.dataset.id,c)).join(''):'<p class="kn">Още няма коментари. Бъдете първи.</p>'}catch(x){l.innerHTML='<p class="kn">Коментарите не се заредиха.</p>'}},true);
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.kf'))return;e.preventDefault();const d=f.closest('details'),st=f.querySelector('.kst'),b=f.querySelector('.kbtn');
@@ -564,7 +564,7 @@ const AU={
  vhod:`<h2>Вход</h2><label>Имейл<input name="email" type="email" autocomplete="email" required></label><label>Парола<input name="parola" type="password" autocomplete="current-password" required></label><button class="kbtn">Вход</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="reg">Нов профил</button><button type="button" class="lnk" data-auth="zab">Забравена парола</button></div>`,
  reg:`<h2>Регистрация</h2><label>Име (показва се до коментарите)<input name="ime" maxlength="40" autocomplete="nickname" required></label><label>Имейл (не се показва)<input name="email" type="email" autocomplete="email" required></label><label>Парола (поне 8 знака)<input name="parola" type="password" minlength="8" autocomplete="new-password" required></label><button class="kbtn">Регистрирай ме</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="vhod">Имам профил</button></div>`,
  zab:`<h2>Забравена парола</h2><label>Имейл<input name="email" type="email" autocomplete="email" required></label><button class="kbtn">Изпрати линк</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="vhod">Към вход</button></div>`,
- akaunt:()=>`<h2>${kesc(ME.ime)}</h2><p class="kn">${kesc(ME.email)}</p><label>Текуща парола<input name="stara" type="password" autocomplete="current-password" required></label><label>Нова парола (поне 8 знака)<input name="nova" type="password" minlength="8" autocomplete="new-password" required></label><button class="kbtn">Смени паролата</button><p class="kst" role="status"></p><div class="alt">${ME.admin?'<a class="lnk" href="/api/admin" target="_blank">Служебни профили</a>':''}<button type="button" class="lnk" data-izhod>Изход</button></div>`};
+ akaunt:()=>`<h2>${kesc(ME.ime)}</h2><p class="kn">${kesc(ME.email)}</p>${ME.mc?'<p class="kst no">Влезли сте с временна парола – моля, сменете я.</p>':''}<label>Текуща парола<input name="stara" type="password" autocomplete="current-password" required></label><label>Нова парола (поне 8 знака)<input name="nova" type="password" minlength="8" autocomplete="new-password" required></label><button class="kbtn">Смени паролата</button><p class="kst" role="status"></p><div class="alt">${ME.admin?'<a class="lnk" href="/api/admin" target="_blank">Служебни профили</a>':''}<button type="button" class="lnk" data-izhod>Изход</button></div>`};
 const dlg=document.getElementById('auth'),af=document.getElementById('authf');
 function openA(m){af.dataset.m=m;const t=AU[m];af.innerHTML=typeof t==='function'?t():t;if(!dlg.open)dlg.showModal();const i=af.querySelector('input');if(i)i.focus()}
 document.getElementById('acct').addEventListener('click',e=>{e.preventDefault();openA(ME?'akaunt':'vhod')});
@@ -575,10 +575,10 @@ af.addEventListener('submit',async e=>{e.preventDefault();const m=af.dataset.m,s
  b.disabled=true;st.className='kst';st.textContent='Момент…';
  const ep={vhod:'vhod',reg:'reg',zab:'zabravena',akaunt:'parola'}[m];
  try{const r=await api(ep,o);if(!r.ok)throw r.j.error||0;
-  if(m==='vhod'){ME={ime:r.j.ime,email:o.email};meUI();dlg.close()}
+  if(m==='vhod'){ME={ime:r.j.ime,email:o.email,mc:r.j.mc};meUI();if(ME.mc)openA('akaunt');else dlg.close()}
   else if(m==='reg'){st.className='kst ok';st.textContent='Изпратихме ви писмо – натиснете „Потвърждавам профила“ в него (вижте и „Спам“).'}
   else if(m==='zab'){st.className='kst ok';st.textContent='Ако има профил с този имейл, изпратихме линк за нова парола.'}
-  else{st.className='kst ok';st.textContent='Паролата е сменена.';af.querySelectorAll('input').forEach(i=>i.value='')}}
+  else{ME.mc=0;st.className='kst ok';st.textContent='Паролата е сменена.';af.querySelectorAll('input').forEach(i=>i.value='')}}
  catch(x){st.className='kst no';st.textContent=typeof x==='string'&&x?x:'Нещо се обърка. Опитайте отново.'}
  finally{b.disabled=false}});
 </script>
