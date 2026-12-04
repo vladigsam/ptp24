@@ -65,7 +65,8 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 /* водеща + карта */
 .top{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,3vw,40px);padding-block:clamp(22px,3vw,36px)}
 @media(max-width:900px){.top{grid-template-columns:1fr}}
-.lead{display:grid;gap:14px;align-content:start}
+.leadcol{display:grid;gap:10px;align-content:start}.emh{font-size:22px;margin:0;padding-top:10px;border-top:3px solid var(--ink)}
+.lead{display:grid;gap:14px;align-content:start;border:2px solid var(--red);border-radius:14px;padding:clamp(14px,2.2vw,24px);background:light-dark(#fff8f7,#1a1213);box-shadow:0 6px 24px light-dark(#e1060014,#0006)}
 .hd{display:flex;gap:12px;align-items:center}
 .ico{flex:none;width:84px;height:42px;border-radius:9px;background:#1d2126;overflow:hidden;display:block}
 .ico.big{width:120px;height:60px;border-radius:12px}
@@ -95,6 +96,9 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .bg button[data-n="1"]{background:#f6b3ad;color:#111}.bg button[data-n="2"]{background:#ef6a60;color:#fff}.bg button[data-n="3"]{background:var(--red);color:#fff}
 .bg button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}
 .bg button:focus-visible{outline:3px solid var(--blue)}
+.feedhd[hidden]{display:none}.per{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13.5px;color:var(--mut)}.per b{color:var(--ink)}
+.pbtn{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}.pbtn button{border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;padding:4px 11px;cursor:pointer;min-height:30px}
+.pbtn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pbtn button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .legend{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 /* сводка */
@@ -270,16 +274,17 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява всеки час</span><span class="clock" id="clock"></span></div></div>
 <header class="mast"><div class="wrap">
  <a class="logo" href="#"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
- <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a><a href="/arhiv">Архив</a><a href="/karta">Карта</a><a href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></nav>
+ <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a><a href="/arhiv">Архив</a><a href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></nav>
 </div></header>
 <div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
 
 <main>
 <section class="wrap top">
- <article class="lead" id="lead"></article>
+ <div class="leadcol"><h2 class="emh">Емисия</h2>
+ <article class="lead" id="lead"></article></div>
  <aside class="mapbox" id="karta">
   <h2>Катастрофите по области</h2>
-  <p>28-те области и техните ОДМВР. Изберете област, дата или търсете по дума – например място или път, за да видите всички новини за едно ПТП.</p>
+  <p>Брой новини за ПТП (без съдебни дела и анализи) по области. Изберете област, дата или търсете по дума – например място или път.</p>
   <div class="qbox" role="search">
    <input type="search" id="qs" placeholder="Търсене: място, път, дума…" aria-label="Търсене в новините" enterkeyhint="search">
    <div class="qrow">
@@ -289,6 +294,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
    </div>
    <div class="qinfo"><span id="qn"></span><button type="button" id="qx" hidden>× Изчисти</button></div>
   </div>
+  <div class="per"><span id="pern"></span><span class="pbtn" role="group" aria-label="Период"><button type="button" data-per="24" aria-pressed="false">24 часа</button><button type="button" data-per="7" aria-pressed="true">7 дни</button></span></div>
   <div class="bg" id="map" role="group" aria-label="Области"></div>
   <div class="legend"><span><i style="background:light-dark(#e3e4df,#24282d)"></i>няма</span><span><i style="background:#f6b3ad"></i>1</span><span><i style="background:#ef6a60"></i>2</span><span><i style="background:#e10600"></i>3+</span><span id="mapnote"></span></div>
   <h3 class="sth" id="sth26" hidden>2026 г. от началото на годината</h3>
@@ -301,7 +307,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 </section>
 
 <section class="wrap" id="emisia">
- <div class="feedhd"><h2 id="feedtitle">Емисия</h2>
+ <div class="feedhd" id="feedhd" hidden><h2 id="feedtitle"></h2>
   <div class="filters" id="flt"></div></div>
  <div class="feed" id="feed"><!--SEO-->
 <article class="card" id="2026-12-04-339e096a"><div class="kick"><span class="tag">ПТП</span><span>Шумен · 2026-12-04 19:12</span></div><h3><a href="/n/2026-12-04-339e096a">Автобус и два леки автомобила се удариха на разклона за Ивански</a></h3><p>Катастрофа между пътнически автобус и два леки автомобила е станала на път II-73 при разклона за село Ивански. По първоначална информация на полицията автобусът е предприел завой към селото и не е пропуснал лек автомобил „Опел“. След удара „Опелът“ е навлязъл в насрещното платно и се е ударил в друг лек автомобил. Водачът на „Опела“ е откаран в болницата в Шумен, а пробите за алкохол на тримата водачи са отрицателни.</p></article>
@@ -483,8 +489,8 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 </main>
 
 <footer><div class="wrap">
- <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="https://www.facebook.com/profile.php?id=61596801345964" target="_blank" rel="noopener">ПТП 24 във Facebook</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/rss.xml">RSS</a><br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/karta">Карта</a></div>
- <div>Автотехнически експертизи: <a href="https://ekspertizi.online/">ekspertizi.online</a><br>© <span id="yr"></span> ПТП 24</div>
+ <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="https://www.facebook.com/profile.php?id=61596801345964" target="_blank" rel="noopener">ПТП 24 във Facebook</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/rss.xml">RSS</a><br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a></div>
+ <div>© <span id="yr"></span> ПТП 24</div>
 </div></footer>
 <button type="button" class="totop" id="totop" aria-label="Към началото на сайта">↑ Начало</button>
 <div class="toast" id="toast" role="status"></div>
@@ -516,7 +522,7 @@ const srcs=n=>(n.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" re
 let STV={};fetch('/api/stanovishta').then(r=>r.ok?r.json():{}).then(j=>{STV=j||{};if(DATA.items.length)draw()}).catch(()=>{});
 const stBox=n=>(STV[n.id]||[]).map(x=>`<div class="stbox"><b>Становище на участник${x.q?' · '+esc(x.q):''}</b><p>${esc(x.t)}</p><small>${esc(x.n)} · ${fd(x.d.slice(0,10))} · публикувано без изменение; изразява мнението на автора, а не на ПТП 24.</small></div>`).join('');
 const shareBar=n=>stBox(n)+`<div class="share"><a href="/n/${esc(n.id)}">Цялата новина</a><button type="button" data-st="${esc(n.id)}" data-stt="${esc(n.title)}">Становище по случая</button><button type="button" data-copy="https://ptp24.eu/n/${esc(n.id)}">Копирай линка</button></div>`;
-let DATA={items:[]},REG=null,TYPE='Всички';
+let DATA={items:[]},REG=null,TYPE='Всички',PER='7';
 /* подредба по момента на публикуване в сайта (added), иначе по датата на събитието */
 const tk=n=>(n.added||'').slice(0,16)||(n.date+'T'+(n.time||'00:00'));
 /* лентата: постоянна скорост в px/s, независимо от броя и дължината на заглавията */
@@ -540,7 +546,7 @@ async function qrun(){Q=document.getElementById('qs').value.trim();QY=document.g
  if(qon()){document.getElementById('qn').textContent='Търсене…';await loadArch()}draw();
  if(qon())document.getElementById('emisia').scrollIntoView({behavior:'smooth',block:'start'})}
 function qinit(){const y=document.getElementById('qy'),m=document.getElementById('qm'),d=document.getElementById('qd');
- const now=new Date().getFullYear();for(let i=now;i>=2025;i--)y.add(new Option(String(i),String(i)));
+ const now=new Date().getFullYear();for(let i=now;i>=2024;i--)y.add(new Option(String(i),String(i)));
  MES.forEach((t,i)=>m.add(new Option(t,String(i+1))));for(let i=1;i<=31;i++)d.add(new Option(String(i),String(i)));
  [y,m,d].forEach(e=>e.addEventListener('change',qrun));let tm;document.getElementById('qs').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(qrun,400)});
  document.getElementById('qx').addEventListener('click',()=>{document.getElementById('qs').value='';y.value=m.value=d.value='';qrun()})}
@@ -563,6 +569,12 @@ function grouped(list,lim,card,wrapGrp,moreKey){
 async function moreLoad(k){const all=DATA.items.filter(n=>k==='c'?n.type==='Съдебна хроника':n.type!=='Съдебна хроника').length;
  if((k==='f'?LIM_F:LIM_C)>all&&!ARCH){const keep=[Q,QY,QM,QD];Q=QY=QM=QD='';await loadArch();[Q,QY,QM,QD]=keep}
  draw()}
+/* период за плочките: последните 24 часа или 7 дни (по датата и часа на събитието) */
+const evT=n=>new Date(`${n.date}T${/^\d\d:\d\d/.test(n.time||'')?n.time.slice(0,5):'12:00'}:00+02:00`).getTime();
+const dm=d=>{const p=sofDay(d).split('-');return `${p[2]}.${p[1]}`};
+function perRange(){const now=Date.now();if(PER==='24'){const f=now-864e5;return {f,t:now,label:`последните 24 часа (от ${dm(new Date(f))}, ${new Intl.DateTimeFormat('bg-BG',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit'}).format(new Date(f))} ч.)`}}
+ const d0=sofDay(new Date(now-6*864e5));return {d0,label:`последните 7 дни (${dm(new Date(now-6*864e5))} – ${dm(new Date(now))})`}}
+const inPer=(n,pr)=>pr.d0?n.date>=pr.d0:evT(n)>=pr.f;
 function draw(){
  const all=DATA.items.slice().sort((a,b)=>tk(b).localeCompare(tk(a)));
  const L=all.find(n=>n.type==='ПТП')||all[0];
@@ -571,14 +583,16 @@ function draw(){
  if(L){document.getElementById('lead').innerHTML=`${hd(L,1,`<span class="tag">${esc(L.type)}</span>`)}<h1 id="${esc(L.id)}">${hl(L)}</h1><p>${esc(L.summary)}</p>${shareBar(L)}${window.kom?kom(L):''}`}
  const T=all.slice(0,15);document.getElementById('tkr').innerHTML=(T.concat(T)).map(n=>`<a href="#${esc(n.id)}">${esc(n.region)}: ${esc(n.title)}</a>`).join('');
  requestAnimationFrame(tkSpeed);
- const cnt={};it.forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
- document.getElementById('map').innerHTML=R.map(r=>{const c=cnt[r[0]]||0;return `<button type="button" style="grid-column:${r[1]+1};grid-row:${r[2]+1}" data-r="${esc(r[0])}" data-n="${Math.min(c,3)}" aria-pressed="${REG===r[0]}" title="${esc(r[0])}: ${c} новини">${esc(short[r[0]]||r[0])}${c?`<b>${c}</b>`:''}</button>`}).join('');
+ const cnt={},pr=perRange();(qon()?it:all).filter(n=>n.type==='ПТП'&&(qon()||inPer(n,pr))).forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
+ const pl=qon()?'по търсенето':pr.label;document.getElementById('pern').innerHTML=qon()?'Новини за ПТП <b>по търсенето</b>':`Новини за ПТП · <b>${pr.label}</b>`;
+ document.querySelectorAll('.pbtn button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.per===PER));b.disabled=qon()});
+ document.getElementById('map').innerHTML=R.map(r=>{const c=cnt[r[0]]||0;return `<button type="button" style="grid-column:${r[1]+1};grid-row:${r[2]+1}" data-r="${esc(r[0])}" data-n="${Math.min(c,3)}" aria-pressed="${REG===r[0]}" title="${esc(r[0])}: ${c} ${c===1?'новина':'новини'} за ПТП (${pl})">${esc(short[r[0]]||r[0])}${c?`<b>${c}</b>`:''}</button>`}).join('');
  document.getElementById('mapnote').textContent=REG?`Избрана: ${REG}`:'';
- const types=['Всички',...new Set(it.map(n=>n.type))];
- document.getElementById('flt').innerHTML=types.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===TYPE}">${esc(t)}</button>`).join('')+(REG?`<button type="button" data-clear="1">× ${esc(REG)}</button>`:'');
+ document.getElementById('flt').innerHTML=REG?`<button type="button" data-clear="1">× ${esc(REG)}</button>`:'';
+ document.getElementById('feedhd').hidden=!(qon()||REG);
  const f=it.filter(n=>n!==L&&n.type!=='Съдебна хроника').filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE));
  const shown=qon()?it.filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE)):REG||TYPE!=='Всички'?it.filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE)):f;
- document.getElementById('feedtitle').textContent=(qon()?'Резултати':'Емисия')+(REG?` – ${REG}`:'');
+ document.getElementById('feedtitle').textContent=(qon()?'Резултати':'Новини')+(REG?` – ${REG}`:'');
  {const qn=document.getElementById('qn');if(qon()){const k=it.filter(n=>!REG||n.region===REG).length;qn.textContent=`Намерени: ${k} ${k===1?'новина':'новини'}`+(QD||QM||QY?` · ${QD?QD+' ':''}${QM?MES[QM-1].toLowerCase()+' ':''}${QY?QY+' г.':''}`:'')}else qn.textContent=''}
  const cardF=n=>`<article class="card" id="${qon()?'r-':''}${esc(n.id)}">${hd(n,0,`<span class="tag ${n.type==='ПТП'?'':'g'}">${esc(n.type)}</span>`)}<h3>${hl(n)}</h3><p>${esc(n.summary)}</p>${shareBar(n)}${window.kom?kom(n):''}</article>`;
  document.getElementById('feed').innerHTML=shown.length?(qon()?shown.map(cardF).join(''):grouped(shown,LIM_F,cardF,h=>`<h3 class="grp">${h}</h3>`,'f')):'<p class="empty">Няма новини по избрания филтър.</p>';
@@ -597,6 +611,7 @@ function draw(){
   document.getElementById('statsrc').innerHTML=`${esc(s.label)} · <a href="${esc(s.source.url)}" target="_blank" rel="noopener">${esc(s.source.name)}</a>`}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.per){PER=b.dataset.per;draw();return}
  if(b.dataset.r){REG=REG===b.dataset.r?null:b.dataset.r;draw();document.getElementById('emisia').scrollIntoView({behavior:'smooth'})}
  else if(b.dataset.t){if(b.dataset.t==='Съдебна хроника'){document.getElementById('sadebna').scrollIntoView({behavior:'smooth'});return}TYPE=b.dataset.t;draw()}
  else if(b.dataset.clear){REG=null;draw()}
