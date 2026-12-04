@@ -371,8 +371,7 @@ def archive(items):
         out = sorted(d.values(), key=lambda i: (i['date'], i.get('time', '')), reverse=True)
         json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     months = sorted((f[:-5] for f in os.listdir(ARCH_DIR) if re.fullmatch(r'20\d\d-\d\d\.json', f)), reverse=True)
-    json.dump({'months': months, 'updated': NOW.isoformat(timespec='seconds')},
-              open(os.path.join(ARCH_DIR, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    json.dump({'months': months}, open(os.path.join(ARCH_DIR, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 
 def main():
     data = json.load(open(NEWS, encoding='utf-8'))

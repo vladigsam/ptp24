@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""ПТП 24 – еднократно попълване на архива назад във времето (от 01.01.2025).
+Всяко пускане обработва няколко седмици (от по-новите към по-старите), записва ги в
+novini/arhiv/ГГГГ-ММ.json и пуска следващото, докато стигне 2025-01-01.
+Източници: съобщенията на 28-те ОДМВР (официални) + Google News за седмицата."""
+import json, os, re, sys, time, subprocess, urllib.parse, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
+from xml.etree import ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import crawl as C
+
+START = dt.date(2025, 1, 1)
+END = dt.date(2026, 11, 5)          # от 06.11.2026 нататък новините ги има от ежечасния обход
+STATE = os.path.join(C.ARCH_DIR, 'backfill.json')
+BUDGET = int(os.environ.get('BF_BUDGET_SEC', '1080'))   # секунди работа в едно пускане
+T0 = time.time()
+log = C.log
+BG_QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пешеходец', 'катастрофа ранени', 'тир катастрофа',
+              'моторист катастрофа', 'присъда катастрофа шофьор', 'катастрофа обвинение шофьор']
+
+def weeks():
+    """Седмиците (пон–нед), от последната към първата."""
+    d = END
+    while d >= START:
+        a = max(START, d - dt.timedelta(days=d.weekday()))
+        yield a, d
+        d = a - dt.timedelta(days=1)
+
+# ---------- ОДМВР: новините на областта за периода ----------
+NEWS_SEC = {}
+def news_section(reg):
+    if reg in NEWS_SEC: return NEWS_SEC[reg]
+    home = C.HOMES.get(reg) or ''
+    u = None
+    for h in C.SEC_RE.findall(home):
+        if 'бюлетин' not in urllib.parse.unquote(h).lower():
+            u = urllib.parse.urljoin('https://www.mvr.bg/', h); break
+    NEWS_SEC[reg] = u
+    return u
+
+def od_period(reg, a, b, seen):
+    su = news_section(reg)
+    if not su: return []
+    out, links = [], []
+    for p in range(1, 6):
+        q = {'from': a.strftime('%d.%m.%Y'), 'to': b.strftime('%d.%m.%Y')}
+        if p > 1: q['p'] = str(p)
+        try:
+            lp = C.get(su + '?' + urllib.parse.urlencode(q))
+        except Exception as e:
+            log('ОДМВР списък', reg, e); break
+        n0 = len(links)
+        for m in C.ITEM_RE.finditer(lp):
+            u = urllib.parse.urljoin('https://www.mvr.bg/', m.group(1))
+            if u in seen or u in [x[0] for x in links]: continue
+            d = C.near_date(lp, m)
+            if d and not (a.isoformat() <= d <= b.isoformat()): continue
+            t = re.sub(r'\s+', ' ', C.html.unescape(re.sub(r'<[^>]+>', '', m.group(3)))).strip()
+            if C.ROAD.search(t) and not C.NOT_ROAD.search(t):
+                links.append((u, t, d))
+        if len(links) == n0 and p > 1: break
+        if not re.search(r'[?&]p=%d"' % (p + 1), lp): break
+    for u, t, d in links[:15]:
+        try:
+            txt = ' '.join(C.body_paras(C.get(u)))[:1200]
+        except Exception as e:
+            log('ОДМВР статия', reg, e); continue
+        if C.CRASH.search(t + ' ' + txt):
+            out.append({'title': f'{t} ({d}) – {txt}', 'source': f'ОДМВР – {reg}', 'url': u, 'od': True})
+    return out
+
+# ---------- Google News за седмицата ----------
+def media(a, b, known):
+    seen, out = set(), []
+    for q in BG_QUERIES:
+        qq = f'{q} after:{a.isoformat()} before:{(b + dt.timedelta(days=1)).isoformat()}'
+        url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': qq, 'hl': 'bg', 'gl': 'BG', 'ceid': 'BG:bg'})
+        try:
+            root = ET.fromstring(C.get(url))
+        except Exception as e:
+            log('RSS', q, e); continue
+        for it in root.iter('item'):
+            t = (it.findtext('title') or '').strip(); src = (it.findtext('source') or '').strip()
+            if src and t.endswith(' - ' + src): t = t[: -len(src) - 3]
+            k = C.norm(t)
+            if not t or k in seen or k in known: continue
+            seen.add(k)
+            out.append({'title': t, 'source': src, 'published': it.findtext('pubDate') or ''})
+    return out
+
+# ---------- Claude ----------
+def ask(cands, a, b, published):
+    body = {
+        'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM,
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
+        'messages': [{'role': 'user', 'content':
+            f'АРХИВНО ПОПЪЛВАНЕ. Събитията са от периода {a:%d.%m.%Y} – {b:%d.%m.%Y}. „date“ и „time“ са на самото събитие '
+            f'(ако часът не е известен – празно). Ако едно заглавие се отнася за по-ранно събитие (напр. присъда), date е датата на новината.\n\n'
+            'Заглавия от медиите:\n' + '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands if not c.get('od')) +
+            '\n\nСъобщения на ОДМВР (официален източник):\n' +
+            '\n'.join(f'- [{c["source"]}] {c["title"]} URL: {c["url"]}' for c in cands if c.get('od')) +
+            '\n\nВече публикувани (не ги повтаряй):\n' + '\n'.join(f'- {t}' for t in published[-60:])}]}
+    req = C.urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
+        headers={'authorization': f'Bearer {C.TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
+                 'content-type': 'application/json'})
+    for k in range(3):
+        try:
+            with C.urllib.request.urlopen(req, timeout=400) as r:
+                res = json.load(r); break
+        except C.urllib.error.HTTPError as e:
+            msg = e.read().decode('utf-8', 'replace')[:600]
+            log('Claude HTTP', e.code, msg)
+            if e.code in (400, 401, 403) or 'credit' in msg.lower(): raise SystemExit('Claude: ' + str(e.code))
+            time.sleep(20 * (k + 1))
+        except Exception as e:
+            log('Claude', e); time.sleep(20 * (k + 1))
+    else:
+        return None
+    text = ''.join(x.get('text', '') for x in res.get('content', []) if x.get('type') == 'text')
+    m = re.search(r'\[.*\]', text, re.S)
+    log('usage', {k: v for k, v in (res.get('usage') or {}).items() if k in ('input_tokens', 'output_tokens', 'server_tool_use')})
+    try:
+        return json.loads(m.group(0)) if m else []
+    except Exception:
+        return []
+
+# ---------- запис в архива (винаги върху последната версия от GitHub) ----------
+def load_month(m):
+    p = os.path.join(C.ARCH_DIR, m + '.json')
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
+
+def git(*a):
+    return subprocess.run(['git', *a], cwd=C.ROOT, capture_output=True, text=True)
+
+def publish(new_items, done_weeks):
+    for k in range(6):
+        git('fetch', 'origin', 'main'); git('reset', '--hard', 'origin/main')
+        st = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'done': []}
+        st['done'] = sorted(set(st['done']) | set(done_weeks)); st['updated'] = C.NOW.isoformat(timespec='seconds')
+        C.archive(new_items)
+        json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False)
+        git('add', '-A', 'novini/arhiv')
+        if git('diff', '--cached', '--quiet').returncode == 0: return st
+        git('commit', '-m', f'Архив: {min(done_weeks)} – {max(done_weeks)} (+{len(new_items)})')
+        r = git('push')
+        if r.returncode == 0: return st
+        log('push', r.stderr[-300:]); time.sleep(10)
+    raise SystemExit('push неуспешен')
+
+def main():
+    os.makedirs(C.ARCH_DIR, exist_ok=True)
+    git('config', 'user.name', 'ptp24-bot'); git('config', 'user.email', 'ptp24-bot@users.noreply.github.com')
+    st = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'done': []}
+    if os.path.exists(os.path.join(C.ARCH_DIR, 'backfill_stop')): log('спряно'); return
+    todo = [(a, b) for a, b in weeks() if a.isoformat() not in st['done']]
+    log('остават седмици', len(todo))
+    if not todo: return
+    C.odmvr()                                    # начални страници на ОДМВР (за адресите на секциите)
+    new, done, stop = [], [], False
+    try:
+        weeks_loop(todo, new, done)
+    except SystemExit as e:
+        log('спиране', e); stop = True
+    if done:
+        st = publish(new, done)
+    left = 0 if stop else len([1 for a, b in weeks() if a.isoformat() not in st['done']])
+    log('готови седмици', len(st['done']), 'остават', left)
+    with open(os.environ.get('GITHUB_OUTPUT', os.devnull), 'a') as f:
+        f.write(f'left={left}\n')
+
+def weeks_loop(todo, new, done):
+    for a, b in todo:
+        if time.time() - T0 > BUDGET: break
+        arch = load_month(a.strftime('%Y-%m')) + load_month(b.strftime('%Y-%m'))
+        known_t = {C.norm(i['title']) for i in arch + new}
+        known_u = {s['url'] for i in arch + new for s in i.get('sources', [])}
+        with ThreadPoolExecutor(6) as ex:
+            od = [x for lst in ex.map(lambda r: od_period(r, a, b, known_u), C.REGIONS) for x in lst]
+        md = media(a, b, known_t)
+        cands = od + md
+        log(f'{a}–{b}: ОДМВР {len(od)}, медии {len(md)}')
+        chunks = [cands[i:i + 30] for i in range(0, len(cands), 30)]
+        pub = [i['title'] for i in arch]
+        with ThreadPoolExecutor(3) as ex:
+            res = list(ex.map(lambda ch: ask(ch, a, b, pub), chunks))
+        if any(r is None for r in res):
+            log(f'{a}–{b}: Claude не отговори – седмицата остава за следващото пускане'); continue
+        added = 0
+        for raw in [x for lst in res for x in lst]:
+            o = C.clean(raw)
+            if not o or not (START.isoformat() <= o['date'] <= END.isoformat()): continue
+            if C.norm(o['title']) in known_t or o['id'] in {i['id'] for i in new}: continue
+            o['arhiv'] = 1
+            new.append(o); known_t.add(C.norm(o['title'])); added += 1
+        done.append(a.isoformat())
+        log(f'{a}–{b}: добавени {added}')
+
+if __name__ == '__main__':
+    main()
