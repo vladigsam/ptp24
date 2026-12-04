@@ -9,7 +9,9 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crawl as C
 
-START = dt.date(2025, 1, 1)
+MODE = os.environ.get('BF_MODE', 'all')   # all – всички ПТП (2024); sad – само съдебни дела за ПТП (2025 – 2026)
+START = dt.date(2024, 1, 1) if MODE == 'all' else dt.date(2025, 1, 1)
+DKEY = 'done' if MODE == 'all' else 'done_sad'
 END = dt.date(2026, 11, 5)          # от 06.11.2026 нататък новините ги има от ежечасния обход
 STATE = os.path.join(C.ARCH_DIR, 'backfill.json')
 BUDGET = int(os.environ.get('BF_BUDGET_SEC', '1080'))   # секунди работа в едно пускане
@@ -17,13 +19,19 @@ T0 = time.time()
 log = C.log
 # Само по-значимите събития – иначе архивът излиза твърде скъп (кредитът е ограничен).
 BG_QUERIES = ['катастрофа загина', 'блъсна пешеходец', 'тежка катастрофа', 'присъда катастрофа',
-              'катастрофа ранени', 'катастрофа обвинение шофьор']
-MAX_MEDIA = 70                       # заглавия от медиите на седмица
-COST_CAP = float(os.environ.get('BF_COST_CAP', '72'))   # $ – спира, когато прогнозният разход го достигне
+              'катастрофа ранени', 'катастрофа обвинение шофьор', 'съд дело катастрофа', 'осъден шофьор']
+SAD_QUERIES = ['присъда катастрофа', 'осъден шофьор загинал', 'съд дело катастрофа', 'обвинение шофьор катастрофа',
+               'прокуратура катастрофа загина', 'споразумение катастрофа съд', 'апелативен съд катастрофа']
+if MODE == 'sad': BG_QUERIES = SAD_QUERIES
+MAX_MEDIA = 70 if MODE == 'all' else 40                       # заглавия от медиите на седмица
+COST_CAP = float(os.environ.get('BF_COST_CAP', '113'))   # $ – спира, когато прогнозният разход го достигне
 PRICE_IN, PRICE_OUT, PRICE_WS = 3e-6, 15e-6, 0.01   # $ за токен / търсене (ориентировъчно)
 SPENT = [0.0]
 ST = {'cost': 0.0}
 
+SAD_NOTE = ('САМО СЪДЕБНА ХРОНИКА: включвай единствено новини за съдебни дела и досъдебни производства, свързани с ПТП – '
+            'обвинения, мерки за неотклонение, присъди, споразумения, обжалвания, решения на апелативни и върховни съдилища. '
+            'Категория (tag): „Съдебна хроника“. Не включвай самите катастрофи без съдебна част.\n\n')
 def weeks():
     """Седмиците (пон–нед), от последната към първата."""
     d = END
@@ -125,10 +133,11 @@ def refresh_token(force=False):
 def ask(cands, a, b, published):
     body = {
         'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM + '\n\n' + C.EXPERT_STYLE,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 10}],
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 10 if MODE == 'all' else 6}],
         'messages': [{'role': 'user', 'content':
             f'АРХИВНО ПОПЪЛВАНЕ. Събитията са от периода {a:%d.%m.%Y} – {b:%d.%m.%Y}. „date“ и „time“ са на самото събитие '
             f'(ако часът не е известен – празно). Ако едно заглавие се отнася за по-ранно събитие (напр. присъда), date е датата на новината.\n\n'
+            + (SAD_NOTE if MODE == 'sad' else '') +
             'Заглавия от медиите:\n' + '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands if not c.get('od')) +
             '\n\nСъобщения на ОДМВР (официален източник):\n' +
             '\n'.join(f'- [{c["source"]}] {c["title"]} URL: {c["url"]}' for c in cands if c.get('od')) +
@@ -175,13 +184,13 @@ def publish(new_items, done_weeks):
     for k in range(6):
         git('fetch', 'origin', 'main'); git('reset', '--hard', 'origin/main')
         st = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'done': []}
-        st['done'] = sorted(set(st['done']) | set(done_weeks)); st['updated'] = C.NOW.isoformat(timespec='seconds')
+        st[DKEY] = sorted(set(st.get(DKEY, [])) | set(done_weeks)); st['updated'] = C.NOW.isoformat(timespec='seconds')
         st['cost'] = round(ST['cost'] + SPENT[0], 2); st['items'] = st.get('items', 0) + len(new_items)
         C.archive(new_items)
         json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False)
         git('add', '-A', 'novini/arhiv')
         if git('diff', '--cached', '--quiet').returncode == 0: return st
-        git('commit', '-m', f'Архив: {min(done_weeks)} – {max(done_weeks)} (+{len(new_items)})')
+        git('commit', '-m', f'Архив{" (съд)" if MODE == "sad" else ""}: {min(done_weeks)} – {max(done_weeks)} (+{len(new_items)})')
         r = git('push')
         if r.returncode == 0: return st
         log('push', r.stderr[-300:]); time.sleep(10)
@@ -194,9 +203,13 @@ def main():
     ST['cost'] = st.get('cost', 0.0)
     if os.path.exists(os.path.join(C.ARCH_DIR, 'backfill_stop')): log('спряно'); return
     if ST['cost'] > COST_CAP: log('лимитът е достигнат'); return
-    todo = [(a, b) for a, b in weeks() if a.isoformat() not in st['done']]
-    log('остават седмици', len(todo))
-    if not todo: return
+    todo = [(a, b) for a, b in weeks() if a.isoformat() not in st.get(DKEY, [])]
+    log('режим', MODE, 'остават седмици', len(todo))
+    if not todo:
+        nxt = 'sad' if MODE == 'all' else ''
+        with open(os.environ.get('GITHUB_OUTPUT', os.devnull), 'a') as f:
+            f.write(f'left={1 if nxt else 0}\nmode={nxt}\n')
+        return
     C.odmvr()                                    # начални страници на ОДМВР (за адресите на секциите)
     new, done, stop = [], [], False
     try:
@@ -205,10 +218,12 @@ def main():
         log('спиране', e); stop = True
     if done:
         st = publish(new, done)
-    left = 0 if stop else len([1 for a, b in weeks() if a.isoformat() not in st['done']])
-    log('готови седмици', len(st['done']), 'остават', left)
+    left = 0 if stop else len([1 for a, b in weeks() if a.isoformat() not in st.get(DKEY, [])])
+    nxt = MODE
+    if left == 0 and not stop and MODE == 'all': left, nxt = 1, 'sad'     # след 2024 – съдебните дела за 2025 – 2026
+    log('готови седмици', len(st.get(DKEY, [])), 'остават', left, 'следващ режим', nxt)
     with open(os.environ.get('GITHUB_OUTPUT', os.devnull), 'a') as f:
-        f.write(f'left={left}\n')
+        f.write(f'left={left}\nmode={nxt}\n')
 
 def weeks_loop(todo, new, done):
     for a, b in todo:
@@ -216,8 +231,10 @@ def weeks_loop(todo, new, done):
         arch = load_month(a.strftime('%Y-%m')) + load_month(b.strftime('%Y-%m'))
         known_t = {C.norm(i['title']) for i in arch + new}
         known_u = {s['url'] for i in arch + new for s in i.get('sources', [])}
-        with ThreadPoolExecutor(6) as ex:
-            od = [x for lst in ex.map(lambda r: od_period(r, a, b, known_u), C.REGIONS) for x in lst]
+        od = []
+        if MODE == 'all':
+            with ThreadPoolExecutor(6) as ex:
+                od = [x for lst in ex.map(lambda r: od_period(r, a, b, known_u), C.REGIONS) for x in lst]
         md = media(a, b, known_t)
         cands = od + md
         log(f'{a}–{b}: ОДМВР {len(od)}, медии {len(md)}')
