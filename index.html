@@ -96,7 +96,7 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .bg button[data-n="1"]{background:#f6b3ad;color:#111}.bg button[data-n="2"]{background:#ef6a60;color:#fff}.bg button[data-n="3"]{background:var(--red);color:#fff}
 .bg button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}
 .bg button:focus-visible{outline:3px solid var(--blue)}
-.feedhd[hidden]{display:none}#emisia .feed{grid-template-columns:1fr;gap:18px}#emisia .card{grid-template-columns:1fr}@media(min-width:901px){.top>.mapbox{position:sticky;top:132px;max-height:calc(100vh - 146px);overflow:auto}}@media(max-width:900px){.top{display:flex;flex-direction:column}.leadcol{display:contents}.leadcol>.emh{order:1}.leadcol>.lead{order:2}.top>.mapbox{order:3}.leadcol>#emisia{order:4}}.mapbox .sth,.mapbox .stats,.mapbox .src{display:none!important}.statl{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mut);line-height:1.5}.statl b{color:var(--ink)}.statl b.r{color:var(--red2)}.statl a{font-weight:600}.per{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13.5px;color:var(--mut)}.per b{color:var(--ink)}
+.feedhd[hidden]{display:none}.pnote{margin:8px 0 0!important;font-size:12.5px!important;color:var(--mut);line-height:1.45}#emisia .feed{grid-template-columns:1fr;gap:18px}#emisia .card{grid-template-columns:1fr}@media(min-width:901px){.top>.mapbox{position:sticky;top:132px;max-height:calc(100vh - 146px);overflow:auto}}@media(max-width:900px){.top{display:flex;flex-direction:column}.leadcol{display:contents}.leadcol>.emh{order:1}.leadcol>.lead{order:2}.top>.mapbox{order:3}.leadcol>#emisia{order:4}}.mapbox .sth,.mapbox .stats,.mapbox .src{display:none!important}.statl{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mut);line-height:1.5}.statl b{color:var(--ink)}.statl b.r{color:var(--red2)}.statl a{font-weight:600}.per{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13.5px;color:var(--mut)}.per b{color:var(--ink)}
 .pbtn{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}.pbtn button{border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;padding:4px 11px;cursor:pointer;min-height:30px}
 .pbtn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pbtn button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .legend{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}
@@ -161,7 +161,7 @@ footer{border-top:3px solid var(--ink);padding-block:26px;font-size:14px;color:v
 footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
 footer b{color:var(--ink)}
 /* Форма „Пишете ни“ */
-.pishi{padding-block:clamp(30px,4vw,56px)}
+.pishi{padding-block:clamp(30px,4vw,56px)}#pishete:not(.open){display:none}#pishete.open{position:fixed;left:0;right:0;bottom:0;top:var(--mt,120px);z-index:9;max-width:none;margin:0;padding:0 max(4vw,16px) 40px;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-top:4px solid var(--red)}#pishete.open>*{max-width:1192px;margin-left:auto;margin-right:auto}#pishete .feedhd{position:sticky;top:0;z-index:2;background:var(--bg);border-top:0;padding-top:16px;padding-bottom:12px;margin-bottom:6px;align-items:center;border-bottom:1px solid var(--ln)}.pcl{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:700 15px/1 system-ui,Arial;cursor:pointer}.pcl:hover{background:var(--red)}.pcl:focus-visible,.pfab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}body.plock{overflow:hidden}.pfab{position:fixed;left:16px;bottom:18px;z-index:50;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:2px solid #fff;background:var(--red);color:#fff;font:700 15.5px/1 system-ui,Arial;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}.pfab svg{width:20px;height:20px}.pfab:hover{background:#b80500}body.plock .pfab,body.plock .totop{display:none}@media print{.pfab{display:none}}
 .fbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px);margin-top:16px}
 @media(max-width:860px){.fbox{grid-template-columns:1fr}}
 .fside p{color:var(--mut);margin:0 0 12px}
@@ -333,6 +333,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
   <div class="per"><span id="pern"></span><span class="pbtn" role="group" aria-label="Период"><button type="button" data-per="24" aria-pressed="false">24 часа</button><button type="button" data-per="7" aria-pressed="true">7 дни</button></span></div>
   <div class="bg" id="map" role="group" aria-label="Области"></div>
   <div class="legend"><span><i style="background:light-dark(#e3e4df,#24282d)"></i>няма</span><span><i style="background:#f6b3ad"></i>1</span><span><i style="background:#ef6a60"></i>2</span><span><i style="background:#e10600"></i>3+</span><span id="mapnote"></span></div>
+  <p class="pnote">Броят се новините в ПТП 24, а не всички произшествия – област без новина не означава, че няма ПТП. Официалните данни са в <a href="/arhiv#statistika">Статистика по области</a>.</p>
   <h3 class="sth" id="sth26" hidden>2026 г. от началото на годината</h3>
   <div class="stats" id="stats26" hidden></div>
   <div class="src" id="statsrc26" style="margin-top:8px"></div>
@@ -368,8 +369,8 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
  </div>
 </div></section>
 
-<section class="wrap pishi" id="pishete">
- <div class="feedhd"><div><h2>Пишете ни</h2><p class="lede">Сигнал за произшествие, снимка или видео, въпрос към експерт, корекция на новина.</p></div></div>
+<section class="wrap pishi" id="pishete" role="dialog" aria-modal="true" aria-labelledby="ph">
+ <div class="feedhd"><div><h2 id="ph">Пишете ни</h2><p class="lede">Сигнал за произшествие, снимка или видео, въпрос към експерт, корекция на новина.</p></div><button type="button" class="pcl" id="pcl" aria-label="Затвори формата">✕ Затвори</button></div>
  <div class="fbox">
   <div class="fside">
    <p>Съобщението стига директно до редакцията. Отговаряме на посочения имейл.</p>
@@ -421,7 +422,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
    </div>
    <div class="decl" data-show="Материали за техническо становище" id="fdecl2">
     <div class="dtxt" id="fdtxt2" tabindex="0" aria-label="Декларация – превъртете до края">
-     <h4>ДЕКЛАРАЦИЯ ПРИ ИЗПРАЩАНЕ НА МАТЕРИАЛИ ЗА ТЕХНИЧЕСКО СТАНОВИЩЕ (версия 1)</h4>
+     <h4>ДЕКЛАРАЦИЯ ПРИ ИЗПРАЩАНЕ НА МАТЕРИАЛИ ЗА ТЕХНИЧЕСКО СТАНОВИЩЕ</h4>
      <p><b>1. Самоличност и качество.</b> Декларирам, че съм лицето, посочено във формата, и че съм страна по посоченото производство или неин законен представител, защитник или пълномощник. Данните ми, включително телефонът, са верни и съм съгласен ПТП 24 да ми се обади за проверка.</p>
      <p><b>2. Право да предоставя материалите.</b> Декларирам и уверявам, че имам право да предоставя изпратените материали и разполагам с всички необходими разрешения от компетентните органи и съгласно приложимите закони – включително разрешение на прокурора за материали от досъдебно производство (чл. 198 НПК) и съгласие на лицата, чиито лични или здравни данни се съдържат в тях, когато такова се изисква.</p>
      <p><b>3. Отговорност.</b> Всички последствия от предоставянето на материалите са изцяло за моя сметка, включително отговорност пред държавни органи и трети лица. Задължавам се да възстановя на ПТП 24 и на ангажираните експерти всички вреди и разноски, произтекли от неверността на тази декларация.</p>
@@ -442,7 +443,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
    </div>
    <div class="decl" data-show="Становище на участник" id="fdecl">
     <div class="dtxt" id="fdtxt" tabindex="0" aria-label="Декларация – превъртете до края">
-     <h4>ДЕКЛАРАЦИЯ И СЪГЛАСИЕ ЗА ПУБЛИКУВАНЕ НА СТАНОВИЩЕ (версия 1)</h4>
+     <h4>ДЕКЛАРАЦИЯ И СЪГЛАСИЕ ЗА ПУБЛИКУВАНЕ НА СТАНОВИЩЕ</h4>
      <p><b>1. Самоличност.</b> Декларирам, че съм лицето, посочено във формата, и че съм участник в описаното събитие или негов законен представител / пълномощник. Посоченият телефон е мой и съм съгласен ПТП 24 да ми се обади, за да потвърди самоличността ми преди публикуване.</p>
      <p><b>2. Съдържание.</b> Становището е мое лично мнение. Отговорността за твърденията в него е изцяло моя, включително за евентуални претенции на трети лица. Задължавам се да възстановя на ПТП 24 всички вреди и разноски, произтекли от претенции на трети лица във връзка с моето становище.</p>
      <p><b>3. Становището не съдържа:</b></p>
@@ -494,6 +495,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
  <div>© <span id="yr"></span> ПТП 24</div>
 </div></footer>
 <button type="button" class="totop" id="totop" aria-label="Към началото на сайта">↑ Начало</button>
+<button type="button" class="pfab" id="pfab" aria-haspopup="dialog" aria-controls="pishete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Пишете ни</button>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -576,6 +578,7 @@ const dm=d=>{const p=sofDay(d).split('-');return `${p[2]}.${p[1]}`};
 function perRange(){const now=Date.now();if(PER==='24'){const f=now-864e5;return {f,t:now,label:`последните 24 часа (от ${dm(new Date(f))}, ${new Intl.DateTimeFormat('bg-BG',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit'}).format(new Date(f))} ч.)`}}
  const d0=sofDay(new Date(now-6*864e5));return {d0,label:`последните 7 дни (${dm(new Date(now-6*864e5))} – ${dm(new Date(now))})`}}
 const inPer=(n,pr)=>pr.d0?n.date>=pr.d0:evT(n)>=pr.f;
+let TX=[];(async()=>{const ms=[...new Set([sofDay().slice(0,7),sofDay(new Date(Date.now()-7*864e5)).slice(0,7)])];const a=await Promise.all(ms.map(m=>fetch('novini/arhiv/'+m+'.json').then(r=>r.ok?r.json():[]).catch(()=>[])));TX=a.flat().filter(n=>n&&n.id);if(DATA.items.length)draw()})();
 function draw(){
  const all=DATA.items.slice().sort((a,b)=>tk(b).localeCompare(tk(a)));
  const L=all.find(n=>n.type==='ПТП')||all[0];
@@ -584,7 +587,7 @@ function draw(){
  if(L){document.getElementById('lead').innerHTML=`${hd(L,1,`<span class="tag">${esc(L.type)}</span>`)}<h1 id="${esc(L.id)}">${hl(L)}</h1><p>${esc(L.summary)}</p>${shareBar(L)}${window.kom?kom(L):''}`}
  const T=all.slice(0,15);document.getElementById('tkr').innerHTML=(T.concat(T)).map(n=>`<a href="#${esc(n.id)}">${esc(n.region)}: ${esc(n.title)}</a>`).join('');
  requestAnimationFrame(tkSpeed);
- const cnt={},pr=perRange();(qon()?it:all).filter(n=>n.type==='ПТП'&&(qon()||inPer(n,pr))).forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
+ const cnt={},pr=perRange(),pool=qon()?it:Object.values(Object.fromEntries(TX.concat(all).map(n=>[n.id,n])));pool.filter(n=>n.type==='ПТП'&&(qon()||inPer(n,pr))).forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
  const pl=qon()?'по търсенето':pr.label;document.getElementById('pern').innerHTML=qon()?'Новини за ПТП <b>по търсенето</b>':`Новини за ПТП · <b>${pr.label}</b>`;
  document.querySelectorAll('.pbtn button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.per===PER));b.disabled=qon()});
  document.getElementById('map').innerHTML=R.map(r=>{const c=cnt[r[0]]||0;return `<button type="button" style="grid-column:${r[1]+1};grid-row:${r[2]+1}" data-r="${esc(r[0])}" data-n="${Math.min(c,3)}" aria-pressed="${REG===r[0]}" title="${esc(r[0])}: ${c} ${c===1?'новина':'новини'} за ПТП (${pl})">${esc(short[r[0]]||r[0])}${c?`<b>${c}</b>`:''}</button>`}).join('');
@@ -656,9 +659,25 @@ const unlock=()=>{if(dtxt.scrollTop+dtxt.clientHeight>=dtxt.scrollHeight-8){docu
 dtxt.addEventListener('scroll',unlock);
 const dtxt2=document.getElementById('fdtxt2');
 dtxt2.addEventListener('scroll',()=>{if(dtxt2.scrollTop+dtxt2.clientHeight>=dtxt2.scrollHeight-8){document.querySelectorAll('#fdecl2 input[type=checkbox]').forEach(c=>c.disabled=false);document.getElementById('fdhint2').textContent='Отбележете всички полета.'}});
-window.openSt=(id,title)=>{f.elements.tip.value='Становище на участник';document.getElementById('fnid').value=id;f.elements.novina.value=title+' – https://ptp24.eu/#'+id;show();document.getElementById('pishete').scrollIntoView({behavior:'smooth'})};
+window.openSt=(id,title)=>{f.elements.tip.value='Становище на участник';document.getElementById('fnid').value=id;f.elements.novina.value=title+' – https://ptp24.eu/#'+id;show();window.popen()};
 f.elements.tip.addEventListener('change',show);show();
 document.querySelectorAll('a[data-tip]').forEach(a=>a.addEventListener('click',()=>{f.elements.tip.value=a.dataset.tip;show()}));
+/* ---------- „Пишете ни“ – отделен прозорец под шапката ---------- */
+{const PS=document.getElementById('pishete');let back=null;
+ const mt=()=>{const m=document.querySelector('.mast');PS.style.setProperty('--mt',Math.max(0,Math.round(m?m.getBoundingClientRect().bottom:0))+'px')};
+ window.popen=()=>{back=document.activeElement;mt();PS.classList.add('open');document.body.classList.add('plock');PS.scrollTop=0;
+  if(location.hash!=='#pishete')history.pushState({p:1},'','#pishete');setTimeout(()=>{const i=PS.querySelector('select,input:not([type=hidden]),textarea');if(i)i.focus({preventScroll:true})},60)};
+ const close=(nav)=>{if(!PS.classList.contains('open'))return;PS.classList.remove('open');document.body.classList.remove('plock');
+  if(nav!==false&&location.hash==='#pishete'){if(history.state&&history.state.p)history.back();else history.replaceState(null,'',location.pathname+location.search)}if(back&&back.focus)back.focus({preventScroll:true})};
+ window.pclose=close;
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#pishete"]');if(a){e.preventDefault();window.popen()}},true);
+ document.getElementById('pfab').addEventListener('click',()=>window.popen());
+ document.getElementById('pcl').addEventListener('click',()=>close());
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PS.classList.contains('open'))close()});
+ addEventListener('popstate',()=>{if(location.hash==='#pishete')window.popen();else close(false)});
+ addEventListener('resize',()=>{if(PS.classList.contains('open'))mt()});
+ if(location.hash==='#pishete')setTimeout(window.popen,300);}
+
 const setErr=(inp,t)=>{const e=inp.parentElement.querySelector('.ferr');inp.classList.toggle('bad',!!t);inp.setAttribute('aria-invalid',t?'true':'false');if(e)e.textContent=t||''};
 const reEmail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const check=(inp)=>{const v=inp.value.trim();let t='';
