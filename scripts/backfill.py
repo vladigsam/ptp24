@@ -4,6 +4,7 @@
 novini/arhiv/ГГГГ-ММ.json и пуска следващото, докато стигне 2025-01-01.
 Източници: съобщенията на 28-те ОДМВР (официални) + Google News за седмицата."""
 import json, os, re, sys, time, subprocess, urllib.parse, datetime as dt
+sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -187,8 +188,12 @@ def publish(new_items, done_weeks):
         st[DKEY] = sorted(set(st.get(DKEY, [])) | set(done_weeks)); st['updated'] = C.NOW.isoformat(timespec='seconds')
         st['cost'] = round(ST['cost'] + SPENT[0], 2); st['items'] = st.get('items', 0) + len(new_items)
         C.archive(new_items)
+        try:
+            import pages; pages.build()
+        except Exception as e:
+            log('страници', e)
         json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False)
-        git('add', '-A', 'novini/arhiv')
+        git('add', '-A', '.')
         if git('diff', '--cached', '--quiet').returncode == 0: return st
         git('commit', '-m', f'Архив{" (съд)" if MODE == "sad" else ""}: {min(done_weeks)} – {max(done_weeks)} (+{len(new_items)})')
         r = git('push')

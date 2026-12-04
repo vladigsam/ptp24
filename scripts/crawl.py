@@ -346,21 +346,18 @@ def statics(items):
            '<description>ПТП, катастрофи и съдебна хроника от цяла България, обновявани всеки час.</description><language>bg</language>',
            f'<lastBuildDate>{NOW.strftime("%a, %d %b %Y %H:%M:%S %z")}</lastBuildDate>']
     for i in items[:40]:
-        rss.append(f'<item><title>{esc(i["title"])}</title><link>https://ptp24.eu/#{esc(i["id"])}</link>'
+        rss.append(f'<item><title>{esc(i["title"])}</title><link>https://ptp24.eu/n/{esc(i["id"])}</link>'
                    f'<guid isPermaLink="false">{esc(i["id"])}</guid><pubDate>{rfc822(i)}</pubDate>'
                    f'<category>{esc(i["type"])}</category><category>{esc(i["region"])}</category>'
                    f'<description>{esc(i["summary"])}</description></item>')
     rss.append('</channel></rss>')
     open(os.path.join(ROOT, 'rss.xml'), 'w', encoding='utf-8').write('\n'.join(rss))
-    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f' <url><loc>https://ptp24.eu/</loc><lastmod>{NOW.isoformat(timespec="seconds")}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>\n</urlset>\n')
     ip = os.path.join(ROOT, 'index.html')
     page = open(ip, encoding='utf-8').read()
     cards = '\n'.join(
         f'<article class="card" id="{esc(i["id"])}"><div class="kick"><span class="tag">{esc(i["type"])}</span>'
         f'<span>{esc(i["region"])} · {esc(i["date"])} {esc(i.get("time",""))}</span></div>'
-        f'<h3>{esc(i["title"])}</h3><p>{esc(i["summary"])}</p></article>' for i in items[:30])
+        f'<h3><a href="/n/{esc(i["id"])}">{esc(i["title"])}</a></h3><p>{esc(i["summary"])}</p></article>' for i in items[:30])
     page2 = re.sub(r'<!--SEO-->.*?<!--/SEO-->', lambda m: '<!--SEO-->\n' + cards + '\n<!--/SEO-->', page, flags=re.S)
     if page2 != page:
         open(ip, 'w', encoding='utf-8').write(page2)
@@ -456,6 +453,10 @@ def main():
         statics(items)
     except Exception as e:
         log('statics', e)
+    try:                                  # отделни страници за новините, областите, месеците, картата и sitemap.xml
+        sys.dont_write_bytecode = True; import pages; log('страници', len(pages.build()))
+    except Exception as e:
+        log('страници', e)
     log('добавени', added)
 
 if __name__ == '__main__':
