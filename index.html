@@ -270,7 +270,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява всеки час</span><span class="clock" id="clock"></span></div></div>
 <header class="mast"><div class="wrap">
  <a class="logo" href="#"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
- <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a><a href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></nav>
+ <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="#karta">По области</a><a href="#eksperti">Експертите</a><a href="#odmvr">ОДМВР</a><a href="/arhiv">Архив</a><a href="/karta">Карта</a><a href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></nav>
 </div></header>
 <div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
 
@@ -483,7 +483,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 </main>
 
 <footer><div class="wrap">
- <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="https://www.facebook.com/profile.php?id=61596801345964" target="_blank" rel="noopener">ПТП 24 във Facebook</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/rss.xml">RSS</a></div>
+ <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="https://www.facebook.com/profile.php?id=61596801345964" target="_blank" rel="noopener">ПТП 24 във Facebook</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/rss.xml">RSS</a><br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/karta">Карта</a></div>
  <div>Автотехнически експертизи: <a href="https://ekspertizi.online/">ekspertizi.online</a><br>© <span id="yr"></span> ПТП 24</div>
 </div></footer>
 <button type="button" class="totop" id="totop" aria-label="Към началото на сайта">↑ Начало</button>
@@ -515,8 +515,7 @@ const hl=n=>{const u=(n.sources||[])[0];return u?`<a class="hl" href="${esc(u.ur
 const srcs=n=>(n.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="nofollow noopener">${esc(s.name)}</a>`).join(', ');
 let STV={};fetch('/api/stanovishta').then(r=>r.ok?r.json():{}).then(j=>{STV=j||{};if(DATA.items.length)draw()}).catch(()=>{});
 const stBox=n=>(STV[n.id]||[]).map(x=>`<div class="stbox"><b>Становище на участник${x.q?' · '+esc(x.q):''}</b><p>${esc(x.t)}</p><small>${esc(x.n)} · ${fd(x.d.slice(0,10))} · публикувано без изменение; изразява мнението на автора, а не на ПТП 24.</small></div>`).join('');
-const shareBar=n=>{const u=encodeURIComponent('https://ptp24.eu/#'+n.id),t=encodeURIComponent(n.title);
- return stBox(n)+`<div class="share"><button type="button" data-st="${esc(n.id)}" data-stt="${esc(n.title)}">Становище по случая</button><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a><a href="viber://forward?text=${t}%20${u}">Viber</a><a href="https://x.com/intent/post?text=${t}&url=${u}" target="_blank" rel="noopener">X</a><button type="button" data-copy="https://ptp24.eu/#${esc(n.id)}">Копирай линка</button></div>`};
+const shareBar=n=>stBox(n)+`<div class="share"><a href="/n/${esc(n.id)}">Цялата новина</a><button type="button" data-st="${esc(n.id)}" data-stt="${esc(n.title)}">Становище по случая</button><button type="button" data-copy="https://ptp24.eu/n/${esc(n.id)}">Копирай линка</button></div>`;
 let DATA={items:[]},REG=null,TYPE='Всички';
 /* подредба по момента на публикуване в сайта (added), иначе по датата на събитието */
 const tk=n=>(n.added||'').slice(0,16)||(n.date+'T'+(n.time||'00:00'));
