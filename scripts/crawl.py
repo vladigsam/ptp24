@@ -389,6 +389,7 @@ def main():
                 o = clean(raw)
                 if not o or o['id'] in {i['id'] for i in items} or (o['sources'][0]['url'] in known_urls and 'mvr.bg' not in o['sources'][0]['url']) or norm(o['title']) in known_titles:
                     continue
+                o['added'] = NOW.isoformat(timespec='seconds')   # кога е публикувано в сайта
                 items.append(o); added += 1
             ok = True
         except Exception as e:
@@ -402,8 +403,8 @@ def main():
     items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
     items = items[:MAX_ITEMS]
     for i in items: i.pop('top', None)
-    lead = next((i for i in items if i['type'] == 'ПТП' and i['date'] >= (NOW - dt.timedelta(days=2)).strftime('%Y-%m-%d') and (i['killed'] or i['injured'])), None) \
-        or next((i for i in items if i['type'] == 'ПТП'), items[0] if items else None)
+    tk = lambda i: (i.get('added') or '')[:16] or (i['date'] + 'T' + (i.get('time') or '00:00'))
+    lead = next((i for i in sorted(items, key=tk, reverse=True) if i['type'] == 'ПТП'), items[0] if items else None)
     if lead: lead['top'] = True
     data['items'] = items
     if TOKEN:
