@@ -16,9 +16,10 @@ BUDGET = int(os.environ.get('BF_BUDGET_SEC', '1080'))   # секунди раб�
 T0 = time.time()
 log = C.log
 # Само по-значимите събития – иначе архивът излиза твърде скъп (кредитът е ограничен).
-BG_QUERIES = ['катастрофа загина', 'блъсна пешеходец', 'тежка катастрофа', 'присъда катастрофа']
-MAX_MEDIA = 40                       # заглавия от медиите на седмица
-COST_CAP = float(os.environ.get('BF_COST_CAP', '75'))   # $ – спира, когато прогнозният разход го достигне
+BG_QUERIES = ['катастрофа загина', 'блъсна пешеходец', 'тежка катастрофа', 'присъда катастрофа',
+              'катастрофа ранени', 'катастрофа обвинение шофьор']
+MAX_MEDIA = 70                       # заглавия от медиите на седмица
+COST_CAP = float(os.environ.get('BF_COST_CAP', '72'))   # $ – спира, когато прогнозният разход го достигне
 PRICE_IN, PRICE_OUT, PRICE_WS = 3e-6, 15e-6, 0.01   # $ за токен / търсене (ориентировъчно)
 SPENT = [0.0]
 ST = {'cost': 0.0}
@@ -86,7 +87,7 @@ def media(a, b, known):
                 root = ET.fromstring(C.get(url)); break
             except Exception as e:
                 log('RSS', q, e); time.sleep(30 * (k + 1))
-        time.sleep(4)
+        time.sleep(6)
         if root is None: continue
         for it in root.iter('item'):
             t = (it.findtext('title') or '').strip(); src = (it.findtext('source') or '').strip()
@@ -98,10 +99,33 @@ def media(a, b, known):
     return out[:MAX_MEDIA]
 
 # ---------- Claude ----------
+# Токенът за достъп от GitHub OIDC изтича след ~10 минути – опресняваме го.
+FED = {'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'federation_rule_id': 'fdrl_016dHVaQETbHVJthQMn1fNGQ',
+       'organization_id': '1fc195fa-ac80-45fe-878e-5087fe6bd9fd', 'service_account_id': 'svac_018pYumiu1vkbE3UZyhDTdsn',
+       'workspace_id': 'wrkspc_014ibSsUeb41JdwJ1raCpnfN'}
+TOK_T = [time.time()]
+import threading
+TOK_LOCK = threading.Lock()
+def refresh_token(force=False):
+    with TOK_LOCK:
+        if not force and time.time() - TOK_T[0] < 420: return
+        u, t = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'), os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
+        if not u or not t: return
+        try:
+            r = C.urllib.request.Request(u + '&audience=' + urllib.parse.quote('https://api.anthropic.com'), headers={'Authorization': 'Bearer ' + t})
+            jwt = json.load(C.urllib.request.urlopen(r, timeout=30))['value']
+            body = dict(FED, assertion=jwt)
+            r = C.urllib.request.Request('https://api.anthropic.com/v1/oauth/token', data=json.dumps(body).encode(),
+                                         headers={'content-type': 'application/json'})
+            C.TOKEN = json.load(C.urllib.request.urlopen(r, timeout=60))['access_token']
+            TOK_T[0] = time.time(); log('токенът е опреснен')
+        except Exception as e:
+            log('опресняване на токена', e)
+
 def ask(cands, a, b, published):
     body = {
         'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 10}],
         'messages': [{'role': 'user', 'content':
             f'АРХИВНО ПОПЪЛВАНЕ. Събитията са от периода {a:%d.%m.%Y} – {b:%d.%m.%Y}. „date“ и „time“ са на самото събитие '
             f'(ако часът не е известен – празно). Ако едно заглавие се отнася за по-ранно събитие (напр. присъда), date е датата на новината.\n\n'
@@ -113,12 +137,15 @@ def ask(cands, a, b, published):
         headers={'authorization': f'Bearer {C.TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
                  'content-type': 'application/json'})
     for k in range(3):
+        refresh_token()
+        req.headers['Authorization'] = f'Bearer {C.TOKEN}'
         try:
             with C.urllib.request.urlopen(req, timeout=400) as r:
                 res = json.load(r); break
         except C.urllib.error.HTTPError as e:
             msg = e.read().decode('utf-8', 'replace')[:600]
             log('Claude HTTP', e.code, msg)
+            if e.code == 401 and k < 2: refresh_token(force=True); continue
             if e.code in (400, 401, 403) or 'credit' in msg.lower(): raise SystemExit('Claude: ' + str(e.code))
             time.sleep(20 * (k + 1))
         except Exception as e:
