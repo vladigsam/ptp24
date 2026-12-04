@@ -7,6 +7,12 @@ on:
       mode:
         description: 'all – всички ПТП (от 2024); sad – само съдебни дела за ПТП (2025 – 2026)'
         default: 'all'
+      cap:
+        description: 'таван на прогнозния разход в $ (натрупан от началото на архива)'
+        default: '113'
+      start:
+        description: 'от коя дата назад (ГГГГ-ММ-ДД); празно – 2024-01-01 за all, 2025-01-01 за sad'
+        default: ''
 permissions:
   id-token: write
   contents: write
@@ -53,9 +59,11 @@ jobs:
           ANTHROPIC_VERSION: '2026-10-21'
           BF_BUDGET_SEC: '1200'
           BF_MODE: ${{ inputs.mode || 'all' }}
+          BF_COST_CAP: ${{ inputs.cap || '113' }}
+          BF_START: ${{ inputs.start }}
         run: python scripts/backfill.py
       - name: Следваща партида
         if: steps.bf.outputs.left != '0' && steps.bf.outputs.left != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run backfill.yml --ref main -f mode=${{ steps.bf.outputs.mode || 'all' }}
+        run: gh workflow run backfill.yml --ref main -f mode=${{ steps.bf.outputs.mode || 'all' }} -f cap=${{ inputs.cap || '113' }} -f start=${{ inputs.start }}
