@@ -53,4 +53,8 @@ jobs:
           git add -A novini rss.xml sitemap.xml index.html
           git diff --cached --quiet && echo "няма промени" && exit 0
           git commit -m "Новини $(TZ=Europe/Sofia date '+%Y-%m-%d %H:%M')"
-          git push
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs origin main || { git rebase --abort; exit 1; }
+          done
+          exit 1

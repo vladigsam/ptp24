@@ -1,0 +1,56 @@
+name: ptp24-backfill
+on:
+  # Еднократно попълване на архива от 01.01.2025. Пуска се ръчно и после сам пуска следващата партида.
+  # Спиране: файл novini/arhiv/backfill_stop в хранилището.
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: write
+  actions: write
+concurrency:
+  group: backfill
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: OIDC токен от GitHub
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const token = await core.getIDToken('https://api.anthropic.com');
+            core.setSecret(token);
+            core.exportVariable('JWT', token);
+      - name: Достъп до Claude API (без ключ)
+        run: |
+          ACCESS_TOKEN=$(curl -sS --retry 5 --retry-all-errors --retry-delay 10 --max-time 60 https://api.anthropic.com/v1/oauth/token \
+            -H "content-type: application/json" \
+            --data @- <<JSON | jq -er '.access_token // error(tojson)'
+          {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "assertion": "$JWT",
+            "federation_rule_id": "fdrl_016dHVaQETbHVJthQMn1fNGQ",
+            "organization_id": "1fc195fa-ac80-45fe-878e-5087fe6bd9fd",
+            "service_account_id": "svac_018pYumiu1vkbE3UZyhDTdsn",
+            "workspace_id": "wrkspc_014ibSsUeb41JdwJ1raCpnfN"
+          }
+          JSON
+          )
+          echo "::add-mask::$ACCESS_TOKEN"
+          echo "ANTHROPIC_ACCESS_TOKEN=$ACCESS_TOKEN" >> "$GITHUB_ENV"
+      - name: Попълване на архива
+        id: bf
+        env:
+          ANTHROPIC_VERSION: '2026-10-21'
+          BF_BUDGET_SEC: '1200'
+        run: python scripts/backfill.py
+      - name: Следваща партида
+        if: steps.bf.outputs.left != '0' && steps.bf.outputs.left != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backfill.yml --ref main
