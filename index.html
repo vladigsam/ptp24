@@ -381,6 +381,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
     <option value="Експерт-коментатор">Експерт-коментатор</option>
     <option value="Сигнал за „Грешна новина“">Сигнал за „Грешна новина“</option>
     <option value="Становище на участник">Становище на участник</option>
+    <option value="Материали за техническо становище">Материали за техническо становище</option>
     <option value="Друго">Друго</option>
    </select></label>
    <p class="fhint" id="fhint" aria-live="polite"></p>
@@ -406,6 +407,32 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
     <label class="fld">Как да излезе името <em>*</em><select name="imepub"><option>Инициали</option><option>Пълно име</option><option>Анонимно</option></select></label>
    </div>
    <input type="hidden" id="fnid" value="">
+   <div class="frow" data-show="Материали за техническо становище">
+    <label class="fld">Качество <em>*</em><select name="kachestvo2"><option value="">– изберете –</option><option>Страна по делото</option><option>Защитник / адвокат</option><option>Пълномощник</option><option>Законен представител</option></select><span class="ferr"></span></label>
+    <label class="fld">Дело / преписка № <em>*</em><input type="text" name="delo2" maxlength="80" placeholder="напр. ДП 123/2026, НОХД 45/2026"><span class="ferr"></span></label>
+    <label class="fld">Съд / орган <em>*</em><input type="text" name="organ2" maxlength="120" placeholder="напр. РС Пловдив, ОДМВР Пловдив"><span class="ferr"></span></label>
+   </div>
+   <div class="decl" data-show="Материали за техническо становище" id="fdecl2">
+    <div class="dtxt" id="fdtxt2" tabindex="0" aria-label="Декларация – превъртете до края">
+     <h4>ДЕКЛАРАЦИЯ ПРИ ИЗПРАЩАНЕ НА МАТЕРИАЛИ ЗА ТЕХНИЧЕСКО СТАНОВИЩЕ (версия 1)</h4>
+     <p><b>1. Самоличност и качество.</b> Декларирам, че съм лицето, посочено във формата, и че съм страна по посоченото производство или неин законен представител, защитник или пълномощник. Данните ми, включително телефонът, са верни и съм съгласен ПТП 24 да ми се обади за проверка.</p>
+     <p><b>2. Право да предоставя материалите.</b> Декларирам и уверявам, че имам право да предоставя изпратените материали и разполагам с всички необходими разрешения от компетентните органи и съгласно приложимите закони – включително разрешение на прокурора за материали от досъдебно производство (чл. 198 НПК) и съгласие на лицата, чиито лични или здравни данни се съдържат в тях, когато такова се изисква.</p>
+     <p><b>3. Отговорност.</b> Всички последствия от предоставянето на материалите са изцяло за моя сметка, включително отговорност пред държавни органи и трети лица. Задължавам се да възстановя на ПТП 24 и на ангажираните експерти всички вреди и разноски, произтекли от неверността на тази декларация.</p>
+     <p><b>4. Без задължение.</b> Изпращането не създава договор и не задължава ПТП 24 или експертите да изготвят становище. Работа започва само след писмено потвърждение, договор и уговорено възнаграждение. ПТП 24 и експертите могат да откажат по всяко време, без да посочват причина – включително поради натовареност, конфликт на интереси или други обстоятелства.</p>
+     <p><b>5. Конфликт на интереси.</b> Посочвам номера на делото и съда или органа. Ако експерт е назначен по същото производство или има друг конфликт на интереси, искането се отказва.</p>
+     <p><b>6. Естество на работата.</b> Изготвя се извънсъдебно техническо становище или консултация, което не е съдебна експертиза и не е задължително за съда или органа.</p>
+     <p><b>7. Лични данни и съхранение.</b> Материалите се съхраняват само в защитено хранилище на ПТП 24 и се използват единствено за преценка и изготвяне на становището; не се публикуват и не се предоставят на трети лица. Изтриват се до 6 месеца след приключване или отказ, освен ако законът изисква по-дълъг срок. Мога по всяко време да поискам изтриването им на redakcia@ptp24.eu.</p>
+     <p class="dnote">— край на декларацията —</p>
+    </div>
+    <p class="dnote" id="fdhint2">Превъртете текста до края, за да отбележите.</p>
+    <label class="fchk"><input type="checkbox" name="Прочетох декларацията до края" value="да" disabled><span>Прочетох декларацията до края.</span></label>
+    <label class="fchk"><input type="checkbox" name="Данните са верни и съм посоченото лице" value="да" disabled><span>Данните ми са верни и съм посоченото лице.</span></label>
+    <label class="fchk"><input type="checkbox" name="Имам право и разрешения да предоставя материалите (т. 2)" value="да" disabled><span>Имам право и всички необходими разрешения да предоставя материалите (т. 2).</span></label>
+    <label class="fchk"><input type="checkbox" name="Поемам всички последствия и отговорност (т. 3)" value="да" disabled><span>Поемам всички последствия и отговорност (т. 3).</span></label>
+    <label class="fchk"><input type="checkbox" name="Без задължение, може да бъде отказано (т. 4–6)" value="да" disabled><span>Разбирам, че изпращането не създава задължение и може да бъде отказано (т. 4–6).</span></label>
+    <label class="fchk"><input type="checkbox" name="Съгласие за данните (т. 7)" value="да" disabled><span>Съгласен съм с обработването на данните по т. 7.</span></label>
+    <span class="ferr" id="fdeclerr2"></span>
+   </div>
    <div class="decl" data-show="Становище на участник" id="fdecl">
     <div class="dtxt" id="fdtxt" tabindex="0" aria-label="Декларация – превъртете до края">
      <h4>ДЕКЛАРАЦИЯ И СЪГЛАСИЕ ЗА ПУБЛИКУВАНЕ НА СТАНОВИЩЕ (версия 1)</h4>
@@ -430,13 +457,13 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
    </div>
    <div class="fmedia">
     <b>Снимки и видео <small style="font-weight:400;color:var(--mut)">по желание</small></b>
-    <label class="fdrop" id="fdrop"><input type="file" id="ffiles" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.3gp">📎 Изберете или пуснете тук снимки и видео<small>до 5 файла, до 500 MB всеки · jpg, png, heic, mp4, mov и др.</small></label>
+    <label class="fdrop" id="fdrop"><input type="file" id="ffiles" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.3gp,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">📎 Изберете или пуснете тук снимки, видео или документи<small>до 10 файла · видео до 500 MB, PDF и Word (.docx) до 50 MB · без макроси; файловете се проверяват с антивирус</small></label>
     <ul class="flist" id="flist" hidden></ul>
     <div id="fts"></div>
     <div class="fprog" id="fprog" hidden><i></i></div>
     <p class="for">или</p>
     <label class="fld">Линк към материалите <small>Google Drive, Dropbox, WeTransfer, YouTube</small><input type="url" name="link" maxlength="500" placeholder="https://" inputmode="url"><span class="ferr"></span></label>
-    <label class="fchk"><input type="checkbox" name="prava" value="да"><span>Аз съм автор на материала и разрешавам ПТП 24 да го публикува.</span></label>
+    <label class="fchk" id="fprava"><input type="checkbox" name="prava" value="да"><span>Аз съм автор на материала и разрешавам ПТП 24 да го публикува.</span></label>
     <span class="ferr" id="fpravaerr"></span>
    </div>
    <label class="fld">Съобщение <em>*</em><textarea name="saobshtenie" required maxlength="3000" id="fmsg"></textarea><span class="ferr"></span></label>
@@ -597,18 +624,22 @@ const HINT={'Сигнал за ПТП':'Посочете кога и къде е
  'Въпрос към експерт':'Опишете накратко случая и задайте конкретен въпрос – за механизма на ПТП, скоростта, спирачния път, видимостта и др. Отговорът е техническо обяснение, без изводи за вина. Можете да прикачите снимки.',
  'Експерт-коментатор':'Ако сте вещо лице, автоексперт или специалист по пътна безопасност, посочете квалификацията и опита си и темите, по които можете да коментирате.',
  'Сигнал за „Грешна новина“':'Посочете коя новина (заглавие или линк), какво е неточно и какво е вярното – по възможност с източник. Можете да прикачите снимка на документ или на мястото.',
+ 'Материали за техническо становище':'За страни по дела и досъдебни производства, които търсят извънсъдебно техническо становище от експертите, с които работим. Посочете делото, органа и какво искате да бъде изследвано. Документи (PDF, Word .docx), снимки и видео можете да качите тук – до 10 файла, документ до 50 MB; по-големи файлове – чрез линк (Google Drive, Dropbox, WeTransfer). Изпращането не създава задължение – ще се свържем с вас.',
  'Становище на участник':'За участници в ПТП и съдебни дела – обвиняем, пострадал, близък, свидетел, адвокат. Посочете новината и изложете своята позиция. Преди публикуване ще ви се обадим на посочения телефон. Становището се публикува без изменение или не се публикува.',
  'Друго':'Напишете съобщението си. При нужда прикачете снимки или видео.'};
-const PH={'Сигнал за ПТП':'Какво се случи? Участници, пострадали, затворено ли е движението…','Въпрос към експерт':'Вашият въпрос…','Експерт-коментатор':'Опит, теми, по които можете да коментирате…','Сигнал за „Грешна новина“':'Какво е неточно и какво е вярното…','Становище на участник':'Вашето становище – какво не е вярно или не е отразено, как виждате случая…','Друго':'Вашето съобщение…'};
+const PH={'Сигнал за ПТП':'Какво се случи? Участници, пострадали, затворено ли е движението…','Въпрос към експерт':'Вашият въпрос…','Експерт-коментатор':'Опит, теми, по които можете да коментирате…','Сигнал за „Грешна новина“':'Какво е неточно и какво е вярното…','Материали за техническо становище':'Какво искате да бъде изследвано – въпросите към експерта, кратко описание на случая…','Становище на участник':'Вашето становище – какво не е вярно или не е отразено, как виждате случая…','Друго':'Вашето съобщение…'};
 const show=()=>{const t=tip();f.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!el.dataset.show.split('|').includes(t)});
  document.getElementById('fhint').textContent=HINT[t]||'';msg.placeholder=PH[t]||'';
- const st=t==='Становище на участник',li=f.elements.ime.closest('label'),lt=f.elements.telefon.closest('label');
+ const st=t==='Становище на участник'||t==='Материали за техническо становище',mt=t==='Материали за техническо становище',li=f.elements.ime.closest('label'),lt=f.elements.telefon.closest('label');
+ document.getElementById('fprava').style.display=mt?'none':'';
  li.firstChild.textContent=st?'Три имена ':'Име и фамилия ';
  lt.querySelector('small').textContent=st?'задължителен – ще ви се обадим':'по желание';
- f.elements.saobshtenie.closest('label').firstChild.textContent=st?'Становище ':'Съобщение '};
+ f.elements.saobshtenie.closest('label').firstChild.textContent=mt?'Въпроси към експерта ':st?'Становище ':'Съобщение '};
 const dtxt=document.getElementById('fdtxt');
 const unlock=()=>{if(dtxt.scrollTop+dtxt.clientHeight>=dtxt.scrollHeight-8){document.querySelectorAll('#fdecl input[type=checkbox]').forEach(c=>c.disabled=false);document.getElementById('fdhint').textContent='Отбележете всички полета.'}};
 dtxt.addEventListener('scroll',unlock);
+const dtxt2=document.getElementById('fdtxt2');
+dtxt2.addEventListener('scroll',()=>{if(dtxt2.scrollTop+dtxt2.clientHeight>=dtxt2.scrollHeight-8){document.querySelectorAll('#fdecl2 input[type=checkbox]').forEach(c=>c.disabled=false);document.getElementById('fdhint2').textContent='Отбележете всички полета.'}});
 window.openSt=(id,title)=>{f.elements.tip.value='Становище на участник';document.getElementById('fnid').value=id;f.elements.novina.value=title+' – https://ptp24.eu/#'+id;show();document.getElementById('pishete').scrollIntoView({behavior:'smooth'})};
 f.elements.tip.addEventListener('change',show);show();
 document.querySelectorAll('a[data-tip]').forEach(a=>a.addEventListener('click',()=>{f.elements.tip.value=a.dataset.tip;show()}));
@@ -626,19 +657,19 @@ msg.addEventListener('input',()=>cnt.textContent=msg.value.length+' / 3000');
 const t0=Date.now();
 // Качване на файлове (QNAP през Cloudflare Tunnel)
 const fin=document.getElementById('ffiles'),fl=document.getElementById('flist'),drop=document.getElementById('fdrop'),prog=document.getElementById('fprog'),pe=document.getElementById('fpravaerr');
-const OKX=/\.(mp4|mov|m4v|avi|mkv|3gp|webm|jpe?g|png|heic|heif|webp)$/i,MAXB=500*1048576;
+const OKX=/\.(mp4|mov|m4v|avi|mkv|3gp|webm|jpe?g|png|heic|heif|webp|pdf|docx)$/i,DOCX=/\.(pdf|docx)$/i,MAXB=500*1048576,MAXD=50*1048576,MAXN=10;
 let files=[],tsId=null,tsTok='';
 const mb=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toLocaleString('bg-BG',{maximumFractionDigits:1})+' MB';
 const ts=()=>{if(window.turnstile){if(tsId===null)tsId=turnstile.render('#fts',{sitekey:SITEKEY,language:'bg',callback:t=>tsTok=t,'expired-callback':()=>tsTok='','error-callback':()=>tsTok=''});return}
  if(document.getElementById('tsjs'))return;window.ptpTs=ts;const sc=document.createElement('script');sc.id='tsjs';sc.async=true;sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ptpTs';document.head.appendChild(sc)};
 const listF=()=>{fl.hidden=!files.length;fl.innerHTML='';files.forEach((x,i)=>{const li=document.createElement('li');li.textContent=x.name;const sp=document.createElement('span');sp.textContent=mb(x.size)+' ';const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Махни '+x.name);b.onclick=()=>{files.splice(i,1);listF()};sp.appendChild(b);li.appendChild(sp);fl.appendChild(li)})};
-const addF=list=>{let err='';for(const x of list){if(files.length>=5){err='Най-много 5 файла.';break}if(!OKX.test(x.name)){err='„'+x.name+'“ не е снимка или видео.';continue}if(x.size>MAXB){err='„'+x.name+'“ е над 500 MB.';continue}if(!files.some(y=>y.name===x.name&&y.size===x.size))files.push(x)}
+const addF=list=>{let err='';for(const x of list){if(files.length>=MAXN){err='Най-много '+MAXN+' файла.';break}if(!OKX.test(x.name)){err='„'+x.name+'“ не е разрешен тип (снимка, видео, PDF или Word .docx). Стар формат .doc запишете като .docx или PDF.';continue}if(DOCX.test(x.name)&&x.size>MAXD){err='„'+x.name+'“ е над 50 MB.';continue}if(x.size>MAXB){err='„'+x.name+'“ е над 500 MB.';continue}if(!files.some(y=>y.name===x.name&&y.size===x.size))files.push(x)}
  pe.textContent=err;listF();if(files.length)ts()};
 fin.addEventListener('change',()=>{addF(fin.files);fin.value=''});
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>addF(e.dataTransfer.files));
-const upload=d=>new Promise((res,rej)=>{const fd=new FormData();fd.append('place',[d['Област'],d['Място']].filter(Boolean).join(', '));fd.append('when',d['Кога']||'');fd.append('text',d['Съобщение']);fd.append('contact',[d['Име'],d['Имейл'],d['Телефон']].filter(Boolean).join(', '));fd.append('consent','да');fd.append('token',tsTok);files.forEach(x=>fd.append('file',x,x.name));
+const upload=d=>new Promise((res,rej)=>{const fd=new FormData();fd.append('place',[d['Област'],d['Място']].filter(Boolean).join(', '));fd.append('when',d['Кога']||'');fd.append('text',d['Съобщение']);fd.append('contact',[d['Име'],d['Имейл'],d['Телефон']].filter(Boolean).join(', '));fd.append('consent','да');fd.append('kind',tip());fd.append('token',tsTok);files.forEach(x=>fd.append('file',x,x.name));
  const x=new XMLHttpRequest();x.open('POST',SIGNAL);prog.hidden=false;const bar=prog.firstElementChild;bar.style.width='0';
  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);bar.style.width=p+'%';btn.textContent='Качване… '+p+' %'}};
  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200&&j.ok?res():rej(j.error||'Файловете не бяха качени.')};
@@ -648,7 +679,16 @@ async function send(){st.className='fstat';st.textContent='';
  let ok=['ime','email','telefon','saobshtenie'].map(n=>check(f.elements[n])).every(Boolean);
  const media=!f.querySelector('.fmedia').hidden,link=f.elements.link.value.trim();
  if(media)ok=check(f.elements.link)&&ok;
- pe.textContent=media&&(link||files.length)&&!f.elements.prava.checked?'Потвърдете, че сте автор и разрешавате публикуване.':'';if(pe.textContent)ok=false;
+ pe.textContent=tip()!=='Материали за техническо становище'&&media&&(link||files.length)&&!f.elements.prava.checked?'Потвърдете, че сте автор и разрешавате публикуване.':'';if(pe.textContent)ok=false;
+ if(tip()==='Материали за техническо становище'){
+  const im=f.elements.ime,tl=f.elements.telefon,kq=f.elements.kachestvo2,dl=f.elements.delo2,og=f.elements.organ2;
+  if(im.value.trim().split(/\s+/).length<3){setErr(im,'Напишете трите си имена.');ok=false}
+  if(!/^[+\d][\d\s()\/-]{5,}$/.test(tl.value.trim())){setErr(tl,'Телефонът е задължителен.');ok=false}
+  setErr(kq,kq.value?'':'Изберете качество.');if(!kq.value)ok=false;
+  setErr(dl,dl.value.trim()?'':'Посочете делото / преписката.');if(!dl.value.trim())ok=false;
+  setErr(og,og.value.trim()?'':'Посочете съда / органа.');if(!og.value.trim())ok=false;
+  const all2=[...document.querySelectorAll('#fdecl2 input[type=checkbox]')].every(c=>c.checked);
+  document.getElementById('fdeclerr2').textContent=all2?'':'Прочетете декларацията до края и отбележете всички полета.';if(!all2)ok=false}
  if(tip()==='Становище на участник'){
   const im=f.elements.ime,tl=f.elements.telefon,kq=f.elements.kachestvo,nv=f.elements.novina;
   if(im.value.trim().split(/\s+/).length<3){setErr(im,'Напишете трите си имена.');ok=false}
@@ -665,6 +705,7 @@ async function send(){st.className='fstat';st.textContent='';
  const d={'Тема':tip(),'Име':f.elements.ime.value.trim(),'Имейл':f.elements.email.value.trim(),'Телефон':f.elements.telefon.value.trim()};
  f.querySelectorAll('[data-show]:not([hidden]) :is(input,select)').forEach(i=>{if(i.type==='file'||i.type==='hidden'||!i.name||i.name.startsWith('cf-')||!i.closest('label'))return;if(i.type==='checkbox')d[i.name==='prava'?'Права за публикуване':i.name]=i.checked?'да':'не';else if(i.value.trim())d[i.closest('label').firstChild.textContent.trim()]=i.value.trim()});
  d['Съобщение']=msg.value.trim();d['Страница']=location.href;
+ if(tip()==='Материали за техническо становище')d['Декларация (материали)']='версия 1, приета '+new Date().toISOString();
  if(tip()==='Становище на участник'){d['Декларация']='версия 1, приета '+new Date().toISOString();d._nid=document.getElementById('fnid').value}
  d._subject='ПТП 24 – '+tip()+' – '+d['Име'];
  btn.disabled=true;btn.textContent='Изпращане…';
