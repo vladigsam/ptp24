@@ -62,6 +62,9 @@ jobs:
           BF_COST_CAP: ${{ inputs.cap || '113' }}
           BF_START: ${{ inputs.start }}
         run: python scripts/backfill.py
+      - name: IndexNow (Bing, Yandex, Seznam и др.)
+        continue-on-error: true
+        run: python scripts/indexnow.py
       - name: Следваща партида
         if: steps.bf.outputs.left != '0' && steps.bf.outputs.left != ''
         env:

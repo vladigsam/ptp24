@@ -58,3 +58,6 @@ jobs:
             git pull --rebase -X theirs origin main || { git rebase --abort; exit 1; }
           done
           exit 1
+      - name: IndexNow (Bing, Yandex, Seznam и др.)
+        continue-on-error: true
+        run: python scripts/indexnow.py
