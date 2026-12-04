@@ -13,6 +13,9 @@ on:
       start:
         description: 'от коя дата назад (ГГГГ-ММ-ДД); празно – 2024-01-01 за all, 2025-01-01 за sad'
         default: ''
+      end:
+        description: 'до коя дата (ГГГГ-ММ-ДД); празно – 2026-11-05'
+        default: ''
 permissions:
   id-token: write
   contents: write
@@ -61,6 +64,7 @@ jobs:
           BF_MODE: ${{ inputs.mode || 'all' }}
           BF_COST_CAP: ${{ inputs.cap || '113' }}
           BF_START: ${{ inputs.start }}
+          BF_END: ${{ inputs.end }}
         run: python scripts/backfill.py
       - name: IndexNow (Bing, Yandex, Seznam и др.)
         continue-on-error: true
@@ -69,4 +73,4 @@ jobs:
         if: steps.bf.outputs.left != '0' && steps.bf.outputs.left != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run backfill.yml --ref main -f mode=${{ steps.bf.outputs.mode || 'all' }} -f cap=${{ inputs.cap || '113' }} -f start=${{ inputs.start }}
+        run: gh workflow run backfill.yml --ref main -f mode=${{ steps.bf.outputs.mode || 'all' }} -f cap=${{ inputs.cap || '113' }} -f start=${{ inputs.start }} -f end=${{ inputs.end }}
