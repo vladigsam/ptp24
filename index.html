@@ -194,6 +194,9 @@ footer b{color:var(--ink)}
 .decl .dtxt h4{margin:0 0 6px;font-size:14.5px}.decl .dtxt p{margin:0 0 7px}.decl .dtxt ul{margin:0 0 7px;padding-left:18px}
 .decl .dnote{font-size:13px;color:var(--mut)}
 .decl .fchk input:disabled+span{opacity:.5}
+.grp{grid-column:1/-1;margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--ink);font:700 15px/1.2 system-ui,Arial;text-transform:uppercase;letter-spacing:.06em;list-style:none}
+.grp small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut);margin-left:8px}
+.more{grid-column:1/-1;justify-self:center;margin:16px 0;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;list-style:none}
 .stbox{border-left:3px solid var(--blue);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0;font-size:15px}
 .stbox b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
 .stbox p{margin:0 0 6px;white-space:pre-line;color:var(--ink)}.stbox small{color:var(--mut);font-size:12.5px}
@@ -511,11 +514,30 @@ function qinit(){const y=document.getElementById('qy'),m=document.getElementById
  [y,m,d].forEach(e=>e.addEventListener('change',qrun));let tm;document.getElementById('qs').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(qrun,400)});
  document.getElementById('qx').addEventListener('click',()=>{document.getElementById('qs').value='';y.value=m.value=d.value='';qrun()})}
 qinit();
+window.PTP_ITEMS=()=>(ARCH||[]).concat(DATA.items);
+/* ---------- Днес / Вчера / По-рано + „Покажи още“ ---------- */
+let LIM_F=20,LIM_C=20;
+const sofDay=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Sofia'}).format(d);
+const DAYS=()=>{const t=sofDay(),y=sofDay(new Date(Date.now()-864e5));return {t,y}};
+const pday=n=>tk(n).slice(0,10);
+function grouped(list,lim,card,wrapGrp,moreKey){
+ const {t,y}=DAYS(),today=list.filter(n=>pday(n)===t),yest=list.filter(n=>pday(n)===y),rest=list.filter(n=>pday(n)!==t&&pday(n)!==y);
+ const need=Math.max(0,lim-today.length-yest.length),older=rest.slice(0,need),out=[];
+ if(today.length)out.push(wrapGrp(`Днес <small>${fd(t)}</small>`)+today.map(card).join(''));
+ if(yest.length)out.push(wrapGrp(`Вчера <small>${fd(y)}</small>`)+yest.map(card).join(''));
+ if(older.length)out.push(wrapGrp('По-рано')+older.map(card).join(''));
+ const left=rest.length-older.length;
+ return out.join('')+(left>0||moreKey==='f'?`<button type="button" class="more" data-more="${moreKey}">Покажи още</button>`:'');
+}
+async function moreLoad(k){const all=DATA.items.filter(n=>k==='c'?n.type==='Съдебна хроника':n.type!=='Съдебна хроника').length;
+ if((k==='f'?LIM_F:LIM_C)>all&&!ARCH){const keep=[Q,QY,QM,QD];Q=QY=QM=QD='';await loadArch();[Q,QY,QM,QD]=keep}
+ draw()}
 function draw(){
  const all=DATA.items.slice().sort((a,b)=>tk(b).localeCompare(tk(a)));
  const L=all.find(n=>n.type==='ПТП')||all[0];
- const it=qon()?(ARCH||all).filter(qmatch).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))):all;
- if(L){document.getElementById('lead').innerHTML=`${hd(L,1,`<span class="tag">${esc(L.type)}</span>`)}<h1 id="${esc(L.id)}">${hl(L)}</h1><p>${esc(L.summary)}</p>${L.expert?`<div class="exp"><b>Експертът обяснява</b>${esc(L.expert)}</div>`:''}${shareBar(L)}${window.kom?kom(L):''}`}
+ const base=(ARCH&&(LIM_F>20||LIM_C>20))?ARCH.slice().sort((a,b)=>tk(b).localeCompare(tk(a))):all;
+ const it=qon()?(ARCH||all).filter(qmatch).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))):base;
+ if(L){document.getElementById('lead').innerHTML=`${hd(L,1,`<span class="tag">${esc(L.type)}</span>`)}<h1 id="${esc(L.id)}">${hl(L)}</h1><p>${esc(L.summary)}</p>${shareBar(L)}${window.kom?kom(L):''}`}
  const T=all.slice(0,15);document.getElementById('tkr').innerHTML=(T.concat(T)).map(n=>`<a href="#${esc(n.id)}">${esc(n.region)}: ${esc(n.title)}</a>`).join('');
  requestAnimationFrame(tkSpeed);
  const cnt={};it.forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
@@ -527,9 +549,11 @@ function draw(){
  const shown=qon()?it.filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE)):REG||TYPE!=='Всички'?it.filter(n=>(!REG||n.region===REG)&&(TYPE==='Всички'||n.type===TYPE)):f;
  document.getElementById('feedtitle').textContent=(qon()?'Резултати':'Емисия')+(REG?` – ${REG}`:'');
  {const qn=document.getElementById('qn');if(qon()){const k=it.filter(n=>!REG||n.region===REG).length;qn.textContent=`Намерени: ${k} ${k===1?'новина':'новини'}`+(QD||QM||QY?` · ${QD?QD+' ':''}${QM?MES[QM-1].toLowerCase()+' ':''}${QY?QY+' г.':''}`:'')}else qn.textContent=''}
- document.getElementById('feed').innerHTML=shown.length?shown.map(n=>`<article class="card" id="${qon()?'r-':''}${esc(n.id)}">${hd(n,0,`<span class="tag ${n.type==='ПТП'?'':'g'}">${esc(n.type)}</span>`)}<h3>${hl(n)}</h3><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details>${shareBar(n)}${window.kom?kom(n):''}</article>`).join(''):'<p class="empty">Няма новини по избрания филтър.</p>';
+ const cardF=n=>`<article class="card" id="${qon()?'r-':''}${esc(n.id)}">${hd(n,0,`<span class="tag ${n.type==='ПТП'?'':'g'}">${esc(n.type)}</span>`)}<h3>${hl(n)}</h3><p>${esc(n.summary)}</p>${shareBar(n)}${window.kom?kom(n):''}</article>`;
+ document.getElementById('feed').innerHTML=shown.length?(qon()?shown.map(cardF).join(''):grouped(shown,LIM_F,cardF,h=>`<h3 class="grp">${h}</h3>`,'f')):'<p class="empty">Няма новини по избрания филтър.</p>';
  const C=it.filter(n=>n.type==='Съдебна хроника'&&(!REG||n.region===REG));
- document.getElementById('court').innerHTML=C.length?C.map(n=>`<li id="${esc(n.id)}"><div class="kick"><span>${fd(n.date)}</span>${n.case?`<span class="stage">${esc(n.case)}</span>`:''}${toll(n)}</div><h3>${hl(n)}</h3><div class="src" style="font-size:14.5px">${esc(n.region)} · ${esc(n.place)}</div><p>${esc(n.summary)}</p><details><summary>Експертът обяснява</summary><div class="exp">${esc(n.expert)}</div></details>${shareBar(n)}${window.kom?kom(n):''}</li>`).join(''):'<li class="empty">Няма съдебни новини за избраната област.</li>';
+ const cardC=n=>`<li id="${esc(n.id)}"><div class="kick"><span>${fd(n.date)}</span>${n.case?`<span class="stage">${esc(n.case)}</span>`:''}${toll(n)}</div><h3>${hl(n)}</h3><div class="src" style="font-size:14.5px">${esc(n.region)} · ${esc(n.place)}</div><p>${esc(n.summary)}</p>${shareBar(n)}${window.kom?kom(n):''}</li>`;
+ document.getElementById('court').innerHTML=C.length?(qon()?C.map(cardC).join(''):grouped(C,LIM_C,cardC,h=>`<li class="grp">${h}</li>`,'c')):'<li class="empty">Няма съдебни новини за избраната област.</li>';
  const OD=DATA.odmvr||{};
  document.getElementById('odl').innerHTML=R.map(r=>{const o=OD[r[0]]||{},c=cnt[r[0]]||0,nm=r[0]==='София (столица)'?'СДВР – София':'ОДМВР – '+(r[0]==='София област'?'София (област)':r[0]);
   return `<li>${o.site?`<a class="n" href="${esc(o.site)}" target="_blank" rel="noopener">${esc(nm)}</a>`:`<b>${esc(nm)}</b>`}${(()=>{const m=it.filter(n=>n.region===r[0]).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];return m?`<a class="cnt" href="#${esc(m.id)}">${esc(m.title)}${c>1?` <small>(+${c-1})</small>`:''}</a>`:''})()}${o.last?`<time datetime="${esc(o.last.date)}">${fd(o.last.date)}</time><a class="lt" href="${esc(o.last.url)}" target="_blank" rel="noopener">${esc(o.last.title)}</a>`:''}</li>`}).join('');
@@ -545,6 +569,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.r){REG=REG===b.dataset.r?null:b.dataset.r;draw();document.getElementById('emisia').scrollIntoView({behavior:'smooth'})}
  else if(b.dataset.t){if(b.dataset.t==='Съдебна хроника'){document.getElementById('sadebna').scrollIntoView({behavior:'smooth'});return}TYPE=b.dataset.t;draw()}
  else if(b.dataset.clear){REG=null;draw()}
+ else if(b.dataset.more){if(b.dataset.more==='f')LIM_F+=20;else LIM_C+=20;moreLoad(b.dataset.more)}
  else if(b.dataset.st){if(window.openSt)window.openSt(b.dataset.st,b.dataset.stt)}
  else if(b.dataset.copy){const t=document.getElementById('toast');navigator.clipboard.writeText(b.dataset.copy).then(()=>{t.textContent='Линкът е копиран'},()=>{t.textContent=b.dataset.copy});t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}});
 const ck=()=>{const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('bg-BG',{weekday:'long',day:'numeric',month:'long'})+', '+d.toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit'})};ck();setInterval(ck,30000);
@@ -662,7 +687,9 @@ async function api(p,o){const r=await fetch('/api/'+p,o?{method:'POST',headers:{
 if(document.querySelector('#feed .card')&&typeof draw==='function')try{draw()}catch(e){}
 api('az').then(r=>{ME=r.j&&r.j.ime?r.j:null;meUI();if(ME&&ME.mc)openA('akaunt')}).catch(()=>{});
 document.addEventListener('toggle',async e=>{const d=e.target;if(!d.matches||!d.matches('details.kom')||!d.open||d.dataset.ld)return;d.dataset.ld=1;meUI();const l=d.querySelector('.kl');l.innerHTML='<p class="kn">Зареждане…</p>';
- try{const [r,a]=await Promise.all([fetch('/api/komentari?id='+encodeURIComponent(d.dataset.id)).then(r=>r.json()),getAns()]);l.innerHTML=r.length?r.map(c=>kitem(c)+kexp(a,d.dataset.id,c)).join(''):'<p class="kn">Още няма коментари. Бъдете първи.</p>'}catch(x){l.innerHTML='<p class="kn">Коментарите не се заредиха.</p>'}},true);
+ try{const [r,a]=await Promise.all([fetch('/api/komentari?id='+encodeURIComponent(d.dataset.id)).then(r=>r.json()),getAns()]);const it=(window.PTP_ITEMS?window.PTP_ITEMS():[]).find(x=>x.id===d.dataset.id);
+  const ex=it&&it.expert?`<div class="kc ex"><b>Експертът обяснява</b><p>${kesc(it.expert)}</p></div>`:'';
+  l.innerHTML=ex+(r.length?r.map(c=>kitem(c)+kexp(a,d.dataset.id,c)).join(''):'<p class="kn">Още няма коментари от читатели. Бъдете първи.</p>')}catch(x){l.innerHTML='<p class="kn">Коментарите не се заредиха.</p>'}},true);
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.kf'))return;e.preventDefault();const d=f.closest('details'),st=f.querySelector('.kst'),b=f.querySelector('.kbtn');
  const o={id:d.dataset.id,novina:d.dataset.t,tekst:f.tekst.value.trim(),_honey:f._honey.value};
  if(o.tekst.length<3){st.className='kst no';st.textContent='Напишете коментар.';f.tekst.focus();return}
