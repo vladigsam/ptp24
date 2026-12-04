@@ -3,8 +3,8 @@
   /n/<id>          – отделна страница за всяка новина
   /oblast/<slug>   – всички новини за областта (+ /rss/<slug>.xml)
   /mesec/<ГГГГ-ММ> – всички новини за месеца
-  /arhiv           – списък на областите и месеците
-  /karta           – карта на ПТП по области и месеци
+  /arhiv           – архив: търсене по област, дата и дума + официална статистика (МВР и НСИ)
+  /karta           – пренасочване към /arhiv#statistika
   sitemap.xml      – всички адреси
 Пуска се от crawl.py и backfill.py след записа на новините. Записва само променените файлове."""
 import json, os, re, html, glob, datetime as dt
@@ -52,13 +52,13 @@ ul.list{list-style:none;padding:0;margin:0}ul.list li{border-bottom:1px solid va
 footer{border-top:3px solid var(--ink);margin-top:40px;padding-block:22px;font-size:14px;color:var(--mut)}footer a{color:var(--mut)}
 '''
 NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><b>ПТП<i>24</i></b></a><nav>'
-       '<a href="/#emisia">Емисия</a><a href="/#sadebna">Съдебна хроника</a><a href="/arhiv">Архив</a><a href="/karta">Карта</a>'
+       '<a href="/#emisia">Емисия</a><a href="/#sadebna">Съдебна хроника</a><a href="/arhiv">Архив</a>'
        '<a href="/#pishete">Пишете ни</a></nav></div></header>')
 FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>'
         '<a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · '
         '<a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer>')
 
-def page(title, desc, path, body, jsonld=None, extra_head=''):
+def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots=''):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ''
     return (f'<!DOCTYPE html>\n<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc[:300])}"><link rel="canonical" href="{SITE}{path}">'
@@ -66,7 +66,7 @@ def page(title, desc, path, body, jsonld=None, extra_head=''):
             f'<meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{SITE}{path}">'
             f'<meta property="og:image" content="{SITE}/og.png"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
-            f'{FONTS}<link rel="stylesheet" href="/p.css?v=1">{extra_head}{ld}</head><body>{NAV}<main class="wrap">{body}</main>{FOOT}</body></html>\n')
+            f'{FONTS}<link rel="stylesheet" href="/p.css?v=1">{robots}{extra_head}{ld}</head><body>{nav or NAV}<main class="wrap">{body}</main>{FOOT}</body></html>\n')
 
 def write(rel, text, changed):
     p = os.path.join(ROOT, rel)
@@ -158,6 +158,144 @@ function draw(){lay.clearLayers();const v=per.value,tot={};let N=0,K=0,I=0;
 per.onchange=draw;draw();</script>''')
     return page('Карта на ПТП по области – ПТП 24', 'Интерактивна карта на катастрофите в България по области и месеци – брой ПТП, загинали и ранени.', '/karta', body, extra_head=head)
 
+# ---------- Архив: търсене с падащи менюта и календар + официална статистика (МВР и НСИ) ----------
+TILES = [['Видин',0,0],['Монтана',1,0],['Враца',2,0],['Плевен',3,0],['Велико Търново',4,0],['Русе',5,0],['Разград',6,0],['Силистра',7,0],['Добрич',8,0],
+         ['София (столица)',1,1],['София област',2,1],['Ловеч',3,1],['Габрово',4,1],['Търговище',5,1],['Шумен',6,1],['Варна',7,1],
+         ['Кюстендил',0,2],['Перник',1,2],['Пазарджик',2,2],['Пловдив',3,2],['Стара Загора',4,2],['Сливен',5,2],['Ямбол',6,2],['Бургас',7,2],
+         ['Благоевград',1,3],['Смолян',2,3],['Кърджали',3,3],['Хасково',4,3]]
+SHORT = {'Монтана':'Монт.','Велико Търново':'В.Търн.','Разград':'Разгр.','Силистра':'Силис.','София (столица)':'София','София област':'Соф.обл.',
+         'Габрово':'Габр.','Търговище':'Търг.','Кюстендил':'Кюст.','Пазарджик':'Пазар.','Стара Загора':'Ст.Заг.','Благоевград':'Благ.','Кърджали':'Кърдж.','Хасково':'Хаск.'}
+AHEAD = '''<style>
+.abar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:3px solid var(--ink)}.abar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.abar .logo b{font-size:28px}.abar .t{font:700 15px/1 "Golos Text",system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.abar .sp{flex:1}
+.ab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.ab:hover{border-color:var(--ink)}.ab.x{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ab:focus-visible,.fl select:focus-visible,.fl input:focus-visible,.seg button:focus-visible,.tl button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin:18px 0 6px;flex-wrap:wrap}.tabs a{padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--soft);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0}
+.fl label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}.fl select,.fl input{font:inherit;font-size:15px;padding:9px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);width:100%}
+.fl .q{grid-column:1/-1}.fl .act{display:flex;gap:8px;align-items:end}
+.cnt{font-size:15px;color:var(--mut);margin:6px 0 4px}.cnt b{color:var(--ink)}
+.res{list-style:none;padding:0;margin:0}.res li{border-bottom:1px solid var(--ln);padding:13px 0}.res h3{font-size:18px;margin:.25em 0}.res h3 a{color:var(--ink);text-decoration:none}.res h3 a:hover{color:var(--red)}
+.res p{margin:0;color:var(--mut);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.res .d{margin-top:16px;font:700 13px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--ink);padding:0 0 6px}
+.more{display:block;margin:16px auto;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.stw{display:grid;grid-template-columns:1fr;gap:18px}.stw>div:first-child{max-width:640px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:12px;overflow:hidden}.seg button{border:0;border-right:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:8px 12px;cursor:pointer;min-height:40px}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.ctl select{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.tl{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.tl button{aspect-ratio:1;border:0;border-radius:8px;font:inherit;font-size:clamp(9px,1vw,11px);line-height:1.1;display:grid;place-items:center;padding:2px;cursor:pointer;color:#111;overflow:hidden}
+.tl button b{display:block;font-size:clamp(11px,1.35vw,15px)}.tl button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:10px}.lg i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.sum3 div{background:var(--soft);border-radius:10px;padding:10px 12px}.sum3 b{display:block;font:700 24px/1.1 "PT Serif",Georgia,serif}.sum3 span{font-size:13px;color:var(--mut)}
+.st{border-collapse:collapse;width:100%;font-size:14px}.st th,.st td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}.st th:first-child,.st td:first-child{text-align:left}
+.st th{background:var(--soft);cursor:pointer;user-select:none;position:sticky;top:0}.st th[aria-sort]::after{content:" ▾"}.st tr.sel td{background:light-dark(#fff1ef,#2a1516)}.st .up{color:var(--red)}.st .dn{color:#1a7f37}
+.tw{overflow:auto;border:1px solid var(--ln);border-radius:12px}.note{font-size:13.5px;color:var(--mut)}
+details.links{margin:26px 0;border:1px solid var(--ln);border-radius:12px;padding:10px 14px}details.links summary{cursor:pointer;font-weight:600}
+</style>'''
+
+def arhiv(by_r, by_m, months, ytd):
+    import statistika as ST
+    years = sorted(ST.YEARS, reverse=True)
+    data = {'Y': ST.YEARS, 'T': ST.TOTAL, 'S': ST.SRC, 'P': ST.POP, 'PS': ST.POP_SRC, 'tiles': TILES, 'short': SHORT, 'ytd': ytd,
+            'months': months, 'regions': sorted(PSLUG)}
+    yopt = ''.join(f'<option value="{y}">{y}</option>' for y in sorted({m[:4] for m in months}, reverse=True))
+    ropt = ''.join(f'<option>{e(r)}</option>' for r in sorted(PSLUG))
+    mopt = ''.join(f'<option value="{i:02d}">{MES[i].capitalize()}</option>' for i in range(1, 13))
+    sopt = ''.join(f'<option value="{y}">{y}</option>' for y in years)
+    links = ('<details class="links"><summary>Всички страници по области и по месеци</summary><h3 style="margin-top:12px">По области</h3><ul class="grid">' +
+             ''.join(f'<li><a href="/oblast/{sl}">{e(r)}</a> ({len(by_r.get(r, []))})</li>' for r, sl in sorted(PSLUG.items())) +
+             '</ul><h3>По месеци</h3><ul class="grid">' + ''.join(f'<li><a href="/mesec/{m}">{e(mes_bg(m))}</a> ({len(by_m[m])})</li>' for m in months) + '</ul></details>')
+    body = (
+     '<h1 style="margin-top:18px">Архив на катастрофите</h1>'
+     '<nav class="tabs" aria-label="Раздели"><a href="#tarsene">Търсене в новините</a><a href="#statistika">Статистика на ПТП по области</a></nav>'
+     '<section id="tarsene"><h2>Търсене в новините</h2>'
+     '<form class="fl" id="fl" role="search" onsubmit="return false">'
+     f'<label>Област<select id="fr"><option value="">Всички области</option>{ropt}</select></label>'
+     f'<label>Година<select id="fy"><option value="">Всички години</option>{yopt}</select></label>'
+     f'<label>Месец<select id="fm"><option value="">Всички месеци</option>{mopt}</select></label>'
+     '<label>Вид<select id="ft"><option value="">Всички</option><option>ПТП</option><option>Съдебна хроника</option><option>Анализ</option><option>Пътна обстановка</option></select></label>'
+     f'<label>Дата (календар)<input type="date" id="fd" min="{months[-1]}-01" max="{dt.datetime.now(TZ).strftime("%Y-%m-%d")}"></label>'
+     '<label class="q">Дума или място<input type="search" id="fq" placeholder="напр. Тракия, пешеходец, Асеновград" enterkeyhint="search"></label>'
+     '<div class="act"><button type="button" class="ab" id="fx">✕ Изчисти</button></div></form>'
+     '<p class="cnt" id="cnt" aria-live="polite">Зареждане…</p><ul class="res" id="res"></ul><button type="button" class="more" id="more" hidden>Покажи още</button></section>'
+     '<section id="statistika"><h2>Статистика на ПТП по области</h2>'
+     '<p class="note">Официални данни на МВР и НСИ – „Пътнотранспортни произшествия в Република България“ (ежегодно, съвместно издание). '
+     'Тежки ПТП са произшествията с ранени или загинали. Изберете година и показател; натиснете област за подробности.</p>'
+     f'<div class="ctl"><label>Година <select id="sy">{sopt}</select></label>'
+     '<span class="seg" role="group" aria-label="Показател" id="sm"><button type="button" data-m="0" aria-pressed="true">Тежки ПТП</button><button type="button" data-m="1" aria-pressed="false">Загинали</button>'
+     '<button type="button" data-m="2" aria-pressed="false">Ранени</button><button type="button" data-m="3" aria-pressed="false">Загинали на 100 000 жители</button></span></div>'
+     '<div class="sum3" id="snat"></div>'
+     '<div class="stw"><div><div class="tl" id="stl" role="group" aria-label="Области"></div><div class="lg" id="slg"></div><p class="note" id="sinfo"></p></div>'
+     '<div class="tw"><table class="st" id="stb"><thead><tr><th data-k="r">Област</th><th data-k="0">Тежки ПТП</th><th data-k="1">Загинали</th><th data-k="2">Ранени</th><th data-k="3">Загинали /100 хил.</th><th data-k="4">Загинали спрямо пред. г.</th></tr></thead><tbody></tbody></table></div></div>'
+     '<div id="sytd"></div><p class="note" id="ssrc"></p></section>' + links +
+     f'<script>const D={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script>'
+     '<script>' + ARHIV_JS + '</script>')
+    top = ('<header class="abar"><div class="wrap"><a class="logo" href="/"><b>ПТП<i>24</i></b></a><span class="t">Архив</span><span class="sp"></span>'
+           '<a class="ab" href="/">← Към сайта</a><button type="button" class="ab x" id="zatvori" aria-label="Затвори архива">✕ Затвори</button></div></header>')
+    return page('Архив на катастрофите и статистика на ПТП по области – ПТП 24',
+                'Архив на новините за ПТП и съдебни дела в България с търсене по област, дата и дума, и официална статистика на МВР и НСИ по области.',
+                '/arhiv', body, extra_head=AHEAD, nav=top)
+
+ARHIV_JS = r'''
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'];
+const fdt=d=>{const p=String(d).split('-');return `${+p[2]} ${MON[+p[1]-1]} ${p[0]}`};const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+$('zatvori').onclick=()=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return}}catch(_){}location.href='/'};
+/* ---- търсене ---- */
+const IT=new Map(),LOADED={};let LIM=30,BUSY=0;
+const nq=t=>String(t||'').toLowerCase().replace(/ё/g,'е');
+async function lm(m){if(LOADED[m])return;LOADED[m]=1;try{const a=await fetch('/novini/arhiv/'+m+'.json').then(r=>r.ok?r.json():[]);a.forEach(n=>n&&n.id&&IT.set(n.id,n))}catch(_){}}
+const F=()=>({r:$('fr').value,y:$('fy').value,m:$('fm').value,t:$('ft').value,d:$('fd').value,q:$('fq').value.trim()});
+function cand(f){return D.months.filter(m=>f.d?m===f.d.slice(0,7):(!f.y||m.slice(0,4)===f.y)&&(!f.m||m.slice(5,7)===f.m))}
+function ok(n,f){if(f.r&&n.region!==f.r)return false;if(f.t&&n.type!==f.t)return false;if(f.d&&n.date!==f.d)return false;
+ if(!f.d&&f.y&&n.date.slice(0,4)!==f.y)return false;if(!f.d&&f.m&&n.date.slice(5,7)!==f.m)return false;
+ if(f.q){const h=nq([n.title,n.summary,n.place,n.region].join(' '));return nq(f.q).split(/\s+/).filter(Boolean).every(w=>h.includes(w))}return true}
+const list=f=>[...IT.values()].filter(n=>ok(n,f)).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+function render(){const f=F(),L=list(f),c=cand(f),left=c.some(m=>!LOADED[m]);let out='',last='';
+ L.slice(0,LIM).forEach(n=>{if(n.date!==last){out+=`<li class="d">${fdt(n.date)}</li>`;last=n.date}
+  out+=`<li><div class="kick"><span class="tag${n.type==='ПТП'?'':' g'}">${esc(n.type)}</span><span>${esc(n.region)}${n.place?' · '+esc(n.place):''}${n.time?' · '+esc(n.time):''}</span></div><h3><a href="/n/${esc(n.id)}">${esc(n.title)}</a></h3><p>${esc(n.summary)}</p></li>`});
+ $('res').innerHTML=out||(BUSY?'':'<li class="d" style="border:0;text-transform:none;letter-spacing:0;font-weight:400">Няма новини по избраните условия.</li>');
+ const desc=[f.r,f.t,f.d?fdt(f.d):[f.m?MON[+f.m-1]:'',f.y].filter(Boolean).join(' '),f.q?'„'+f.q+'“':''].filter(Boolean).join(' · ');
+ $('cnt').innerHTML=BUSY&&!L.length?'Зареждане…':`<b>${nf(L.length)}${left?'+':''}</b> ${L.length===1?'новина':'новини'}${desc?' · '+esc(desc):' · всички'}`;
+ $('more').hidden=!(L.length>LIM||left)}
+async function fill(){const f=F(),c=cand(f);BUSY=1;render();
+ for(const m of c){if(list(f).length>LIM)break;if(!LOADED[m]){await lm(m);render()}}BUSY=0;render()}
+let tm;function go(){LIM=30;clearTimeout(tm);tm=setTimeout(fill,250)}
+['fr','fy','fm','ft'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='fy'||i==='fm')$('fd').value='';go()}));
+$('fd').addEventListener('change',()=>{const v=$('fd').value;if(v){$('fy').value=v.slice(0,4);$('fm').value=v.slice(5,7)}go()});
+$('fq').addEventListener('input',go);
+$('fx').onclick=()=>{$('fl').reset();go()};
+$('more').onclick=()=>{LIM+=30;fill()};
+fetch('/novini/news.json').then(r=>r.ok?r.json():{items:[]}).then(j=>{(j.items||[]).forEach(n=>IT.set(n.id,n));fill()}).catch(fill);
+/* ---- статистика ---- */
+const NAMES=['тежки ПТП','загинали','ранени','загинали на 100 000 жители'],COL=['#f3f1ec','#f9d3cf','#f2a39b','#e8665c','#d32a20','#8f0f09'];
+let SY=Object.keys(D.Y).sort().pop(),SM=0,SR='',SK='0';
+const val=(y,r,m)=>{const v=D.Y[y]&&D.Y[y][r];if(!v)return null;return m<3?v[m]:Math.round(v[1]/D.P[r]*1e6)/10};
+function brk(vals){const s=[...vals].sort((a,b)=>a-b),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))];return [q(.2),q(.4),q(.6),q(.8)]}
+const cls=(v,b)=>v==null?0:v<=b[0]?1:v<=b[1]?2:v<=b[2]?3:v<=b[3]?4:5;
+const fm=(v,m)=>v==null?'–':m===3?String(v).replace('.',','):nf(v);
+function sdraw(){const rs=D.regions,vals=rs.map(r=>val(SY,r,SM)),b=brk(vals),prev=String(+SY-1);
+ $('stl').innerHTML=D.tiles.map(([r,x,y])=>{const v=val(SY,r,SM),k=cls(v,b);return `<button type="button" style="grid-column:${x+1};grid-row:${y+1};background:${COL[k]};color:${k>=4?'#fff':'#111'}" data-r="${esc(r)}" aria-pressed="${SR===r}" title="${esc(r)}: ${fm(v,SM)} ${NAMES[SM]} (${SY} г.)">${esc(D.short[r]||r)}<b>${fm(v,SM)}</b></button>`}).join('');
+ $('slg').innerHTML=[1,2,3,4,5].map(k=>`<span><i style="background:${COL[k]}"></i>${k===1?'до '+fm(b[0],SM):k===5?'над '+fm(b[3],SM):(SM<3?fm(b[k-2]+1,SM):'над '+fm(b[k-2],SM))+' – '+fm(b[k-1],SM)}</span>`).join('');
+ document.querySelectorAll('#sm button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.m===SM)));
+ const T=D.T[SY],pop=Object.values(D.P).reduce((a,b)=>a+b,0);
+ $('snat').innerHTML=`<div><b>${nf(T[0])}</b><span>тежки ПТП през ${SY} г.</span></div><div><b>${nf(T[1])}</b><span>загинали</span></div><div><b>${nf(T[2])}</b><span>ранени</span></div>`;
+ const rows=rs.map(r=>{const v=D.Y[SY][r],p=D.Y[prev]&&D.Y[prev][r];return {r,a:[v[0],v[1],v[2],val(SY,r,3),p?v[1]-p[1]:null]}});
+ rows.sort((x,y)=>SK==='r'?x.r.localeCompare(y.r,'bg'):(y.a[+SK]??-1e9)-(x.a[+SK]??-1e9));
+ $('stb').querySelector('tbody').innerHTML=rows.map(o=>`<tr${o.r===SR?' class="sel"':''}><td>${esc(o.r)}</td><td>${nf(o.a[0])}</td><td>${nf(o.a[1])}</td><td>${nf(o.a[2])}</td><td>${fm(o.a[3],3)}</td><td>${o.a[4]==null?'–':`<span class="${o.a[4]>0?'up':o.a[4]<0?'dn':''}">${o.a[4]>0?'+':''}${o.a[4]}</span>`}</td></tr>`).join('');
+ $('stb').querySelectorAll('th').forEach(th=>th.toggleAttribute('aria-sort',th.dataset.k===SK));
+ if(SR){const v=D.Y[SY][SR],rk=[...rs].sort((x,y)=>val(SY,y,SM)-val(SY,x,SM)).indexOf(SR)+1;
+  $('sinfo').innerHTML=`<b>${esc(SR)}, ${SY} г.:</b> ${nf(v[0])} тежки ПТП, ${nf(v[1])} загинали, ${nf(v[2])} ранени; ${fm(val(SY,SR,3),3)} загинали на 100 000 жители. ${rk}-о място сред 28-те области по показателя „${NAMES[SM]}“. <a href="/oblast/${esc(SL[SR]||'')}">Новини за областта →</a>`}
+ else $('sinfo').textContent='Натиснете област за подробности. Цветовете разделят областите на пет равни по брой групи.';
+ const y=D.ytd;$('sytd').innerHTML=y?`<h3 style="margin-top:22px">${esc(y.year)} г. – от началото на годината (цялата страна)</h3><div class="sum3"><div><b>${nf(y.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(y.killed)}</b><span>загинали</span></div><div><b>${nf(y.injured)}</b><span>ранени</span></div></div><p class="note">Към ${fdt(y.to_date)} по данни на МВР${y.source&&y.source.url?` (<a href="${esc(y.source.url)}" target="_blank" rel="noopener">${esc(y.source.name)}</a>)`:''}. Разбивка по области за ${esc(y.year)} г. ще бъде добавена след официалната годишна публикация на МВР и НСИ.</p>`:'';
+ $('ssrc').innerHTML=`Източници: <a href="${esc(D.S[SY])}" target="_blank" rel="noopener">МВР и НСИ – „Пътнотранспортни произшествия в Република България ${SY}“</a>; население по области към 31.12.2024 г. – <a href="${esc(D.PS)}" target="_blank" rel="noopener">НСИ</a> (използва се и за другите години, затова показателят на 100 000 жители е приблизителен).`}
+const SL=__SLUG__;
+$('sy').value=SY;$('sy').onchange=()=>{SY=$('sy').value;sdraw()};
+$('sm').onclick=e=>{const b=e.target.closest('button');if(b){SM=+b.dataset.m;SK=String(SM);sdraw()}};
+$('stl').onclick=e=>{const b=e.target.closest('button');if(b){SR=SR===b.dataset.r?'':b.dataset.r;sdraw()}};
+$('stb').querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(th){SK=th.dataset.k;sdraw()}};
+sdraw();
+'''.replace('__SLUG__', json.dumps(PSLUG, ensure_ascii=False))
+
 def build():
     changed = []; write('p.css', CSS, changed)
     items = load_items()
@@ -170,7 +308,7 @@ def build():
         k = sum(int(i.get('killed') or 0) for i in lst if i['type'] == 'ПТП')
         body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/arhiv">Архив</a> › {e(r)}</div><h1>Катастрофи и ПТП – {e(r)}</h1>'
                 f'<p>{len(lst)} новини за ПТП и съдебни дела в област {e(r)} от архива на ПТП 24' + (f', {k} загинали' if k else '') +
-                f'. <a href="/rss/{sl}.xml">RSS за областта</a> · <a href="/karta">Карта</a></p><ul class="list">{"".join(li(i) for i in lst)}</ul>')
+                f'. <a href="/rss/{sl}.xml">RSS за областта</a></p><ul class="list">{"".join(li(i) for i in lst)}</ul>')
         write(f'oblast/{sl}.html', page(f'Катастрофи {r} – ПТП и пътни новини | ПТП 24', f'Всички катастрофи, ПТП и съдебни дела в област {r}: последни новини и архив.', f'/oblast/{sl}', body), changed)
         write(f'rss/{sl}.xml', rss(f'ПТП 24 – {r}', f'{SITE}/oblast/{sl}', lst), changed)
     months = sorted(by_m, reverse=True)
@@ -181,16 +319,15 @@ def build():
                 f'<p>{len(lst)} новини от цялата страна.</p>' +
                 ''.join(f'<h2>{e(date_bg(d))}</h2><ul class="list">{"".join(li(i) for i in days[d])}</ul>' for d in sorted(days, reverse=True)))
         write(f'mesec/{m}.html', page(f'Катастрофи {mes_bg(m)} – ПТП 24', f'Всички катастрофи и ПТП в България за {mes_bg(m)} – по дни и области.', f'/mesec/{m}', body), changed)
-    body = ('<h1>Архив на катастрофите</h1><h2>По области</h2><ul class="grid">' +
-            ''.join(f'<li><a href="/oblast/{sl}">{e(r)}</a> ({len(by_r.get(r, []))})</li>' for r, sl in sorted(PSLUG.items())) +
-            '</ul><h2>По месеци</h2><ul class="grid">' + ''.join(f'<li><a href="/mesec/{m}">{e(mes_bg(m))}</a> ({len(by_m[m])})</li>' for m in months) +
-            '</ul><p><a href="/karta">Карта на ПТП по области →</a></p>')
-    write('arhiv.html', page('Архив на катастрофите по области и месеци – ПТП 24', 'Архив на новините за ПТП и съдебни дела в България по области и по месеци.', '/arhiv', body), changed)
-    write('karta.html', karta(items, months), changed)
+    try: ytd = json.load(open(os.path.join(ROOT, 'novini', 'news.json'), encoding='utf-8')).get('ytd')
+    except Exception: ytd = None
+    write('arhiv.html', arhiv(by_r, by_m, months, ytd), changed)
+    # старата карта (по новините) е премахната – пренасочване към официалната статистика в архива
+    write('karta.html', page('Статистика на ПТП по области – ПТП 24', 'Статистика на ПТП по области', '/arhiv', '<p>Страницата е преместена: <a href="/arhiv#statistika">Статистика на ПТП по области</a>.</p>', extra_head='<meta http-equiv="refresh" content="0;url=/arhiv#statistika">', robots='<meta name="robots" content="noindex">'), changed)
     import static_pages as SP
     for k, (t, d, b) in SP.PAGES.items(): write(f'{k}.html', page(t, d, f'/{k}', b), changed)
     now = dt.datetime.now(TZ).strftime('%Y-%m-%d')
-    urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.7'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2')]
+    urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2')]
     urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG.items()]
     urls += [(f'/mesec/{m}', by_m[m][0]['date'], 'weekly', '0.5') for m in months]
     urls += [(f'/n/{i["id"]}', i['date'], None, '0.6') for i in items]

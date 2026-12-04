@@ -5,7 +5,7 @@ import json, os, subprocess, sys, time, urllib.request
 sys.dont_write_bytecode = True
 SITE, HOST = 'https://ptp24.eu', 'ptp24.eu'
 KEY = 'f6e7f7cebc2ad8b230b8db1e4f3f34b5'          # публичен ключ за потвърждение (файлът /<ключ>.txt е на сайта)
-STATIC = {'index.html': '/', 'arhiv.html': '/arhiv', 'karta.html': '/karta',
+STATIC = {'index.html': '/', 'arhiv.html': '/arhiv',
           'za-nas.html': '/za-nas', 'pravila.html': '/pravila', 'poveritelnost.html': '/poveritelnost'}
 
 def url(f):
