@@ -96,7 +96,7 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .bg button[data-n="1"]{background:#f6b3ad;color:#111}.bg button[data-n="2"]{background:#ef6a60;color:#fff}.bg button[data-n="3"]{background:var(--red);color:#fff}
 .bg button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}
 .bg button:focus-visible{outline:3px solid var(--blue)}
-.feedhd[hidden]{display:none}.per{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13.5px;color:var(--mut)}.per b{color:var(--ink)}
+.feedhd[hidden]{display:none}#emisia .feed{grid-template-columns:1fr;gap:18px}#emisia .card{grid-template-columns:1fr}@media(min-width:901px){.top>.mapbox{position:sticky;top:132px;max-height:calc(100vh - 146px);overflow:auto}}@media(max-width:900px){.top{display:flex;flex-direction:column}.leadcol{display:contents}.leadcol>.emh{order:1}.leadcol>.lead{order:2}.top>.mapbox{order:3}.leadcol>#emisia{order:4}}.mapbox .sth,.mapbox .stats,.mapbox .src{display:none!important}.statl{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mut);line-height:1.5}.statl b{color:var(--ink)}.statl b.r{color:var(--red2)}.statl a{font-weight:600}.per{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13.5px;color:var(--mut)}.per b{color:var(--ink)}
 .pbtn{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}.pbtn button{border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;padding:4px 11px;cursor:pointer;min-height:30px}
 .pbtn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pbtn button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .legend{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}
@@ -281,32 +281,8 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <main>
 <section class="wrap top">
  <div class="leadcol"><h2 class="emh">Емисия</h2>
- <article class="lead" id="lead"></article></div>
- <aside class="mapbox" id="karta">
-  <h2>Катастрофите по области</h2>
-  <p>Брой новини за ПТП (без съдебни дела и анализи) по области. Изберете област, дата или търсете по дума – например място или път.</p>
-  <div class="qbox" role="search">
-   <input type="search" id="qs" placeholder="Търсене: място, път, дума…" aria-label="Търсене в новините" enterkeyhint="search">
-   <div class="qrow">
-    <select id="qy" aria-label="Година"><option value="">Година</option></select>
-    <select id="qm" aria-label="Месец"><option value="">Месец</option></select>
-    <select id="qd" aria-label="Ден"><option value="">Ден</option></select>
-   </div>
-   <div class="qinfo"><span id="qn"></span><button type="button" id="qx" hidden>× Изчисти</button></div>
-  </div>
-  <div class="per"><span id="pern"></span><span class="pbtn" role="group" aria-label="Период"><button type="button" data-per="24" aria-pressed="false">24 часа</button><button type="button" data-per="7" aria-pressed="true">7 дни</button></span></div>
-  <div class="bg" id="map" role="group" aria-label="Области"></div>
-  <div class="legend"><span><i style="background:light-dark(#e3e4df,#24282d)"></i>няма</span><span><i style="background:#f6b3ad"></i>1</span><span><i style="background:#ef6a60"></i>2</span><span><i style="background:#e10600"></i>3+</span><span id="mapnote"></span></div>
-  <h3 class="sth" id="sth26" hidden>2026 г. от началото на годината</h3>
-  <div class="stats" id="stats26" hidden></div>
-  <div class="src" id="statsrc26" style="margin-top:8px"></div>
-  <h3 class="sth">Цялата 2025 г.</h3>
-  <div class="stats" id="stats"></div>
-  <div class="src" id="statsrc" style="margin-top:8px"></div>
- </aside>
-</section>
-
-<section class="wrap" id="emisia">
+ <article class="lead" id="lead"></article>
+ <div id="emisia">
  <div class="feedhd" id="feedhd" hidden><h2 id="feedtitle"></h2>
   <div class="filters" id="flt"></div></div>
  <div class="feed" id="feed"><!--SEO-->
@@ -341,7 +317,32 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <article class="card" id="2026-12-03-00e363c2"><div class="kick"><span class="tag">ПТП</span><span>Хасково · 2026-12-03 14:00</span></div><h3><a href="/n/2026-12-03-00e363c2">16-годишна пешеходка е ударена от кола в Димитровград</a></h3><p>Около 14:00 ч. на 3 декември в Димитровград на бул. „Хр. Ботев“ 18-годишен водач на „Форд“ е ударил 16-годишна пешеходка. От ОДМВР съобщават, че е пресичала неправилно. След преглед момичето е освободено за лечение у дома.</p></article>
 <article class="card" id="2026-12-03-3f8f7d99"><div class="kick"><span class="tag">ПТП</span><span>Пловдив · 2026-12-03 13:15</span></div><h3><a href="/n/2026-12-03-3f8f7d99">Камион и лека кола се удариха на бул. „Санкт Петербург“ в Пловдив</a></h3><p>Катастрофа между камион и лек автомобил затрудни движението по бул. „Санкт Петербург“ в Пловдив. Инцидентът е станал малко преди кръстовището с булевардите „Източен“ и „Менделеев“. Към момента на публикацията няма данни за пострадали. Причините за произшествието предстои да се изяснят.</p></article>
 <!--/SEO--></div>
+ </div></div>
+ <aside class="mapbox" id="karta">
+  <h2>Катастрофите по области</h2>
+  <p>Брой новини за ПТП (без съдебни дела и анализи) по области. Изберете област, дата или търсете по дума – например място или път.</p>
+  <div class="qbox" role="search">
+   <input type="search" id="qs" placeholder="Търсене: място, път, дума…" aria-label="Търсене в новините" enterkeyhint="search">
+   <div class="qrow">
+    <select id="qy" aria-label="Година"><option value="">Година</option></select>
+    <select id="qm" aria-label="Месец"><option value="">Месец</option></select>
+    <select id="qd" aria-label="Ден"><option value="">Ден</option></select>
+   </div>
+   <div class="qinfo"><span id="qn"></span><button type="button" id="qx" hidden>× Изчисти</button></div>
+  </div>
+  <div class="per"><span id="pern"></span><span class="pbtn" role="group" aria-label="Период"><button type="button" data-per="24" aria-pressed="false">24 часа</button><button type="button" data-per="7" aria-pressed="true">7 дни</button></span></div>
+  <div class="bg" id="map" role="group" aria-label="Области"></div>
+  <div class="legend"><span><i style="background:light-dark(#e3e4df,#24282d)"></i>няма</span><span><i style="background:#f6b3ad"></i>1</span><span><i style="background:#ef6a60"></i>2</span><span><i style="background:#e10600"></i>3+</span><span id="mapnote"></span></div>
+  <h3 class="sth" id="sth26" hidden>2026 г. от началото на годината</h3>
+  <div class="stats" id="stats26" hidden></div>
+  <div class="src" id="statsrc26" style="margin-top:8px"></div>
+  <h3 class="sth">Цялата 2025 г.</h3>
+  <div class="stats" id="stats"></div>
+  <div class="src" id="statsrc" style="margin-top:8px"></div>
+  <div class="statl" id="statl"></div>
+ </aside>
 </section>
+
 
 <section class="wrap court" id="sadebna">
  <div class="feedhd"><div><h2>Съдебна хроника</h2><p class="lede">Развитие по делата за пътни произшествия – мерки, присъди, обжалвания.</p></div></div>
@@ -609,6 +610,7 @@ function draw(){
   document.getElementById('statsrc26').innerHTML=`към ${fd(y.to_date)} по данни на МВР${dlt!==null?` · <b style="color:var(--red2)">${dlt>0?'+':''}${dlt}</b> загинали спрямо същия период на ${y.year-1} г.`:''} · <a href="${esc(y.source.url)}" target="_blank" rel="noopener">${esc(y.source.name)}</a>`}
  const s=DATA.stats;if(s){document.getElementById('stats').innerHTML=`<div><b>${nf(s.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(s.killed)}</b><span>загинали</span></div><div><b>${nf(s.injured)}</b><span>ранени</span></div>`;
   document.getElementById('statsrc').innerHTML=`${esc(s.label)} · <a href="${esc(s.source.url)}" target="_blank" rel="noopener">${esc(s.source.name)}</a>`}
+ {const y=DATA.ytd,s=DATA.stats,el=document.getElementById('statl');if(el)el.innerHTML=(y?`<div><b>${y.year} г.</b> до ${fd(y.to_date)} (МВР): <b>${nf(y.crashes)}</b> тежки ПТП · <b class="r">${nf(y.killed)}</b> загинали · <b>${nf(y.injured)}</b> ранени</div>`:'')+(s?`<div><b>2025 г.</b> (НСИ): <b>${nf(s.crashes)}</b> · <b class="r">${nf(s.killed)}</b> · <b>${nf(s.injured)}</b></div>`:'')+'<div><a href="/arhiv#statistika">Статистика по области →</a></div>'}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.per){PER=b.dataset.per;draw();return}
