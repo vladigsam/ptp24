@@ -18,7 +18,7 @@ log = C.log
 # Само по-значимите събития – иначе архивът излиза твърде скъп (кредитът е ограничен).
 BG_QUERIES = ['катастрофа загина', 'блъсна пешеходец', 'тежка катастрофа', 'присъда катастрофа']
 MAX_MEDIA = 40                       # заглавия от медиите на седмица
-COST_CAP = float(os.environ.get('BF_COST_CAP', '60'))   # $ – спира, когато прогнозният разход го достигне
+COST_CAP = float(os.environ.get('BF_COST_CAP', '75'))   # $ – спира, когато прогнозният разход го достигне
 PRICE_IN, PRICE_OUT, PRICE_WS = 3e-6, 15e-6, 0.01   # $ за токен / търсене (ориентировъчно)
 SPENT = [0.0]
 ST = {'cost': 0.0}
@@ -101,7 +101,7 @@ def media(a, b, known):
 def ask(cands, a, b, published):
     body = {
         'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 2}],
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
         'messages': [{'role': 'user', 'content':
             f'АРХИВНО ПОПЪЛВАНЕ. Събитията са от периода {a:%d.%m.%Y} – {b:%d.%m.%Y}. „date“ и „time“ са на самото събитие '
             f'(ако часът не е известен – празно). Ако едно заглавие се отнася за по-ранно събитие (напр. присъда), date е датата на новината.\n\n'
