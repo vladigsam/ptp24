@@ -1,0 +1,15 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1113);--ink:light-dark(#111315,#eceef0);--mut:light-dark(#5b6168,#9aa1a8);--ln:light-dark(#e4e4e0,#262a2f);--soft:light-dark(#f4f4f1,#171a1d);--red:#e10600;--blue:light-dark(#0b4fd6,#7aa7ff)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Golos Text",system-ui,"Segoe UI",Arial,sans-serif}
+a{color:var(--blue)}.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:"PT Serif",Georgia,serif;line-height:1.15;text-wrap:balance}h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .4em}h2{font-size:24px;margin:1.4em 0 .5em}h3{font-size:19px;margin:0 0 .25em}
+.mast{border-bottom:3px solid var(--ink);background:var(--bg);position:sticky;top:0;z-index:5}.mast .wrap{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+.logo{text-decoration:none;color:var(--ink)}.logo b{font:700 32px/1 "PT Serif",Georgia,serif}.logo i{font-style:normal;color:var(--red)}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}nav a{color:var(--ink);text-decoration:none;font-weight:500}nav a:hover{color:var(--red)}
+.kick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}.tag{background:var(--red);color:#fff;font-weight:700;font-size:12.5px;padding:3px 8px;border-radius:5px}.tag.g{background:var(--ink);color:var(--bg)}
+.lead{font-size:18.5px}.box{background:var(--soft);border-left:4px solid var(--red);padding:12px 16px;border-radius:8px;margin:18px 0}.box b{display:block;margin-bottom:4px}
+.toll{color:var(--red);font-weight:700}.kom{border:1px solid var(--ln);border-radius:10px;padding:12px 16px;margin:10px 0}.kom b{font-size:14.5px}.kom p{margin:.3em 0 0}.crumb{font-size:14px;color:var(--mut);margin-top:16px}.crumb a{color:var(--mut)}
+ul.list{list-style:none;padding:0;margin:0}ul.list li{border-bottom:1px solid var(--ln);padding:14px 0}ul.list h3 a{color:var(--ink);text-decoration:none}ul.list h3 a:hover{color:var(--red)}ul.list p{margin:.3em 0 0;color:var(--mut);font-size:15.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 18px;padding:0;list-style:none}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}.tbl td,.tbl th{border:1px solid var(--ln);padding:7px 9px;text-align:left;vertical-align:top}.tbl th{background:var(--soft)}
+.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:999px}
+footer{border-top:3px solid var(--ink);margin-top:40px;padding-block:22px;font-size:14px;color:var(--mut)}footer a{color:var(--mut)}
