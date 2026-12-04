@@ -15,8 +15,13 @@ STATE = os.path.join(C.ARCH_DIR, 'backfill.json')
 BUDGET = int(os.environ.get('BF_BUDGET_SEC', '1080'))   # секунди работа в едно пускане
 T0 = time.time()
 log = C.log
-BG_QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пешеходец', 'катастрофа ранени', 'тир катастрофа',
-              'моторист катастрофа', 'присъда катастрофа шофьор', 'катастрофа обвинение шофьор']
+# Само по-значимите събития – иначе архивът излиза твърде скъп (кредитът е ограничен).
+BG_QUERIES = ['катастрофа загина', 'блъсна пешеходец', 'тежка катастрофа', 'присъда катастрофа']
+MAX_MEDIA = 40                       # заглавия от медиите на седмица
+COST_CAP = float(os.environ.get('BF_COST_CAP', '60'))   # $ – спира, когато прогнозният разход го достигне
+PRICE_IN, PRICE_OUT, PRICE_WS = 3e-6, 15e-6, 0.01   # $ за токен / търсене (ориентировъчно)
+SPENT = [0.0]
+ST = {'cost': 0.0}
 
 def weeks():
     """Седмиците (пон–нед), от последната към първата."""
@@ -75,10 +80,14 @@ def media(a, b, known):
     for q in BG_QUERIES:
         qq = f'{q} after:{a.isoformat()} before:{(b + dt.timedelta(days=1)).isoformat()}'
         url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': qq, 'hl': 'bg', 'gl': 'BG', 'ceid': 'BG:bg'})
-        try:
-            root = ET.fromstring(C.get(url))
-        except Exception as e:
-            log('RSS', q, e); continue
+        root = None
+        for k in range(3):
+            try:
+                root = ET.fromstring(C.get(url)); break
+            except Exception as e:
+                log('RSS', q, e); time.sleep(30 * (k + 1))
+        time.sleep(4)
+        if root is None: continue
         for it in root.iter('item'):
             t = (it.findtext('title') or '').strip(); src = (it.findtext('source') or '').strip()
             if src and t.endswith(' - ' + src): t = t[: -len(src) - 3]
@@ -86,13 +95,13 @@ def media(a, b, known):
             if not t or k in seen or k in known: continue
             seen.add(k)
             out.append({'title': t, 'source': src, 'published': it.findtext('pubDate') or ''})
-    return out
+    return out[:MAX_MEDIA]
 
 # ---------- Claude ----------
 def ask(cands, a, b, published):
     body = {
         'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM,
-        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
+        'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 2}],
         'messages': [{'role': 'user', 'content':
             f'АРХИВНО ПОПЪЛВАНЕ. Събитията са от периода {a:%d.%m.%Y} – {b:%d.%m.%Y}. „date“ и „time“ са на самото събитие '
             f'(ако часът не е известен – празно). Ако едно заглавие се отнася за по-ранно събитие (напр. присъда), date е датата на новината.\n\n'
@@ -118,7 +127,10 @@ def ask(cands, a, b, published):
         return None
     text = ''.join(x.get('text', '') for x in res.get('content', []) if x.get('type') == 'text')
     m = re.search(r'\[.*\]', text, re.S)
-    log('usage', {k: v for k, v in (res.get('usage') or {}).items() if k in ('input_tokens', 'output_tokens', 'server_tool_use')})
+    u = res.get('usage') or {}
+    SPENT[0] += u.get('input_tokens', 0) * PRICE_IN + u.get('output_tokens', 0) * PRICE_OUT + \
+        (u.get('server_tool_use') or {}).get('web_search_requests', 0) * PRICE_WS
+    log('usage', u.get('input_tokens'), u.get('output_tokens'), (u.get('server_tool_use') or {}).get('web_search_requests'), f'≈${SPENT[0]:.2f}')
     try:
         return json.loads(m.group(0)) if m else []
     except Exception:
@@ -137,6 +149,7 @@ def publish(new_items, done_weeks):
         git('fetch', 'origin', 'main'); git('reset', '--hard', 'origin/main')
         st = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'done': []}
         st['done'] = sorted(set(st['done']) | set(done_weeks)); st['updated'] = C.NOW.isoformat(timespec='seconds')
+        st['cost'] = round(ST['cost'] + SPENT[0], 2); st['items'] = st.get('items', 0) + len(new_items)
         C.archive(new_items)
         json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False)
         git('add', '-A', 'novini/arhiv')
@@ -151,7 +164,9 @@ def main():
     os.makedirs(C.ARCH_DIR, exist_ok=True)
     git('config', 'user.name', 'ptp24-bot'); git('config', 'user.email', 'ptp24-bot@users.noreply.github.com')
     st = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'done': []}
+    ST['cost'] = st.get('cost', 0.0)
     if os.path.exists(os.path.join(C.ARCH_DIR, 'backfill_stop')): log('спряно'); return
+    if ST['cost'] > COST_CAP: log('лимитът е достигнат'); return
     todo = [(a, b) for a, b in weeks() if a.isoformat() not in st['done']]
     log('остават седмици', len(todo))
     if not todo: return
@@ -179,10 +194,13 @@ def weeks_loop(todo, new, done):
         md = media(a, b, known_t)
         cands = od + md
         log(f'{a}–{b}: ОДМВР {len(od)}, медии {len(md)}')
-        chunks = [cands[i:i + 30] for i in range(0, len(cands), 30)]
+        chunks = ([od[i:i + 40] for i in range(0, len(od), 40)] + [md]) if md else [od[i:i + 40] for i in range(0, len(od), 40)]
+        chunks = [c for c in chunks if c]
         pub = [i['title'] for i in arch]
         with ThreadPoolExecutor(3) as ex:
             res = list(ex.map(lambda ch: ask(ch, a, b, pub), chunks))
+        if ST['cost'] + SPENT[0] > COST_CAP:
+            raise SystemExit(f'лимит ${COST_CAP} достигнат')
         if any(r is None for r in res):
             log(f'{a}–{b}: Claude не отговори – седмицата остава за следващото пускане'); continue
         added = 0
