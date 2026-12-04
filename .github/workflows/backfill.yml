@@ -1,8 +1,12 @@
 name: ptp24-backfill
 on:
-  # Еднократно попълване на архива от 01.01.2025. Пуска се ръчно и после сам пуска следващата партида.
+  # Попълване на архива от 01.01.2024 (all), после съдебните дела за ПТП 2025 – 2026 (sad). Пуска се ръчно и после сам пуска следващата партида.
   # Спиране: файл novini/arhiv/backfill_stop в хранилището.
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'all – всички ПТП (от 2024); sad – само съдебни дела за ПТП (2025 – 2026)'
+        default: 'all'
 permissions:
   id-token: write
   contents: write
@@ -48,9 +52,10 @@ jobs:
         env:
           ANTHROPIC_VERSION: '2026-10-21'
           BF_BUDGET_SEC: '1200'
+          BF_MODE: ${{ inputs.mode || 'all' }}
         run: python scripts/backfill.py
       - name: Следваща партида
         if: steps.bf.outputs.left != '0' && steps.bf.outputs.left != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run backfill.yml --ref main
+        run: gh workflow run backfill.yml --ref main -f mode=${{ steps.bf.outputs.mode || 'all' }}
