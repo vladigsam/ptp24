@@ -352,6 +352,28 @@ def statics(items):
     if page2 != page:
         open(ip, 'w', encoding='utf-8').write(page2)
 
+# ---------- Архив: всички новини по месеци (за търсене и избор по дата) ----------
+ARCH_DIR = os.path.join(ROOT, 'novini', 'arhiv')
+
+def archive(items):
+    os.makedirs(ARCH_DIR, exist_ok=True)
+    by = {}
+    for i in items:
+        if re.fullmatch(r'20\d\d-\d\d-\d\d', i.get('date', '')):
+            by.setdefault(i['date'][:7], []).append(i)
+    for m, lst in by.items():
+        p = os.path.join(ARCH_DIR, m + '.json')
+        old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
+        d = {x['id']: x for x in old}
+        for x in lst:
+            y = dict(x); y.pop('top', None)
+            d[x['id']] = y
+        out = sorted(d.values(), key=lambda i: (i['date'], i.get('time', '')), reverse=True)
+        json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    months = sorted((f[:-5] for f in os.listdir(ARCH_DIR) if re.fullmatch(r'20\d\d-\d\d\.json', f)), reverse=True)
+    json.dump({'months': months, 'updated': NOW.isoformat(timespec='seconds')},
+              open(os.path.join(ARCH_DIR, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+
 def main():
     data = json.load(open(NEWS, encoding='utf-8'))
     items = data.get('items', [])
@@ -414,6 +436,10 @@ def main():
             log('експерт', e)
     data['updated'] = NOW.isoformat(timespec='seconds')
     json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    try:
+        archive(items)
+    except Exception as e:
+        log('архив', e)
     try:
         statics(items)
     except Exception as e:
