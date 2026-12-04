@@ -124,7 +124,7 @@ def refresh_token(force=False):
 
 def ask(cands, a, b, published):
     body = {
-        'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM,
+        'model': C.MODEL, 'max_tokens': 16000, 'system': C.SYSTEM + '\n\n' + C.EXPERT_STYLE,
         'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 10}],
         'messages': [{'role': 'user', 'content':
             f'АРХИВНО ПОПЪЛВАНЕ. Събитията са от периода {a:%d.%m.%Y} – {b:%d.%m.%Y}. „date“ и „time“ са на самото събитие '
