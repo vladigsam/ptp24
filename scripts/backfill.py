@@ -15,6 +15,7 @@ START = dt.date(2024, 1, 1) if MODE == 'all' else dt.date(2025, 1, 1)
 if os.environ.get('BF_START'): START = dt.date.fromisoformat(os.environ['BF_START'])   # по-стари дела: напр. 2024-01-01
 DKEY = 'done' if MODE == 'all' else 'done_sad'
 END = dt.date(2026, 11, 5)          # от 06.11.2026 нататък новините ги има от ежечасния обход
+if os.environ.get('BF_END'): END = dt.date.fromisoformat(os.environ['BF_END'])   # за попълване на пропуск, напр. 2026-12-01
 STATE = os.path.join(C.ARCH_DIR, 'backfill.json')
 BUDGET = int(os.environ.get('BF_BUDGET_SEC', '1080'))   # секунди работа в едно пускане
 T0 = time.time()
