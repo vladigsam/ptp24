@@ -3,6 +3,13 @@ on:
   # Часовото пускане идва от Cloudflare Worker ptp24-cron (23 0,3,5-21 * * * UTC) чрез workflow_dispatch.
   # Графикът на GitHub беше ненадежден, затова е изключен.
   workflow_dispatch:
+    inputs:
+      od_days:
+        description: 'бюлетини на ОДМВР за колко дни назад (1 – обичайно; напр. 7 – еднократно пре-четене)'
+        default: '1'
+      od_budget:
+        description: 'таван в $ за пре-четенето'
+        default: '4'
 permissions:
   id-token: write
   contents: write
@@ -12,7 +19,7 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ (inputs.od_days != '' && inputs.od_days != '1') && 60 || 15 }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -45,6 +52,8 @@ jobs:
       - name: Обхождане
         env:
           ANTHROPIC_VERSION: '2026-10-21'
+          OD_DAYS: ${{ inputs.od_days || '1' }}
+          OD_BUDGET: ${{ inputs.od_budget || '4' }}
         run: python scripts/crawl.py
       - name: Публикуване
         run: |
