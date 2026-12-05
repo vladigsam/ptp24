@@ -2,7 +2,7 @@
 """Еднократна поправка на бележките „Експертът обяснява“ в news.json и в архива по стила от stil.py.
   python scripts/fix_expert.py            – намира бележките извън стила и ги преработва (Claude API), записва картата в /tmp/stil_map.json
   python scripts/fix_expert.py --apply F  – само прилага готова карта (без API), напр. след git pull
-Таван на разхода: FIX_BUDGET (в $, по подразбиране 8)."""
+Таван на разхода: FIX_BUDGET (в $, по подразбиране 8). FIX_FROM=ГГГГ-ММ-ДД – само новините от тази дата нататък."""
 import json, os, sys, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
@@ -11,6 +11,7 @@ import crawl as C, stil
 ROOT = C.ROOT
 FILES = [C.NEWS] + sorted(glob.glob(os.path.join(ROOT, 'novini', 'arhiv', '20*.json')))
 MAP = '/tmp/stil_map.json'
+FROM = (os.environ.get('FIX_FROM') or '').strip()   # напр. 2026-12-04
 
 def lst(d):
     return d.get('items', []) if isinstance(d, dict) else d
@@ -40,7 +41,12 @@ def main():
         by = {}
         for d in docs.values():
             for i in lst(d):
-                if isinstance(i, dict) and stil.needs_fix(i):
+                if not isinstance(i, dict) or not i.get('expert'):
+                    continue
+                if FROM:   # само новините от дадена дата нататък – и наново по вариантите за независимост / ценз
+                    if i.get('date', '') >= FROM and (stil.needs_fix(i) or stil.needs_nezav(i)):
+                        by[i['id']] = i
+                elif stil.needs_fix(i):
                     by[i['id']] = i
         bad = list(by.values())
         C.log('бележки извън стила', len(bad))
