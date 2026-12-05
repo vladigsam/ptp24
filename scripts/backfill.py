@@ -261,6 +261,10 @@ def weeks_loop(todo, new, done):
             if C.norm(o['title']) in known_t or o['id'] in {i['id'] for i in new}: continue
             o['arhiv'] = 1
             new.append(o); known_t.add(C.norm(o['title'])); added += 1
+        try:
+            refresh_token(); C.ensure_style(new[len(new) - added:]) if added else None   # стилът на бележката на експерта
+        except Exception as e:
+            log('стил', e)
         done.append(a.isoformat())
         log(f'{a}–{b}: добавени {added}')
 
