@@ -63,7 +63,6 @@ footer{border-top:3px solid var(--ink);margin-top:40px;padding-block:22px;font-s
 @media(max-width:600px){.mast .logo span{display:none}.mast .mnav a{padding:7px 9px;font-size:14.5px}}
 .mast .mnav{grid-column:1/-1;grid-row:2;justify-content:flex-start;border-top:1px solid var(--ln);padding-top:4px}
 .mast .sx{display:none}
-@media(min-width:1081px){.mast.wide .mnav{grid-column:2;grid-row:1;justify-content:center;border-top:0;padding-top:0}}
 @media(max-width:600px){.mast .lx{display:none}.mast .sx{display:inline}}
 '''
 NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><b>ПТП<i>24</i></b></a>'
