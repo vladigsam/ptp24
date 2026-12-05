@@ -6,6 +6,9 @@ on:
       budget:
         description: 'таван на разхода в $'
         default: '8'
+      from:
+        description: 'само новините от дата (ГГГГ-ММ-ДД); празно – целият архив'
+        default: ''
 permissions:
   id-token: write
   contents: write
@@ -49,6 +52,7 @@ jobs:
         env:
           ANTHROPIC_VERSION: '2026-10-21'
           FIX_BUDGET: ${{ inputs.budget || '8' }}
+          FIX_FROM: ${{ inputs.from }}
         run: python scripts/fix_expert.py
       - name: Публикуване
         run: |
