@@ -28,7 +28,10 @@ QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пеш
            'кола се обърна', 'тир катастрофа', 'катастрофа ранени', 'катастрофа автобус', 'блъсна дете',
            'дрогиран шофьор катастрофа', 'пиян шофьор катастрофа', 'катастрофа влак кола']
 CRASH = re.compile(r'ПТП|катастроф|пътнотранспортн|пострада|блъсна|блъснат|загина|ранен|сблъс|удари|обърна|излезе от пътя|пешеход|велосипедист|мотоциклетист|самокат', re.I)
-MAX_GOOGLE, MAX_OD = 40, 30
+MAX_GOOGLE, MAX_OD, PER_OD = 40, 150, 8
+# редове от бюлетините с обобщение за денонощието (брой ПТП, тежки, леки, ранени) – записват се за статистиката по области
+STAT_RE = re.compile(r'(?=.*(пътнотранспортн|ПТП|катастроф))(?=.*(\d|един|една|две|два|три|четири|пет|шест|седем|осем|девет|десет))(?=.*(тежк|леки|лек[ио] |регистриран|посетени|ранен|загинал|материални щети|денонощ))', re.I)
+DNEVNO = {}
 
 def get(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
@@ -92,8 +95,9 @@ def body_paras(page):
     m = re.search(r'class="page-content"[^>]*>(.*?)(?:class="share-widget|</main>)', page, re.S)
     part = m.group(1) if m else page
     part = re.sub(r'<(script|style)[^>]*>.*?</\1>', '', part, flags=re.S)
-    paras = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', p))).strip() for p in re.findall(r'<p[^>]*>(.*?)</p>', part, re.S)]
-    return [p for p in paras if p]
+    part = re.sub(r'<br\s*/?>|</(?:p|div|li|h\d|tr)>', '\n', part, flags=re.I)
+    paras = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', p))).strip() for p in part.split('\n')]
+    return [p for p in paras if p and not p.startswith('<')]
 
 def od_region(reg, seen):
     home = HOMES.get(reg) or ''
@@ -117,15 +121,17 @@ def od_region(reg, seen):
             if bul or (ROAD.search(t) and not NOT_ROAD.search(t)):
                 links.append((u, t, bul))
     out, done = [], []
-    for u, t, bul in links[:6]:
+    for u, t, bul in links[:10]:
         try:
             paras = body_paras(get(u))
         except Exception as e:
             log('ОДМВР статия', reg, e); continue
         done.append(u)
         if bul:     # от бюлетина – само абзаците за ПТП
+            stat = [p for p in paras if len(p) <= 260 and STAT_RE.search(p)]
+            if stat: DNEVNO.setdefault(reg, []).extend(x for x in stat if x not in DNEVNO.get(reg, []))
             ptp = [p for p in paras if len(p) > 60 and CRASH.search(p)]
-            for k, p in enumerate(ptp[:5]):
+            for k, p in enumerate(ptp[:12]):
                 out.append({'title': p[:900], 'source': f'ОДМВР – {reg} (бюлетин)', 'url': u, 'od': True})
         else:
             txt = ' '.join(paras)[:1200]
@@ -137,7 +143,7 @@ def od_candidates(seen):
     res, done = [], []
     with ThreadPoolExecutor(6) as ex:
         for o, d in ex.map(lambda r: od_region(r, seen), REGIONS):
-            res += o; done += d
+            res += o[:PER_OD]; done += d     # всяка област получава равен шанс (без азбучен таван)
     return res[:MAX_OD], done
 
 # ---------- Кандидати от Google News RSS ----------
@@ -444,6 +450,15 @@ def main():
         except Exception as e:
             log('експерт', e)
     data['updated'] = NOW.isoformat(timespec='seconds')
+    if DNEVNO:   # обобщения от бюлетините на ОДМВР по области и дни (без Claude API)
+        dp = os.path.join(ROOT, 'novini', 'odmvr_dnevno.json')
+        try: dn = json.load(open(dp, encoding='utf-8'))
+        except Exception: dn = {}
+        day = dn.setdefault(NOW.strftime('%Y-%m-%d'), {})
+        for reg, lines in DNEVNO.items():
+            day[reg] = list(dict.fromkeys(day.get(reg, []) + lines))[:12]
+        keep = sorted(dn)[-60:]
+        json.dump({k: dn[k] for k in keep}, open(dp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     try:
         archive(items)
