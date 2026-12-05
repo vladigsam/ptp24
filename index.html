@@ -272,6 +272,25 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 #auth label{display:grid;gap:4px;font-size:14px;font-weight:600}
 #auth .x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:26px;color:var(--mut);cursor:pointer}
 #auth .alt{font-size:14px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap}
+/* горен ред и меню – еднакви за всички страници */
+.mast{border-bottom:3px solid var(--ink);background:var(--bg);position:sticky;top:0;z-index:10}
+.mast .wrap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 16px;padding-block:8px}
+.mast .logo{grid-column:1;grid-row:1}.mast .mact{grid-column:3;grid-row:1;display:flex;gap:8px;align-items:center}
+.mast .mnav{grid-column:2;grid-row:1;display:flex;justify-content:center;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;-webkit-overflow-scrolling:touch}
+.mast .mnav::-webkit-scrollbar{display:none}
+.mast .mnav a{flex:none;white-space:nowrap;padding:8px 11px;border-radius:8px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;margin:0;border:0}
+.mast .mnav a:hover,.mast .mnav a:focus-visible{background:var(--soft);color:var(--red)}
+.mast .mnav a[aria-current]{color:var(--red)}
+.mast .pill{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.mast .pill:hover{filter:brightness(1.1)}
+.mast .mact .acct{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:7px 14px;color:var(--ink);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;margin:0}
+@media(max-width:600px){.mast .mnav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+@media(max-width:600px){.mast .logo span{display:none}.mast .mnav a{padding:7px 9px;font-size:14.5px}}
+.mast .mnav{grid-column:1/-1;grid-row:2;justify-content:flex-start;border-top:1px solid var(--ln);padding-top:4px}
+.mast .sx{display:none}
+@media(min-width:1081px){.mast.wide .mnav{grid-column:2;grid-row:1;justify-content:center;border-top:0;padding-top:0}}
+@media(max-width:600px){.mast .lx{display:none}.mast .sx{display:inline}}
+@media(max-width:600px){.mast .mact .pill{display:none}}
 </style>
 <meta name="keywords" content="ПТП, катастрофа, катастрофи, пътнотранспортно произшествие, пътна полиция, ОДМВР, катастрофа днес, верижна катастрофа, блъснат пешеходец, загинал на пътя, АМ Тракия, Хемус, Струма, съдебна хроника, присъда катастрофа, автотехническа експертиза, вещо лице, пътна обстановка, България">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -280,9 +299,10 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 </head>
 <body>
 <div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява всеки час</span><span class="clock" id="clock"></span></div></div>
-<header class="mast"><div class="wrap">
- <a class="logo" href="#"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
- <nav><a href="#emisia">Емисия</a><a href="#sadebna">Съдебна хроника</a><a href="/karta">Карта на ПТП</a><a href="#eksperti">Експертите разясняват</a><a href="#odmvr">ОДМВР</a><a href="/arhiv">Архив</a><a href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></nav>
+<header class="mast wide"><div class="wrap">
+ <a class="logo" href="/"><b>ПТП<i>24</i></b><span>катастрофи и пътни новини от цяла България</span></a>
+ <div class="mact"><a class="pill" href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></div>
+ <nav class="mnav" aria-label="Разделите на сайта"><a href="#emisia">Новини</a><a href="#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav>
 </div></header>
 <div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
 
@@ -327,7 +347,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <!--/SEO--></div>
  </div></div>
  <aside class="mapbox" id="karta">
-  <h2>Катастрофите по области</h2>
+  <h2>Новини по области</h2>
   <p>Брой новини за ПТП (без съдебни дела и анализи) по области. Изберете област, дата или търсете по дума – например място или път.</p>
   <div class="qbox" role="search">
    <input type="search" id="qs" placeholder="Търсене: място, път, дума…" aria-label="Търсене в новините" enterkeyhint="search">
@@ -341,8 +361,8 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
   <div class="per"><span id="pern"></span><span class="pbtn" role="group" aria-label="Период"><button type="button" data-per="24" aria-pressed="false">24 часа</button><button type="button" data-per="7" aria-pressed="true">7 дни</button></span></div>
   <div class="bg" id="map" role="group" aria-label="Области"></div>
   <div class="legend"><span><i style="background:light-dark(#e3e4df,#24282d)"></i>няма</span><span><i style="background:#f6b3ad"></i>1</span><span><i style="background:#ef6a60"></i>2</span><span><i style="background:#e10600"></i>3+</span><span id="mapnote"></span></div>
-  <a class="kbtn" href="/karta">Карта на всички ПТП по данни на МВР →</a>
-  <p class="pnote">Броят се новините в ПТП 24, а не всички произшествия – област без новина не означава, че няма ПТП. Официалните данни са в <a href="/arhiv#statistika">Статистика по области</a>.</p>
+  <a class="kbtn" href="/karta">Карта и статистика на всички ПТП (МВР) →</a>
+  <p class="pnote">Броят се новините в ПТП 24, а не всички произшествия – област без новина не означава, че няма ПТП. Официалните данни са в <a href="/karta#statistika">Статистика по области</a>.</p>
   <h3 class="sth" id="sth26" hidden>2026 г. от началото на годината</h3>
   <div class="stats" id="stats26" hidden></div>
   <div class="src" id="statsrc26" style="margin-top:8px"></div>
@@ -361,7 +381,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 
 <section class="experts" id="eksperti"><div class="wrap">
  <div>
-  <h2>Експертите обясняват</h2>
+  <h2>Експертите разясняват</h2>
   <p>Към всяка новина, в коментарите, има бележка какво следва да изследва автотехническата експертиза в подобен случай. Каним вещи лица, автоексперти, пътни полицаи и юристи на интервю за най-обсъжданите произшествия.</p>
   <ul>
    <li>Имал ли е водачът техническа възможност да спре преди мястото на удара и да избегне произшествието?</li>
@@ -379,7 +399,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 </div></section>
 
 <section class="vids" id="video"><div class="wrap">
- <h2>Видео: експертите обясняват</h2>
+ <h2>Видео наръчници</h2>
  <p class="lede">Кратки видео наръчници как се прави оглед на произшествието и как се изследва дали водачът е имал техническа възможност да спре.</p>
  <div class="vgrid">
   <article class="vcard"><video controls preload="none" playsinline poster="/video/ogled-na-ptp.jpg" src="/video/ogled-na-ptp.mp4" aria-label="Оглед на пътнотранспортно местопроизшествие"></video><div><h3>Оглед на пътнотранспортно местопроизшествие</h3><p>Основни понятия, следи, ориентир и мерна линия, измерване и описване в протокола за оглед. <b>9:04</b></p></div></article>
@@ -511,7 +531,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 </main>
 
 <footer><div class="wrap">
- <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="https://www.facebook.com/profile.php?id=61596801345964" target="_blank" rel="noopener">ПТП 24 във Facebook</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/rss.xml">RSS</a><br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a></div>
+ <div><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="https://www.facebook.com/profile.php?id=61596801345964" target="_blank" rel="noopener">ПТП 24 във Facebook</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/rss.xml">RSS</a><br><a href="#odmvr">Бюлетини на ОДМВР</a> · <a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a></div>
  <div>© <span id="yr"></span> ПТП 24</div>
 </div></footer>
 <button type="button" class="totop" id="totop" aria-label="Към началото на сайта">↑ Начало</button>
@@ -633,7 +653,7 @@ function draw(){
   document.getElementById('statsrc26').innerHTML=`към ${fd(y.to_date)} по данни на МВР${dlt!==null?` · <b style="color:var(--red2)">${dlt>0?'+':''}${dlt}</b> загинали спрямо същия период на ${y.year-1} г.`:''} · <a href="${esc(y.source.url)}" target="_blank" rel="noopener">${esc(y.source.name)}</a>`}
  const s=DATA.stats;if(s){document.getElementById('stats').innerHTML=`<div><b>${nf(s.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(s.killed)}</b><span>загинали</span></div><div><b>${nf(s.injured)}</b><span>ранени</span></div>`;
   document.getElementById('statsrc').innerHTML=`${esc(s.label)} · <a href="${esc(s.source.url)}" target="_blank" rel="noopener">${esc(s.source.name)}</a>`}
- {const y=DATA.ytd,s=DATA.stats,el=document.getElementById('statl');if(el)el.innerHTML=(y?`<div><b>${y.year} г.</b> до ${fd(y.to_date)} (МВР): <b>${nf(y.crashes)}</b> тежки ПТП · <b class="r">${nf(y.killed)}</b> загинали · <b>${nf(y.injured)}</b> ранени</div>`:'')+(s?`<div><b>2025 г.</b> (НСИ): <b>${nf(s.crashes)}</b> · <b class="r">${nf(s.killed)}</b> · <b>${nf(s.injured)}</b></div>`:'')+'<div><a href="/arhiv#statistika">Статистика по области →</a></div>'}
+ {const y=DATA.ytd,s=DATA.stats,el=document.getElementById('statl');if(el)el.innerHTML=(y?`<div><b>${y.year} г.</b> до ${fd(y.to_date)} (МВР): <b>${nf(y.crashes)}</b> тежки ПТП · <b class="r">${nf(y.killed)}</b> загинали · <b>${nf(y.injured)}</b> ранени</div>`:'')+(s?`<div><b>2025 г.</b> (НСИ): <b>${nf(s.crashes)}</b> · <b class="r">${nf(s.killed)}</b> · <b>${nf(s.injured)}</b></div>`:'')+'<div><a href="/karta#statistika">Статистика по области →</a></div>'}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.per){PER=b.dataset.per;draw();return}
