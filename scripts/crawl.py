@@ -32,6 +32,12 @@ MAX_GOOGLE, MAX_OD, PER_OD = 40, 150, 8
 # редове от бюлетините с обобщение за денонощието (брой ПТП, тежки, леки, ранени) – записват се за статистиката по области
 STAT_RE = re.compile(r'(?=.*(пътнотранспортн|ПТП|катастроф))(?=.*(\d|един|една|две|два|три|четири|пет|шест|седем|осем|девет|десет))(?=.*(тежк|леки|лек[ио] |регистриран|посетени|ранен|загинал|материални щети|денонощ))', re.I)
 DNEVNO = {}
+# еднократно пре-четене на бюлетините за няколко дни назад (OD_DAYS>1, пуска се ръчно от GitHub Actions)
+OD_DAYS = max(1, int(os.environ.get('OD_DAYS') or 1))
+RESCAN = OD_DAYS > 1
+OD_BUDGET = float(os.environ.get('OD_BUDGET') or 4.0)   # таван в $ за едно пускане при пре-четене
+if RESCAN: MAX_OD, PER_OD = 1500, 12 * OD_DAYS
+SPENT = [0.0]
 
 def get(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
@@ -105,7 +111,7 @@ def od_region(reg, seen):
     for h in SEC_RE.findall(home):
         u = urllib.parse.urljoin('https://www.mvr.bg/', h)
         if u not in secs: secs.append(u)
-    days = {NOW.strftime('%Y-%m-%d'), (NOW - dt.timedelta(days=1)).strftime('%Y-%m-%d')}
+    days = {(NOW - dt.timedelta(days=k)).strftime('%Y-%m-%d') for k in range(OD_DAYS + 1)}
     links = []
     for su in secs[:3]:
         try:
@@ -114,14 +120,14 @@ def od_region(reg, seen):
             log('ОДМВР списък', reg, e); continue
         for m in ITEM_RE.finditer(lp):
             u = urllib.parse.urljoin('https://www.mvr.bg/', m.group(1))
-            if u in seen or near_date(lp, m) not in days or u in [x[0] for x in links]:
+            if (u in seen and not RESCAN) or near_date(lp, m) not in days or u in [x[0] for x in links]:
                 continue
             t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', m.group(3)))).strip()
             bul = 'бюлетин' in urllib.parse.unquote(m.group(1)).lower()
             if bul or (ROAD.search(t) and not NOT_ROAD.search(t)):
                 links.append((u, t, bul))
     out, done = [], []
-    for u, t, bul in links[:10]:
+    for u, t, bul in links[:10 + 3 * OD_DAYS]:
         try:
             paras = body_paras(get(u))
         except Exception as e:
@@ -199,7 +205,7 @@ EXPERT_STYLE = """СТИЛ ЗА БЕЛЕЖКАТА НА ЕКСПЕРТА (зад
 
 def call_claude(cands, published):
     body = {
-        'model': MODEL, 'max_tokens': 10000, 'system': SYSTEM + '\n\n' + EXPERT_STYLE,
+        'model': MODEL, 'max_tokens': 16000, 'system': SYSTEM + '\n\n' + EXPERT_STYLE,
         'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 8}],
         'messages': [{'role': 'user', 'content':
             f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
@@ -219,6 +225,8 @@ def call_claude(cands, published):
     text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
     m = re.search(r'\[.*\]', text, re.S)
     log('usage', res.get('usage'))
+    us = res.get('usage') or {}
+    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6   # приблизително (Sonnet)
     return json.loads(m.group(0)) if m else []
 
 def clean(it):
@@ -416,16 +424,39 @@ def main():
         odc, od_done = od_candidates(SEEN | known_urls)
     except Exception as e:
         log('ОДМВР кандидати', e); odc, od_done = [], []
-    log('кандидати', len(cands), 'ОДМВР', len(odc))
+    log('кандидати', len(cands), 'ОДМВР', len(odc), 'дни', OD_DAYS)
     cands += odc
     added = 0
     ok = not cands
     if cands and TOKEN:
         try:
-            for raw in call_claude(cands, [i['title'] for i in sorted(items, key=lambda x: x['date'], reverse=True)]):
+            pub = [i['title'] for i in sorted(items, key=lambda x: x['date'], reverse=True)]
+            keyset = {(i['date'], i['region'], norm(i.get('place', ''))[:14]) for i in items if i.get('place')}
+            if RESCAN:   # при пре-четене – и новините от архива за периода, за да няма повторения
+                d0 = (NOW - dt.timedelta(days=OD_DAYS + 1)).strftime('%Y-%m-%d')
+                for m in {d0[:7], NOW.strftime('%Y-%m')}:
+                    try: arch = [x for x in json.load(open(os.path.join(ARCH_DIR, m + '.json'), encoding='utf-8')) if x['date'] >= d0]
+                    except Exception: arch = []
+                    pub += [x['title'] + ' (' + x['region'] + ', ' + x['date'] + ')' for x in arch]
+                    keyset |= {(x['date'], x['region'], norm(x.get('place', ''))[:14]) for x in arch if x.get('place')}
+                pub = list(dict.fromkeys(pub))
+            raws, okn = [], 0
+            for k in range(0, len(cands), 20):
+                if RESCAN and SPENT[0] >= OD_BUDGET:
+                    log('таван на разхода', round(SPENT[0], 2)); break
+                try:
+                    raws += call_claude(cands[k:k + 20], pub[:300 if RESCAN else 40]); okn += 1
+                except Exception as e:
+                    log('Claude пакет', k, e)
+            if not okn: raise RuntimeError('няма успешен отговор от Claude')
+            for raw in raws:
                 o = clean(raw)
                 if not o or o['id'] in {i['id'] for i in items} or (o['sources'][0]['url'] in known_urls and 'mvr.bg' not in o['sources'][0]['url']) or norm(o['title']) in known_titles:
                     continue
+                kk = (o['date'], o['region'], norm(o.get('place', ''))[:14])
+                if o.get('place') and kk in keyset:   # същото място, област и ден – вероятно същото ПТП
+                    continue
+                keyset.add(kk)
                 o['added'] = NOW.isoformat(timespec='seconds')   # кога е публикувано в сайта
                 items.append(o); added += 1
             ok = True
@@ -438,6 +469,10 @@ def main():
         data['seen'] = (data.get('seen', []) + [x for x in new if x not in SEEN])[-2000:]
 
     items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
+    try:                                  # в архива влизат всички новини, преди да се орежат за началната страница
+        archive(items)
+    except Exception as e:
+        log('архив', e)
     items = items[:MAX_ITEMS]
     for i in items: i.pop('top', None)
     tk = lambda i: (i.get('added') or '')[:16] or (i['date'] + 'T' + (i.get('time') or '00:00'))
@@ -460,10 +495,6 @@ def main():
         keep = sorted(dn)[-60:]
         json.dump({k: dn[k] for k in keep}, open(dp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    try:
-        archive(items)
-    except Exception as e:
-        log('архив', e)
     try:
         statics(items)
     except Exception as e:
