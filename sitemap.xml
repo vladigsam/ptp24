@@ -15,25 +15,25 @@
  <url><loc>https://ptp24.eu/oblast/dobrich</loc><lastmod>2026-10-17</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/kardzhali</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/kyustendil</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/lovech</loc><lastmod>2026-10-17</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/montana</loc><lastmod>2026-09-16</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/lovech</loc><lastmod>2026-11-30</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/montana</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/pazardzhik</loc><lastmod>2026-10-19</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/pernik</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/pernik</loc><lastmod>2026-12-05</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/pleven</loc><lastmod>2026-11-05</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/plovdiv</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/razgrad</loc><lastmod>2026-09-25</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/razgrad</loc><lastmod>2026-11-28</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/ruse</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/silistra</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/silistra</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/sliven</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/smolyan</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/sofia-oblast</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/stara-zagora</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/targovishte</loc><lastmod>2026-07-14</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/haskovo</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/haskovo</loc><lastmod>2026-12-05</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/shumen</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/yambol</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/sofia-grad</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/mesec/2026-12</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+ <url><loc>https://ptp24.eu/mesec/2026-12</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2026-11</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2026-10</loc><lastmod>2026-10-31</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2026-09</loc><lastmod>2026-09-30</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -69,6 +69,10 @@
  <url><loc>https://ptp24.eu/mesec/2024-03</loc><lastmod>2024-03-28</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2024-02</loc><lastmod>2024-02-26</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2024-01</loc><lastmod>2024-01-30</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-05-2ac5319a</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-05-bae4bbde</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-05-46c9825d</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-04-5d86f14b</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-339e096a</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-922c483c</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-8f5f38b0</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -76,12 +80,15 @@
  <url><loc>https://ptp24.eu/n/2026-12-04-adc6564c</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-b9e1ce11</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-3bcf5a29</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-04-6256da38</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-b72a3dd3</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-81257516</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-1cd4b767</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-04-d122ff66</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-d61d6cfe</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-3ff972ef</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-04-fa2e18ad</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-04-90501990</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-03-abbd9419</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-03-b9bc5914</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-03-fa9b4814</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
@@ -110,6 +117,7 @@
  <url><loc>https://ptp24.eu/n/2026-12-03-7de68e7d</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-03-bd6e1543</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-03-ea616e2f</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-02-f6e650ce</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-02-2b6d1b19</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-02-2be65be6</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-02-dupnitsa-sad</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
@@ -124,13 +132,48 @@
  <url><loc>https://ptp24.eu/n/2026-12-02-fca5d721</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-02-f1c2dcc8</loc><lastmod>2026-12-02</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-01-burgas-apelativen</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-01-a6322450</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-01-ac80517e</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-01-a43b2d9f</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-01-yakoruda-prisada</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-01-db90144a</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-30-prohod-republika</loc><lastmod>2026-11-30</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-30-960b7ddc</loc><lastmod>2026-11-30</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-30-brashlyan-bus</loc><lastmod>2026-11-30</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-30-vks-varna-motorist</loc><lastmod>2026-11-30</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-30-088e0f2e</loc><lastmod>2026-11-30</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-310ef4cc</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-9ecd2ece</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-48c130cd</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-26245ea0</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-fcbaa085</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-eacf21ae</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-55fa6fd5</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-14ccf0f7</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-29-6e518f08</loc><lastmod>2026-11-29</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-56fdaf56</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-49712a02</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-40985dea</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-ce17e310</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-f17d6c54</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-3bde9f4a</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-29c2e315</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-832cf685</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-4b8428c0</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-658ce14d</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-a2d8c52c</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-28-184a37f0</loc><lastmod>2026-11-28</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-54021345</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-34cfea5c</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-6702e208</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-408af99d</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-75eb0833</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-27-haskovo-prisada</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-f019dfd2</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-2c3a2046</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-b34b5d79</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-dacb996b</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-11-27-b810ef66</loc><lastmod>2026-11-27</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-16-sgs-trebich</loc><lastmod>2026-11-19</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-10-trakia-mygla</loc><lastmod>2026-11-10</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-11-05-e8ba2725</loc><lastmod>2026-11-05</lastmod><priority>0.6</priority></url>
