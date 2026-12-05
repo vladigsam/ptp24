@@ -517,6 +517,10 @@ def main():
         statics(items)
     except Exception as e:
         log('statics', e)
+    try:                                  # отворените данни на МВР за всички ПТП – за картата /karta
+        import mvr; mvr.update()
+    except Exception as e:
+        log('МВР карта', e)
     try:                                  # отделни страници за новините, областите, месеците, картата и sitemap.xml
         sys.dont_write_bytecode = True; import pages; log('страници', len(pages.build()))
     except Exception as e:
