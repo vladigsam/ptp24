@@ -1,2 +1,85 @@
 <!DOCTYPE html>
-<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Статистика на ПТП по области – ПТП 24</title><meta name="description" content="Статистика на ПТП по области"><link rel="canonical" href="https://ptp24.eu/arhiv"><meta property="og:type" content="article"><meta property="og:site_name" content="ПТП 24"><meta property="og:title" content="Статистика на ПТП по области – ПТП 24"><meta property="og:description" content="Статистика на ПТП по области"><meta property="og:url" content="https://ptp24.eu/arhiv"><meta property="og:image" content="https://ptp24.eu/og.png"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/p.css?v=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/arhiv#statistika"></head><body><header class="mast"><div class="wrap"><a class="logo" href="/"><b>ПТП<i>24</i></b></a><nav><a href="/#emisia">Емисия</a><a href="/#sadebna">Съдебна хроника</a><a href="/arhiv">Архив</a><a href="/#pishete">Пишете ни</a></nav></div></header><main class="wrap"><p>Страницата е преместена: <a href="/arhiv#statistika">Статистика на ПТП по области</a>.</p></main><footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer></body></html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Карта на ПТП в България по данни на МВР – ПТП 24</title><meta name="description" content="Интерактивна карта на всички пътнотранспортни произшествия в България от 2024 г. – пешеходци, загинали, ранени, по област, вид път, час и ден от седмицата."><link rel="canonical" href="https://ptp24.eu/karta"><meta property="og:type" content="article"><meta property="og:site_name" content="ПТП 24"><meta property="og:title" content="Карта на ПТП в България по данни на МВР – ПТП 24"><meta property="og:description" content="Интерактивна карта на всички пътнотранспортни произшествия в България от 2024 г. – пешеходци, загинали, ранени, по област, вид път, час и ден от седмицата."><meta property="og:url" content="https://ptp24.eu/karta"><meta property="og:image" content="https://ptp24.eu/og.png"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/p.css?v=1"><link rel="stylesheet" href="/lib/leaflet/leaflet.css"><style>
+#kmap{height:min(72vh,680px);border-radius:14px;border:1px solid var(--ln);margin:12px 0;background:light-dark(#e9ebed,#1b1e22)}
+.kctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0 6px}.kctl label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.kctl select{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.kctl .chk{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink);padding-bottom:8px}
+.klg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.klg button{font:inherit;font-size:13.5px;display:flex;gap:6px;align-items:center;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer}
+.klg button[aria-pressed=false]{opacity:.4;text-decoration:line-through}.klg i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.klg em{font-style:normal;color:var(--mut);font-size:12.5px}
+.kst{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}@media(max-width:700px){.kst{grid-template-columns:repeat(2,1fr)}}
+.kst div{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;background:var(--soft)}.kst b{display:block;font-size:28px;line-height:1.1}.kst span{font-size:13px;color:var(--mut)}
+.kst .d b{color:#6d3b1f}.kst .i b{color:var(--red)}
+.kgr{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:860px){.kgr{grid-template-columns:1fr}}
+.kgr h3{font-size:17px;margin:14px 0 8px}.bar{display:grid;grid-template-columns:minmax(120px,38%) 1fr auto;gap:8px;align-items:center;font-size:13.5px;margin:3px 0}
+.bar s{display:block;height:10px;border-radius:5px;text-decoration:none}.bar u{text-decoration:none;color:var(--mut);font-variant-numeric:tabular-nums}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:90px}.hrs s{display:block;background:var(--red);border-radius:2px 2px 0 0;text-decoration:none;min-height:1px}
+.hrl{display:grid;grid-template-columns:repeat(24,1fr);font-size:10.5px;color:var(--mut);text-align:center}
+.knote{font-size:13px;color:var(--mut);line-height:1.5}.kpop b{font-size:14px}.kpop{font-size:13px;line-height:1.45}
+</style></head><body><header class="mast"><div class="wrap"><a class="logo" href="/"><b>ПТП<i>24</i></b></a><nav><a href="/#emisia">Емисия</a><a href="/#sadebna">Съдебна хроника</a><a href="/karta">Карта</a><a href="/arhiv">Архив</a><a href="/#pishete">Пишете ни</a></nav></div></header><main class="wrap"><h1 style="margin-top:18px">Карта на ПТП в България</h1>
+<p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.</p>
+<div class="kctl">
+ <label>Период<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
+ <label>Област<select id="kreg"><option value="">цялата страна</option></select></label>
+ <label>Път<select id="kroad"><option value="">всички</option><option value="1121">автомагистрала</option><option value="1122">път I клас</option><option value="1123">път II клас</option><option value="1124">път III клас</option><option value="out">извън населено място</option><option value="in">в населено място</option></select></label>
+ <span class="chk"><input type="checkbox" id="ksev"><label for="ksev" style="display:inline;color:var(--ink);font-size:15px">само с пострадали</label></span>
+</div>
+<div class="klg" id="klg" role="group" aria-label="Видове ПТП"></div>
+<div id="kmap" role="region" aria-label="Карта на ПТП"></div>
+<p class="knote" id="kinfo">Зареждане на данните…</p>
+<div class="kst" id="kst"></div>
+<div class="kgr"><div><h3>По вид на ПТП (първите 12)</h3><div id="ktype"></div><h3>По вид път</h3><div id="kroadst"></div></div>
+<div><h3>По час от денонощието</h3><div class="hrs" id="khrs"></div><div class="hrl"><span>0</span><span></span><span></span><span>3</span><span></span><span></span><span>6</span><span></span><span></span><span>9</span><span></span><span></span><span>12</span><span></span><span></span><span>15</span><span></span><span></span><span>18</span><span></span><span></span><span>21</span><span></span><span></span></div>
+<h3>По ден от седмицата</h3><div id="kdow"></div><h3>Населени места с най-много ПТП</h3><div id="ktop"></div></div></div>
+<p class="knote" id="ksrc"></p>
+<script src="/lib/leaflet/leaflet.js"></script>
+<script>
+const $=i=>document.getElementById(i),nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={d:['загинали','#6d3b1f'],p:['пешеходец','#e10600'],v:['велосипедист','#ff8c00'],c:['сблъскване между МПС','#1f6feb'],s:['паркирано / спряно ППС','#4fb3d9'],
+ o:['удар в препятствие','#8e44ad'],r:['преобръщане','#2e7d32'],t:['влак','#111111'],a:['животно / каруца','#9e9d24'],x:['друг вид','#8a8f98']};
+const ON={};Object.keys(CATS).forEach(k=>ON[k]=true);
+const DOW=['понеделник','вторник','сряда','четвъртък','петък','събота','неделя'],MON=['ян','фев','мар','апр','май','юни','юли','авг','сеп','окт','ное','дек'];
+const E0=Date.UTC(2024,0,1),wall=m=>new Date(E0+m*6e4);
+const pad=n=>String(n).padStart(2,'0'),fdt=m=>{const d=wall(m);return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} ч.`};
+const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s.\-(])(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/^(Гр|С|Кв|Ж\.к|Вз|Ман)\.\s*/,(a,b)=>b.toLowerCase()+'. ');
+let META,ROWS=[],LOADED={};
+async function loadYear(y){if(LOADED[y])return;LOADED[y]=1;const d=await fetch('/novini/mvr/'+y+'.json').then(r=>r.json());
+ d.r.forEach(r=>ROWS.push({id:r[0],m:r[1],la:r[2]/1e5,lo:r[3]/1e5,t:r[4],d:r[5],i:r[6],n:r[7],out:r[8],road:r[9],spot:r[10],reg:d.s[r[11]],mun:d.s[r[12]],loc:d.s[r[13]]}))}
+const cat=r=>r.d>0?'d':(META.cat[r.t]||'x');
+const map=L.map('kmap',{preferCanvas:true,scrollWheelZoom:false,zoomControl:true}).setView([42.75,25.3],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap · данни: МВР'}).addTo(map);
+const R=L.canvas({padding:.3});let lay=L.layerGroup().addTo(map);
+function pop(r){const sp=META.spot[r.spot],rd=META.road[r.road];
+ return `<div class="kpop"><b>${esc(META.type[r.t]||'ПТП')}</b><br>${fdt(r.m)}<br>${esc(tc(r.loc))}${r.mun?', общ. '+esc(tc(r.mun)):''}, обл. ${esc(tc(r.reg))}<br>`+
+ (r.d?`<b style="color:#6d3b1f">загинали: ${r.d}</b> `:'')+(r.i?`<b style="color:#e10600">ранени: ${r.i}</b> `:'')+(r.d||r.i?'<br>':'')+
+ `участници: ${r.n||'–'} · ${r.out?'извън':'в'} населено място${rd?' · '+esc(rd):''}${sp?' · '+esc(sp):''}<br><span style="color:#8a8f98">Източник: МВР</span></div>`}
+function filt(){const per=$('kper').value,reg=$('kreg').value,road=$('kroad').value,sev=$('ksev').checked;
+ let a,b=1e12;if(/^y/.test(per)){const y=+per.slice(1);a=(Date.UTC(y,0,1)-E0)/6e4;b=(Date.UTC(y+1,0,1)-E0)/6e4}else if(per==='all')a=0;else{const now=(Date.now()+2*36e5-E0)/6e4;a=now-(+per)*1440}
+ return ROWS.filter(r=>r.m>=a&&r.m<b&&(!reg||r.reg===reg)&&(!road||(road==='out'?r.out:road==='in'?!r.out:String(r.road)===road))&&(!sev||r.d||r.i))}
+function bars(el,arr,color){const mx=Math.max(1,...arr.map(x=>x[1]));el.innerHTML=arr.map(([l,v,c])=>`<div class="bar"><span>${l}</span><s style="width:${Math.max(1,v/mx*100)}%;background:${c||color}"></s><u>${nf(v)}</u></div>`).join('')||'<p class="knote">няма данни</p>'}
+function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt[k]||0)+1});
+ $('klg').innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<button type="button" data-k="${k}" aria-pressed="${ON[k]}"><i style="background:${c}"></i>${n} <em>${nf(cnt[k]||0)}</em></button>`).join('');
+ const vis=L0.filter(r=>ON[cat(r)]);lay.clearLayers();const pts=vis.filter(r=>r.la>40&&r.lo>21);
+ const big=pts.length>40000,shown=big?pts.filter(r=>r.d||r.i):pts;
+ shown.sort((x,y)=>(x.d?2:x.i?1:0)-(y.d?2:y.i?1:0)).forEach(r=>{const k=cat(r),c=CATS[k][1];
+  L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:3.2,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85}).on('click',e=>L.popup().setLatLng(e.latlng).setContent(pop(r)).openOn(map)).addTo(lay)});
+ const D=vis.reduce((s,r)=>s+r.d,0),I=vis.reduce((s,r)=>s+r.i,0),S=vis.filter(r=>r.d||r.i).length;
+ $('kst').innerHTML=`<div><b>${nf(vis.length)}</b><span>ПТП</span></div><div><b>${nf(S)}</b><span>с пострадали (тежки)</span></div><div class="d"><b>${nf(D)}</b><span>загинали</span></div><div class="i"><b>${nf(I)}</b><span>ранени</span></div>`;
+ $('kinfo').textContent=(big?`На картата са само ПТП с пострадали (${nf(shown.length)}) – за всички точки изберете по-кратък период или област. `:'')+(pts.length<vis.length?`${nf(vis.length-pts.length)} ПТП са без координати и са само в статистиката. `:'')+`Данните на МВР са обновени на ${META.updated.slice(8,10)}.${META.updated.slice(5,7)}.${META.updated.slice(0,4)} в ${META.updated.slice(11,16)} ч.`;
+ const bt={};vis.forEach(r=>{const n=META.type[r.t]||'друг вид';bt[n]=bt[n]||[n,0,CATS[cat({d:0,t:r.t})][1]];bt[n][1]++});bars($('ktype'),Object.values(bt).sort((a,b)=>b[1]-a[1]).slice(0,12));
+ const br={};vis.forEach(r=>{const n=r.road?META.road[r.road]||'друг':(r.out?'извън н.м., без вид път':'в населено място');br[n]=(br[n]||0)+1});bars($('kroadst'),Object.entries(br).sort((a,b)=>b[1]-a[1]).slice(0,8),'#1f6feb');
+ const h=Array(24).fill(0);vis.forEach(r=>h[wall(r.m).getUTCHours()]++);const hm=Math.max(1,...h);$('khrs').innerHTML=h.map((v,i)=>`<s style="height:${v/hm*100}%" title="${pad(i)}:00 – ${nf(v)} ПТП"></s>`).join('');
+ const w=Array(7).fill(0);vis.forEach(r=>w[(wall(r.m).getUTCDay()+6)%7]++);bars($('kdow'),DOW.map((n,i)=>[n,w[i]]),'#e10600');
+ const tp={};vis.forEach(r=>{const n=tc(r.loc)+(r.reg&&tc(r.loc).toLowerCase().indexOf(r.reg.toLowerCase())<0?' ('+tc(r.reg)+')':'');tp[n]=(tp[n]||0)+1});bars($('ktop'),Object.entries(tp).sort((a,b)=>b[1]-a[1]).slice(0,10),'#8e44ad')}
+$('klg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ON[b.dataset.k]=!ON[b.dataset.k];draw()};
+async function go(){const per=$('kper').value,y=new Date().getFullYear();
+ const need=per==='all'?META.years:/^y/.test(per)?[+per.slice(1)]:(+per>new Date().getMonth()*31+new Date().getDate()-3?[y-1,y]:[y]);
+ $('kinfo').textContent='Зареждане на данните…';for(const yy of need)if(META.years.includes(yy))await loadYear(yy);draw()}
+['kper','kreg','kroad','ksev'].forEach(i=>$(i).onchange=go);
+(async()=>{META=await fetch('/novini/mvr/meta.json').then(r=>r.json());
+ $('kper').insertAdjacentHTML('beforeend',[...META.years].reverse().map(y=>`<option value="y${y}">цялата ${y} г.</option>`).join('')+'<option value="all">всички години</option>');
+ await loadYear(new Date().getFullYear());
+ $('kreg').insertAdjacentHTML('beforeend',[...new Set(ROWS.map(r=>r.reg))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bg')).map(r=>`<option value="${esc(r)}">${esc(tc(r))}</option>`).join(''));
+ $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР; ПТП 24 не ги променя.`;
+ go()})();
+</script></main><footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer></body></html>
