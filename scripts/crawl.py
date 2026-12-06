@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ПТП 24 – ежечасно обхождане: ОДМВР (пътни съобщения) + новини и съдебни дела за ПТП.
 Без външни библиотеки. Claude API се вика само когато има нови заглавия."""
-import json, os, re, sys, html, hashlib, random, urllib.request, urllib.error, urllib.parse, datetime as dt
+import json, os, re, sys, html, hashlib, random, email.utils, urllib.request, urllib.error, urllib.parse, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 from xml.etree import ElementTree as ET
@@ -17,6 +17,7 @@ MAX_ITEMS = 80
 
 SLUGS = {'Благоевград':'blagoevgrad','Бургас':'burgas','Варна':'varna','Велико Търново':'veliko-tarnovo','Видин':'vidin','Враца':'vratza','Габрово':'gabrovo','Добрич':'dobrich','Кърджали':'kardjali','Кюстендил':'kustendil','Ловеч':'lovech','Монтана':'montana','Пазарджик':'pazardjik','Перник':'pernik','Плевен':'pleven','Пловдив':'plovdiv','Разград':'razgrad','Русе':'ruse','Силистра':'silistra','Сливен':'sliven','Смолян':'smolyan','София област':'sofia','Стара Загора':'stara-zagora','Търговище':'targovishte','Хасково':'haskovo','Шумен':'shumen','Ямбол':'yambol','София (столица)':'sdvr'}
 REGIONS = list(SLUGS)
+EXTRA = {'ГДПБЗН': 'gdpbzn', 'ГДНП': 'gdnp'}   # пожарна (техническа помощ при ПТП) и Национална полиция – същата система като ОДМВР
 TYPES = {'ПТП', 'Съдебна хроника', 'Анализ'}
 ICONS = {'car', 'truck', 'bus', 'pileup', 'gavel'}
 MONTHS = {'Януари':1,'Февруари':2,'Март':3,'Април':4,'Май':5,'Юни':6,'Юли':7,'Август':8,'Септември':9,'Октомври':10,'Ноември':11,'Декември':12}
@@ -142,20 +143,20 @@ def od_region(reg, seen):
         done.append(u)
         if bul:     # от бюлетина – само абзаците за ПТП
             stat = [p for p in paras if len(p) <= 260 and STAT_RE.search(p)]
-            if stat: DNEVNO.setdefault(reg, []).extend(x for x in stat if x not in DNEVNO.get(reg, []))
+            if stat and reg in SLUGS: DNEVNO.setdefault(reg, []).extend(x for x in stat if x not in DNEVNO.get(reg, []))
             ptp = [p for p in paras if len(p) > 60 and CRASH.search(p)]
             for k, p in enumerate(ptp[:12]):
-                out.append({'title': p[:900], 'source': f'ОДМВР – {reg} (бюлетин)', 'url': u, 'od': True})
+                out.append({'title': p[:900], 'source': (f'ОДМВР – {reg}' if reg in SLUGS else reg) + ' (бюлетин)', 'url': u, 'od': True})
         else:
             txt = ' '.join(paras)[:1200]
             if CRASH.search(t + ' ' + txt):
-                out.append({'title': t + ' – ' + txt, 'source': f'ОДМВР – {reg}', 'url': u, 'od': True})
+                out.append({'title': t + ' – ' + txt, 'source': f'ОДМВР – {reg}' if reg in SLUGS else reg, 'url': u, 'od': True})
     return out, done
 
 def od_candidates(seen):
     res, done = [], []
     with ThreadPoolExecutor(6) as ex:
-        for o, d in ex.map(lambda r: od_region(r, seen), REGIONS):
+        for o, d in ex.map(lambda r: od_region(r, seen), REGIONS + list(EXTRA)):
             res += o[:PER_OD]; done += d     # всяка област получава равен шанс (без азбучен таван)
     return res[:MAX_OD], done
 
@@ -187,6 +188,80 @@ def prb_candidates(seen):
                 out.append({'title': t + ' – ' + body, 'source': 'Прокуратура на Република България', 'url': u, 'od': True})
             if len(out) >= 8: break
     return out, done
+
+# ---------- БТА „Официални съобщения“ – съдилища, АПИ, ЦСМП, пожарна, общини (пълен текст в RSS) ----------
+BTA_OF = 'https://www.bta.bg/bg/news/bulgaria/oficial-messages/rss'
+SKIP_OF = re.compile(r'^\s*(Прокуратура|ОДМВР|СДВР|МВР\b)', re.I)    # тях вече ги взимаме от prb.bg и mvr.bg
+
+def rss_items(url):
+    root = ET.fromstring(get(url))
+    for it in root.iter('item'):
+        t = re.sub(r'\s+', ' ', html.unescape(it.findtext('title') or '')).strip()
+        d = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', it.findtext('description') or ''))).strip()
+        yield t, d, (it.findtext('link') or '').strip(), it.findtext('pubDate') or ''
+
+def fresh(pub, hours=30):
+    try: return (NOW - email.utils.parsedate_to_datetime(pub)).total_seconds() < hours * 3600
+    except Exception: return True
+
+def bta_official(seen):
+    out, done = [], []
+    try: lst = list(rss_items(BTA_OF))
+    except Exception as e:
+        log('БТА официални', e); return out, done
+    for t, d, u, pub in lst:
+        if not u or u in seen or not fresh(pub) or SKIP_OF.search(t): continue
+        FIRST.setdefault(u, {'t': NOW.isoformat(timespec='minutes'), 'r': 'БТА офиц.', 'b': 0, 'n': t[:120]})
+        if not (PRB_RX.search(t + ' ' + d[:1500]) and CRASH.search(t + ' ' + d[:1500])): continue
+        done.append(u)
+        out.append({'title': t + ' – ' + d[:1500], 'source': 'БТА – ' + (t.split(':')[0].strip()[:50] if ':' in t[:60] else 'официално съобщение'), 'url': u, 'od': True})
+        if len(out) >= 10: break
+    return out, done
+
+# ---------- RSS на медиите (по-бързо от Google News) ----------
+MEDIA_RSS = ['https://www.bta.bg/bg/rss/free', 'https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today',
+             'https://www.24chasa.bg/rss', 'https://trud.bg/rss/', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
+             'https://www.novini.bg/rss', 'https://www.blitz.bg/rss', 'https://btvnovinite.bg/rss/', 'https://www.marica.bg/rss',
+             'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php',
+             'https://www.ruse24.bg/rss.php', 'https://www.flagman.bg/rss', 'https://www.moreto.net/rss.php', 'https://www.bgonair.bg/rss']
+MAX_MEDIA = 25
+
+def media_candidates(known_titles, taken):
+    out = []
+    def one(url):
+        try: return url, list(rss_items(url))
+        except Exception as e: return url, e
+    with ThreadPoolExecutor(8) as ex:
+        res = list(ex.map(one, MEDIA_RSS))
+    stat = {}
+    for url, lst in res:
+        host = urllib.parse.urlparse(url).netloc.replace('www.', '')
+        if isinstance(lst, Exception): stat[host] = 'грешка'; continue
+        n = 0
+        for t, d, u, pub in lst:
+            key = norm(t)
+            if not t or not fresh(pub, 12) or key in known_titles or key in SEEN or key in taken: continue
+            if not (CRASH.search(t) and ROAD.search(t + ' ' + d[:400])) or NOT_ROAD.search(t): continue
+            taken.add(key); n += 1
+            out.append({'title': t + (' – ' + d[:500] if d else ''), 'source': host, 'published': pub, 'key': key})
+        stat[host] = n
+    log('медии RSS', stat)
+    return out[:MAX_MEDIA]
+
+# ---------- месечен разход (приблизително) и таван за допълнителните източници ----------
+RAZHOD = os.path.join(ROOT, 'novini', 'razhod.json')
+LIMIT = float(os.environ.get('PTP24_LIMIT') or 100)    # $ на месец; над него – само ОДМВР, прокуратура и Google News
+
+def month_spent():
+    try: return float(json.load(open(RAZHOD, encoding='utf-8')).get(NOW.strftime('%Y-%m'), 0))
+    except Exception: return 0.0
+
+def save_spent():
+    if SPENT[0] <= 0: return
+    try: r = json.load(open(RAZHOD, encoding='utf-8'))
+    except Exception: r = {}
+    m = NOW.strftime('%Y-%m'); r[m] = round(float(r.get(m, 0)) + SPENT[0], 3)
+    json.dump({k: r[k] for k in sorted(r)[-13:]}, open(RAZHOD, 'w', encoding='utf-8'), indent=0)
 
 def save_vreme():
     """Кога за пръв път се вижда всяко съобщение (за да настроим честотата на проверките)."""
@@ -232,7 +307,7 @@ SYSTEM = """Ти си редактор на ПТП 24 – български н�
 Получаваш списък със заглавия от последните часове. Задачата:
 1. Избери само събития в България, които са ПТП (катастрофа, блъснат пешеходец/велосипедист, верижна катастрофа и т.н.) или развитие по съдебно/досъдебно производство за ПТП (мярка, обвинение, присъда, обжалване). Пропусни всичко друго (криминални новини без ПТП, политика, чужбина, реклами, общи кампании).
 2. Пропусни събитията от списъка „вече публикувани“. Обедини заглавия за едно и също събитие.
-3. За всяко избрано събитие провери с web_search и вземи фактите от поне един надежден източник. Ако не можеш да потвърдиш – пропусни го. Изключение: съобщенията с източник „ОДМВР“ или „Прокуратура на Република България“ са официални – за тях НЕ търси с web_search; пиши само по дадения им текст и като източник посочи {"name":"ОДМВР – <област>" или "Прокуратура на Република България","url":<дадения URL>}. Ако в списъка със заглавия има и медия за същото събитие, добави и нея като източник.
+3. За всяко избрано събитие провери с web_search и вземи фактите от поне един надежден източник. Ако не можеш да потвърдиш – пропусни го. Изключение: съобщенията в раздела „Официални съобщения“ (ОДМВР, ГДПБЗН, ГДНП, Прокуратура на Република България, съдилища, АПИ, ЦСМП и др. – и когато са публикувани чрез БТА) са официални – за тях НЕ търси с web_search; пиши само по дадения им текст и като източник посочи {"name":<източника, както е даден в квадратните скоби>,"url":<дадения URL>}. Областта (region) определи по мястото в текста. Ако в списъка със заглавия има и медия за същото събитие, добави и нея като източник.
 4. Пиши на български, със свои думи (никога не копирай изречения от източника, най-много 8 поредни думи), неутрално, без сензация. Новината е собствен репортаж на ПТП 24: в „text“ не пиши „според <медия>“, „както съобщи <сайт>“, „по информация на <медия>“ – медиите са само в „sources“. Официалните данни посочвай с институцията: „по данни на ОДМВР – <област>“, „от полицията съобщиха“, „от прокуратурата уточниха“. Където е уместно (най-много веднъж в текста), посочи, че фактите са проверени: „при направена справка ПТП 24 установи, че…“, „след проверка на ПТП 24…“, „по проверени от ПТП 24 данни…“ – само за факти, потвърдени от източниците. Не пиши, че ПТП 24 е разговаряло с хора или институции, и не пиши „наш източник“, „наши информатори“, „очевидци разказаха пред ПТП 24“.
    „text“ е пълният преразказ – 2000–3000 знака, 4–6 абзаца, разделени с празен ред (\\n\\n). Обработи всичко, което източниците (вкл. от web_search) съдържат за събитието, без пълнеж и без повторения: (1) кога и къде – дата, час, път/улица, км, населено място, посока; (2) участниците – вид и марка на ППС, посока на движение, лента; (3) механизмът, доколкото е известен – маневра, мястото и частите на ППС, в които е настъпил ударът, крайните положения; (4) пътната обстановка – настилка и състоянието ѝ, видимост, светлата/тъмната част на денонощието, метеорологични условия, ако са известни; (5) последствията – загинали, пострадали, травми по данни на медиците, болница, затворено движение и обходен маршрут; (6) действията на институциите – проби за алкохол и наркотици и резултатите им, задържане, досъдебно производство, мярка, обвинение, етап на делото. Ако фактите са малко, текстът е по-къс – не ги допълвай.
    При тежко ПТП – със загинал, с 3 или повече пострадали, с 3 или повече ППС, с автобус или камион и пострадали, или със затворена автомагистрала/първокласен път – „text“ е разширен: 3500–5000 знака, 6–9 абзаца. Потърси с web_search (в рамките на общо 3 търсения) публикации за събитието и подреди фактите така: хронология (сигнал, пристигане на екипите); всеки участник поотделно (вид и марка на ППС, посока, лента, пътници); механизмът по фази – преди удара, ударът, след удара (крайни положения); пътната обстановка; спасителните действия (заклещени, разрязване, хеликоптер); травмите по данни на медиците и болниците; затварянето на движението и обходните маршрути; действията на полицията, прокуратурата и съда; сходни ПТП на същия участък, ако източниците ги споменават. Пак само факти от източниците – без пълнеж.
@@ -282,7 +357,7 @@ def call_claude(cands, published):
         'messages': [{'role': 'user', 'content':
             f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
             '\n'.join(f'- {c["title"]} ({c["source"]}, {c["published"]})' for c in cands if not c.get('od')) +
-            '\n\nСъобщения на ОДМВР и прокуратурата (официален източник):\n' +
+            '\n\nОфициални съобщения (ОДМВР, пожарна, прокуратура, съдилища, АПИ и др.):\n' +
             '\n'.join(f'- [{c["source"]}] {c["title"]} URL: {c["url"]}' for c in cands if c.get('od')) +
             '\n\nВече публикувани (не ги повтаряй):\n' + '\n'.join(f'- {t}' for t in published[:40]) +
             '\n\nНачала за бележките на експерта (т. 10) – по ред за избраните ПТП и съдебна хроника, всяко по веднъж:\n' +
@@ -300,7 +375,7 @@ def call_claude(cands, published):
     m = re.search(r'\[.*\]', text, re.S)
     log('usage', res.get('usage'))
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6   # приблизително (Sonnet)
+    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)   # приблизително (Sonnet + търсене)
     return json.loads(m.group(0)) if m else []
 
 ENRICH_N = int(os.environ.get('ENRICH_N') or 0)   # 0 = старите новини не се допълват (по желание на редакцията)
@@ -446,6 +521,8 @@ def expert_replies(data, items):
                  'content-type': 'application/json'})
     with urllib.request.urlopen(req, timeout=120) as r:
         res = json.load(r)
+    us = res.get('usage') or {}
+    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6
     text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
     m = re.search(r'\[.*\]', text, re.S)
     out = json.loads(m.group(0)) if m else []
@@ -485,6 +562,8 @@ def ytd(prev):
                  'content-type': 'application/json'})
     with urllib.request.urlopen(req, timeout=180) as r:
         res = json.load(r)
+    us = res.get('usage') or {}
+    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)
     text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
     m = re.search(r'\{.*\}', text, re.S)
     if not m:
@@ -566,6 +645,11 @@ def main():
         for reg, slug in SLUGS.items():   # началните страници на областите – нужни за od_region
             try: HOMES[reg] = get(f'https://www.mvr.bg/{slug}')
             except Exception as e: log('ОДМВР', reg, e)
+    for reg, slug in EXTRA.items():       # пожарна и Национална полиция
+        try: HOMES[reg] = get(f'https://www.mvr.bg/{slug}')
+        except Exception as e: log('МВР', reg, e)
+    spent = month_spent(); extra_ok = spent < LIMIT
+    log('разход за месеца ≈$', round(spent, 2), 'допълнителни източници', 'да' if extra_ok else 'НЕ (таван ' + str(LIMIT) + ')')
     od = data.get('odmvr', {}) if ONLY_OD else odmvr()
     old = data.get('odmvr', {})
     for k, v in od.items():          # при грешка пазим старите данни
@@ -586,6 +670,11 @@ def main():
     known_titles = {norm(i['title']) for i in items}
     SEEN.update(data.get('seen', []))
     cands = [] if ONLY_OD else candidates(known_titles, known_urls)
+    if extra_ok and not ONLY_OD:
+        try:
+            cands += media_candidates(known_titles, {norm(c['title']) for c in cands})
+        except Exception as e:
+            log('медии RSS', e)
     try:
         odc, od_done = od_candidates(SEEN | known_urls)
     except Exception as e:
@@ -596,6 +685,9 @@ def main():
             odc += pc; od_done += pd; log('прокуратура', len(pc))
         except Exception as e:
             log('прокуратура', e)
+    if extra_ok:
+        bo, bd = bta_official(SEEN | known_urls)
+        odc += bo; od_done += bd; log('БТА официални', len(bo))
     log('нови първи виждания', save_vreme())
     if ONLY_OD and not odc:
         log('бърза проверка на ОДМВР – няма нови съобщения'); return
@@ -645,7 +737,7 @@ def main():
     elif cands:
         log('няма ANTHROPIC_ACCESS_TOKEN – пропускам преразказа')
     if TOKEN and ok:   # запомняме обработеното, за да не се праща отново към Claude
-        new = [norm(c['title']) for c in cands if not c.get('od')] + od_done
+        new = [c.get('key') or norm(c['title']) for c in cands if not c.get('od')] + od_done
         data['seen'] = (data.get('seen', []) + [x for x in new if x not in SEEN])[-2000:]
 
     if TOKEN and ENRICH_N:
@@ -702,7 +794,8 @@ def main():
         sys.dont_write_bytecode = True; import pages; log('страници', len(pages.build()))
     except Exception as e:
         log('страници', e)
-    log('добавени', added)
+    save_spent()
+    log('добавени', added, 'разход ≈$', round(SPENT[0], 3))
 
 if __name__ == '__main__':
     main()
