@@ -16,6 +16,7 @@ import ilu
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo('Europe/Sofia')
 SITE = 'https://ptp24.eu'
+FB = 'https://www.facebook.com/profile.php?id=61597278331496'   # страницата „ПТП 24“
 CFB = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "a4cbc505a61b42ab9e10493efcbea1a4"}\'></script>'   # Cloudflare Web Analytics
 PSLUG = {'Благоевград':'blagoevgrad','Бургас':'burgas','Варна':'varna','Велико Търново':'veliko-tarnovo','Видин':'vidin',
          'Враца':'vratsa','Габрово':'gabrovo','Добрич':'dobrich','Кърджали':'kardzhali','Кюстендил':'kyustendil','Ловеч':'lovech',
@@ -159,9 +160,10 @@ def news_page(i):
             (f'<div class="kom"><b>Експертът обяснява</b><p>{e(i["expert"])}</p></div>' if i.get('expert') else '') +
             f'<p><a class="btn" href="/#{e(i["id"])}">Коментирайте или изпратете становище →</a></p>'
             f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p>' +
+            f'<p class="fbf"><a href="{FB}" target="_blank" rel="noopener">👍 Следвайте ПТП 24 във Facebook – горещите новини първи</a></p>' +
             (f'<p class="izt">По информация на: ' + ', '.join(f'<a href="{e(s["url"])}" rel="nofollow noopener" target="_blank">{e(s["name"])}</a>' for s in i.get('sources', [])[:3]) + '</p>' if i.get('sources') else '') +
             '</article><style>.ilu{margin:16px 0}.ilu img{width:100%;height:auto;border-radius:12px;display:block;aspect-ratio:3/2;object-fit:cover}.ilu figcaption{font-size:12px;color:#9aa0a6;margin-top:4px}'
-            '.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
+            '.fbf a{display:inline-block;background:#1877f2;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;text-decoration:none;margin-top:6px}.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
           'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png'], 'inLanguage': 'bg',
