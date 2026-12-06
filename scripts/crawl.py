@@ -498,10 +498,9 @@ def main():
 
     try:                                  # илюстративна снимка (scripts/ilu.py) – за сайта и Facebook
         import ilu
-        for i in items:
-            if not i.get('img'):
-                p = ilu.pick(i)
-                if p: i['img'] = p
+        for i in items:               # винаги наново – изборът е еднозначен по id и правилата в ilu.py
+            p = ilu.pick(i)
+            if p: i['img'] = p
     except Exception as e:
         log('снимки', e)
     items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
