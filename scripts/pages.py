@@ -157,7 +157,7 @@ def news_page(i):
             (''.join(f'<p>{e(x)}</p>' for x in re.split(r'\n\s*\n', i['text']) if x.strip()) if i.get('text') else f'<p class="lead">{e(i["summary"])}</p>') +
             (f'<div class="box"><b>Етап на делото</b>{e(i["case"])}</div>' if i.get('case') else '') +
             '<h2>Коментари</h2>' +
-            ('<div class="ochev"><b>Търсят се очевидци</b><p>Ако сте очевидец на това ПТП или разполагате със снимки, видеозапис или други данни за него, пишете на ПТП 24. Лични данни не се публикуват без съгласие.</p><a class="pill" href="/#pishete">Пишете ни</a></div>' if i.get('type') == 'ПТП' else '') +
+            ('<div class="ochev"><b>Търсят се очевидци</b><p>Ако сте очевидец на това ПТП или разполагате със снимки, видеозапис или други данни за него, пишете на ПТП 24. Изпратените материали могат да бъдат публикувани след преценка и обработка от редакцията (например заличаване на лица и регистрационни номера).</p><a class="pill" href="/#pishete">Пишете ни</a></div>' if i.get('type') == 'ПТП' else '') +
             (f'<div class="kom"><b>Експертът обяснява</b><p>{e(i["expert"])}</p></div>' if i.get('expert') else '') +
             f'<p><a class="btn" href="/#{e(i["id"])}">Коментирайте или изпратете становище →</a></p>'
             f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p>' +
