@@ -227,11 +227,16 @@ MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flag
               'https://www.monitor.bg/', 'https://www.standartnews.com/',
               # регионални
               'https://www.bta.bg/bg/news/bulgaria/regional-news', 'https://www.podtepeto.com/', 'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.haskovo.net/',
-              'https://www.yambolnews.net/', 'https://www.sliven.net/', 'https://www.struma.com/', 'https://www.gabrovonews.bg/', 'https://www.24rodopi.com/', 'https://www.moreto.net/']
+              'https://www.yambolnews.net/', 'https://www.sliven.net/', 'https://www.struma.com/', 'https://www.gabrovonews.bg/', 'https://www.24rodopi.com/', 'https://www.moreto.net/',
+              # от списъка на редакцията
+              'https://glasnews.bg/', 'https://bulnews.bg/', 'https://www.dunavmost.com/', 'https://www.bgnes.bg/', 'https://news.bg/',
+              'https://telegraph.bg/', 'https://pik.bg/', 'https://www.shum.bg/', 'https://borbabg.com/', 'https://iskra.bg/',
+              'https://www.focus-news.net/', 'https://www.euronewsbulgaria.com/', 'https://rusemedia.bg/', 'https://kazanlak.com/',
+              'https://dobrichonline.com/', 'https://kvorum.bg/', 'https://varnanovini.bg/']
 MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
 # при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
 BIG = re.compile(r'загина|загинал|почина|жертв|смъртт?|тежк\w* (?:катастроф|ПТП)|верижн|дете|деца|автобус|в критично състояние|опасност за живота', re.I)
-MAX_MEDIA = 25
+MAX_MEDIA = 30
 
 def html_items(url):
     """Заглавия от началната страница: връзки към същия сайт с текст за ПТП (без дата – само нови спрямо видяното)."""
