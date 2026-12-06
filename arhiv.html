@@ -55,4 +55,4 @@ $('fq').addEventListener('input',go);
 $('fx').onclick=()=>{$('fl').reset();go()};
 $('more').onclick=()=>{LIM+=30;fill()};
 fetch('/novini/news.json').then(r=>r.ok?r.json():{items:[]}).then(j=>{(j.items||[]).forEach(n=>IT.set(n.id,n));fill()}).catch(fill);
-</script></main><footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer></body></html>
+</script></main><footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a4cbc505a61b42ab9e10493efcbea1a4"}'></script></body></html>
