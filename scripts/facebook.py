@@ -20,6 +20,21 @@ def log(*a): print(*a, file=sys.stderr, flush=True)
 def hashtag(s):
     return '#' + ''.join(ch for ch in s.replace(' ', '') if ch.isalnum())
 
+def big(i):
+    """Тежко ПТП – загинал или 3+ пострадали."""
+    return int(i.get('killed') or 0) > 0 or int(i.get('injured') or 0) >= 3
+
+def body(i):
+    """При тежко ПТП – първите абзаци от пълния преразказ (до ~1600 знака), иначе – резюмето."""
+    t = (i.get('text') or '').strip()
+    if not (big(i) and t):
+        return i['summary']
+    out = ''
+    for par in [x.strip() for x in t.split('\n\n') if x.strip()]:
+        if out and len(out) + len(par) > 1600: break
+        out += ('\n\n' if out else '') + par
+    return out + ('\n\n(Пълният текст – на сайта.)' if len(out) < len(t) else '')
+
 def message(i):
     head = TAG.get(i.get('type'), '🔴 ГОРЕЩО')
     toll = []
@@ -27,7 +42,7 @@ def message(i):
     if int(i.get('injured') or 0): toll.append(f'пострадали: {i["injured"]}')
     parts = [f'{head} | {i["title"]}', '',
              f'📍 {i.get("place") or i["region"]} · {".".join(reversed(i["date"].split("-")))} {i.get("time", "")}'.strip() + (f' · {", ".join(toll)}' if toll else ''),
-             '', i['summary']]
+             '', body(i)]
     parts += ['', f'👉 {SITE}/n/{i["id"]}', '', ' '.join(['#ПТП', '#катастрофа', hashtag(i['region'].replace('(столица)', ''))])]
     return '\n'.join(parts)
 
