@@ -110,7 +110,7 @@ def score(pid, f, item):
         if t <= {'signs', 'speed', 'camera'} and not f & {'speed', 'camera'}:
             s -= 3
     if item.get('type') == 'Съдебна хроника' and 'court' not in t:
-        s -= 4
+        return -50                                     # съдебна хроника – само снимка от съд (зала, чук, Темида, белезници)
     return s
 
 def _all_ids():
