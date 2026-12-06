@@ -223,14 +223,11 @@ MEDIA_RSS = ['https://www.bta.bg/bg/rss/free', 'https://nova.bg/rss/latest', 'ht
              'https://www.24chasa.bg/rss', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
              'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php', 'https://www.ruse24.bg/rss.php']
 # сайтове без работещ RSS – заглавията се взимат направо от началната страница
-MEDIA_HTML = ['https://trafficnews.bg/', 'https://www.marica.bg/', 'https://trud.bg/', 'https://btvnovinite.bg/', 'https://www.blitz.bg/',
-              'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
-              'https://www.novinite.bg/', 'https://www.monitor.bg/', 'https://www.standartnews.com/',
+MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
+              'https://www.monitor.bg/', 'https://www.standartnews.com/',
               # регионални
-              'https://www.bta.bg/bg/news/bulgaria/regional-news', 'https://www.podtepeto.com/', 'https://plovdiv-online.bg/',
-              'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.zagorapress.bg/', 'https://www.haskovo.net/',
-              'https://www.yambolnews.net/', 'https://www.sliven.net/', 'https://www.struma.com/', 'https://www.dobrichonline.net/',
-              'https://www.gabrovonews.bg/', 'https://www.24rodopi.com/', 'https://www.moreto.net/']
+              'https://www.bta.bg/bg/news/bulgaria/regional-news', 'https://www.podtepeto.com/', 'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.haskovo.net/',
+              'https://www.yambolnews.net/', 'https://www.sliven.net/', 'https://www.struma.com/', 'https://www.gabrovonews.bg/', 'https://www.24rodopi.com/', 'https://www.moreto.net/']
 MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
 # при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
 BIG = re.compile(r'загина|загинал|почина|жертв|смъртт?|тежк\w* (?:катастроф|ПТП)|верижн|дете|деца|автобус|в критично състояние|опасност за живота', re.I)
@@ -255,7 +252,7 @@ def media_candidates(known_titles, taken):
             return url, list(rss_items(url))
         except Exception as e: return url, e
     with ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(one, MEDIA_RSS + MEDIA_HTML))
+        res = list(ex.map(one, [u for u in MEDIA_RSS + MEDIA_HTML if not (ONLY_OD and 'bta.bg' in u)]))   # БТА ограничава честите заявки
     stat = {}
     for url, lst in res:
         host = urllib.parse.urlparse(url).netloc.replace('www.', '')
