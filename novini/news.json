@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T19:23:14+02:00",
+ "updated": "2026-12-06T20:22:58+02:00",
  "stats": {
   "label": "2025 г. по данни на НСИ",
   "crashes": 6655,
@@ -30,7 +30,8 @@
     }
    ],
    "id": "2026-12-06-aeda3367",
-   "added": "2026-12-06T13:23:17+02:00"
+   "added": "2026-12-06T13:23:17+02:00",
+   "img": "14986957"
   },
   {
    "date": "2026-12-06",
@@ -52,6 +53,7 @@
    ],
    "id": "2026-12-06-fd46e9a1",
    "added": "2026-12-06T19:23:14+02:00",
+   "img": "11985216",
    "top": true
   },
   {
@@ -78,7 +80,8 @@
     }
    ],
    "id": "2026-12-06-b38051a7",
-   "added": "2026-12-06T10:23:17+02:00"
+   "added": "2026-12-06T10:23:17+02:00",
+   "img": "37730955"
   },
   {
    "date": "2026-12-06",
@@ -103,7 +106,8 @@
     }
    ],
    "id": "2026-12-06-b5914d92",
-   "added": "2026-12-06T09:23:13+02:00"
+   "added": "2026-12-06T09:23:13+02:00",
+   "img": "10621548"
   },
   {
    "date": "2026-12-06",
@@ -132,7 +136,8 @@
     }
    ],
    "id": "2026-12-06-04221c73",
-   "added": "2026-12-06T10:23:17+02:00"
+   "added": "2026-12-06T10:23:17+02:00",
+   "img": "376361"
   },
   {
    "date": "2026-12-05",
@@ -162,7 +167,8 @@
     }
    ],
    "id": "2026-12-05-ac834989",
-   "added": "2026-12-05T18:23:12+02:00"
+   "added": "2026-12-05T18:23:12+02:00",
+   "img": "6077297"
   },
   {
    "date": "2026-12-05",
@@ -183,7 +189,8 @@
     }
    ],
    "id": "2026-12-05-65ab96ff",
-   "added": "2026-12-05T17:23:12+02:00"
+   "added": "2026-12-05T17:23:12+02:00",
+   "img": "5195485"
   },
   {
    "date": "2026-12-05",
@@ -208,7 +215,8 @@
     }
    ],
    "id": "2026-12-05-d7c2e97e",
-   "added": "2026-12-05T12:23:15+02:00"
+   "added": "2026-12-05T12:23:15+02:00",
+   "img": "11686439"
   },
   {
    "date": "2026-12-05",
@@ -230,7 +238,8 @@
     }
    ],
    "id": "2026-12-05-2ac5319a",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "33939971"
   },
   {
    "date": "2026-12-05",
@@ -252,7 +261,8 @@
     }
    ],
    "id": "2026-12-05-bae4bbde",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "6077181"
   },
   {
    "date": "2026-12-05",
@@ -273,7 +283,8 @@
     }
    ],
    "id": "2026-12-05-46c9825d",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "8540599"
   },
   {
    "date": "2026-12-04",
@@ -294,7 +305,8 @@
     }
    ],
    "id": "2026-12-04-5d86f14b",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "3650616"
   },
   {
    "date": "2026-12-04",
@@ -315,7 +327,8 @@
     }
    ],
    "id": "2026-12-04-339e096a",
-   "added": "2026-12-04T19:23:12+02:00"
+   "added": "2026-12-04T19:23:12+02:00",
+   "img": "4513942"
   },
   {
    "date": "2026-12-04",
@@ -341,7 +354,8 @@
     }
    ],
    "id": "2026-12-04-922c483c",
-   "added": "2026-12-04T17:23:11+02:00"
+   "added": "2026-12-04T17:23:11+02:00",
+   "img": "37726669"
   },
   {
    "date": "2026-12-04",
@@ -370,7 +384,8 @@
     }
    ],
    "id": "2026-12-04-8f5f38b0",
-   "added": "2026-12-04T17:23:11+02:00"
+   "added": "2026-12-04T17:23:11+02:00",
+   "img": "13961752"
   },
   {
    "date": "2026-12-04",
@@ -391,7 +406,8 @@
     }
    ],
    "id": "2026-12-04-903e14d1",
-   "added": "2026-12-04T16:23:11+02:00"
+   "added": "2026-12-04T16:23:11+02:00",
+   "img": "29840317"
   },
   {
    "date": "2026-12-04",
@@ -416,7 +432,8 @@
     }
    ],
    "id": "2026-12-04-adc6564c",
-   "added": "2026-12-04T16:23:11+02:00"
+   "added": "2026-12-04T16:23:11+02:00",
+   "img": "38485140"
   },
   {
    "date": "2026-12-04",
@@ -441,7 +458,8 @@
     }
    ],
    "id": "2026-12-04-b9e1ce11",
-   "added": "2026-12-04T19:23:12+02:00"
+   "added": "2026-12-04T19:23:12+02:00",
+   "img": "10612115"
   },
   {
    "date": "2026-12-04",
@@ -462,7 +480,8 @@
     }
    ],
    "id": "2026-12-04-3bcf5a29",
-   "added": "2026-12-04T14:23:10+02:00"
+   "added": "2026-12-04T14:23:10+02:00",
+   "img": "39496386"
   },
   {
    "date": "2026-12-04",
@@ -483,7 +502,8 @@
     }
    ],
    "id": "2026-12-04-6256da38",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "18075139"
   },
   {
    "date": "2026-12-04",
@@ -504,7 +524,8 @@
     }
    ],
    "id": "2026-12-04-b72a3dd3",
-   "added": "2026-12-04T18:23:18+02:00"
+   "added": "2026-12-04T18:23:18+02:00",
+   "img": "31306158"
   },
   {
    "date": "2026-12-04",
@@ -529,7 +550,8 @@
     }
    ],
    "id": "2026-12-04-81257516",
-   "added": "2026-12-04T13:23:14+02:00"
+   "added": "2026-12-04T13:23:14+02:00",
+   "img": "5458450"
   },
   {
    "date": "2026-12-04",
@@ -554,7 +576,8 @@
     }
    ],
    "id": "2026-12-04-5d4323aa",
-   "added": "2026-12-05T13:23:14+02:00"
+   "added": "2026-12-05T13:23:14+02:00",
+   "img": "7283416"
   },
   {
    "date": "2026-12-04",
@@ -579,7 +602,8 @@
     }
    ],
    "id": "2026-12-04-1cd4b767",
-   "added": "2026-12-04T13:23:14+02:00"
+   "added": "2026-12-04T13:23:14+02:00",
+   "img": "38456268"
   },
   {
    "date": "2026-12-04",
@@ -600,7 +624,8 @@
     }
    ],
    "id": "2026-12-04-d122ff66",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "32437427"
   },
   {
    "date": "2026-12-04",
@@ -621,7 +646,8 @@
      "url": "https://www.24chasa.bg/bulgaria/article/24050046"
     }
    ],
-   "id": "2026-12-04-d61d6cfe"
+   "id": "2026-12-04-d61d6cfe",
+   "img": "32266774"
   },
   {
    "date": "2026-12-04",
@@ -650,7 +676,8 @@
     }
    ],
    "id": "2026-12-04-3ff972ef",
-   "added": "2026-12-04T11:23:11+02:00"
+   "added": "2026-12-04T11:23:11+02:00",
+   "img": "4774659"
   },
   {
    "date": "2026-12-04",
@@ -671,7 +698,8 @@
     }
    ],
    "id": "2026-12-04-fa2e18ad",
-   "added": "2026-12-04T11:23:11+02:00"
+   "added": "2026-12-04T11:23:11+02:00",
+   "img": "12954763"
   },
   {
    "date": "2026-12-04",
@@ -692,7 +720,8 @@
     }
    ],
    "id": "2026-12-04-90501990",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "5973349"
   },
   {
    "date": "2026-12-04",
@@ -713,7 +742,8 @@
     }
    ],
    "id": "2026-12-04-96f598bd",
-   "added": "2026-12-05T15:23:12+02:00"
+   "added": "2026-12-05T15:23:12+02:00",
+   "img": "39765992"
   },
   {
    "date": "2026-12-03",
@@ -737,7 +767,8 @@
      "url": "https://novini247.com/novini/katastrofa-e-zatvorila-podbalkanskiya-pat-v-rayona-na-pirdop-saobshti_11452818.html"
     }
    ],
-   "id": "2026-12-03-abbd9419"
+   "id": "2026-12-03-abbd9419",
+   "img": "4413111"
   },
   {
    "date": "2026-12-03",
@@ -762,7 +793,8 @@
     }
    ],
    "id": "2026-12-03-b9bc5914",
-   "added": "2026-12-04T12:23:11+02:00"
+   "added": "2026-12-04T12:23:11+02:00",
+   "img": "12367461"
   },
   {
    "date": "2026-12-03",
@@ -782,7 +814,8 @@
      "url": "https://pirinsko.com/katastrofa-s-dva-avtomobila-zatrudni-dvijenieto-po-am-struma-kraj-simitli-nqma-danni-za-postradali-196107/"
     }
    ],
-   "id": "2026-12-03-fa9b4814"
+   "id": "2026-12-03-fa9b4814",
+   "img": "14299429"
   },
   {
    "date": "2026-12-03",
@@ -807,7 +840,8 @@
      "url": "https://novini247.com/novini/apelativniyat-sad-v-burgas-izmeni-uslovnata-prisada-na-atanas-andonov_11452395.html"
     }
    ],
-   "id": "2026-12-03-4aa0f7f3"
+   "id": "2026-12-03-4aa0f7f3",
+   "img": "32266774"
   },
   {
    "date": "2026-12-03",
@@ -827,7 +861,8 @@
      "url": "https://www.eranova.bg/zhena-postrada-pri-katastrofa-kray-kv-sarafovo-v-burgas-33707"
     }
    ],
-   "id": "2026-12-03-7570875d"
+   "id": "2026-12-03-7570875d",
+   "img": "4212617"
   },
   {
    "date": "2026-12-03",
@@ -855,7 +890,8 @@
      "url": "https://www.iskra.bg/kola-pomete-58-godishen-piyan-peshehodets-v-burgas/"
     }
    ],
-   "id": "2026-12-03-4e27b28c"
+   "id": "2026-12-03-4e27b28c",
+   "img": "5699519"
   },
   {
    "date": "2026-12-03",
@@ -879,7 +915,8 @@
      "url": "https://filternews.bg/avtobus-ot-gradskiya-transport-se-ozova-v-prespite-na-stolichen-bulevard/"
     }
    ],
-   "id": "2026-12-03-e7e371d7"
+   "id": "2026-12-03-e7e371d7",
+   "img": "32441052"
   },
   {
    "date": "2026-12-03",
@@ -899,7 +936,8 @@
      "url": "https://www.bgdnes.bg/polezno/article/24046643"
     }
    ],
-   "id": "2026-12-03-ee099960"
+   "id": "2026-12-03-ee099960",
+   "img": "36222771"
   },
   {
    "date": "2026-12-03",
@@ -927,7 +965,8 @@
      "url": "https://burgasmedia.com/news/dvama-postradaha-v-katastrofi-kray-burgas-peshehodecat-ot-rudnik-e-s-1-81-promila"
     }
    ],
-   "id": "2026-12-03-012695b6"
+   "id": "2026-12-03-012695b6",
+   "img": "5087040"
   },
   {
    "date": "2026-12-03",
@@ -947,7 +986,8 @@
      "url": "https://haskovo.info/272304/dve-koli-se-razbiha-na-haskovski-bulevard/"
     }
    ],
-   "id": "2026-12-03-5a6e26d1"
+   "id": "2026-12-03-5a6e26d1",
+   "img": "109361"
   },
   {
    "date": "2026-12-03",
@@ -971,7 +1011,8 @@
      "url": "https://filternews.bg/bastha-i-sin-se-vklyuchiha-v-boj-sled-katastrofa-v-plovdiv/"
     }
    ],
-   "id": "2026-12-03-29520c00"
+   "id": "2026-12-03-29520c00",
+   "img": "4447137"
   },
   {
    "date": "2026-12-03",
@@ -1000,7 +1041,8 @@
      "url": "https://trafficnews.bg/krimi/9-godini-zatvor-erdzhan-koito-piian-i-bez-knizhka-ubi-mazh-396757/"
     }
    ],
-   "id": "2026-12-03-c2a6e18d"
+   "id": "2026-12-03-c2a6e18d",
+   "img": "6077326"
   },
   {
    "date": "2026-12-03",
@@ -1025,7 +1067,8 @@
     }
    ],
    "id": "2026-12-03-39629754",
-   "added": "2026-12-04T12:23:11+02:00"
+   "added": "2026-12-04T12:23:11+02:00",
+   "img": "5973349"
   },
   {
    "date": "2026-12-03",
@@ -1046,7 +1089,8 @@
     }
    ],
    "id": "2026-12-03-ac4efc48",
-   "added": "2026-12-04T11:23:11+02:00"
+   "added": "2026-12-04T11:23:11+02:00",
+   "img": "14986957"
   },
   {
    "date": "2026-12-03",
@@ -1070,7 +1114,8 @@
      "url": "https://www.regnews.net/news/17963000847062/katastrofa-zatrudnyava-dvizhenieto-v-rayona-na-obshtina-veliko-tarnovo"
     }
    ],
-   "id": "2026-12-03-fde0b247"
+   "id": "2026-12-03-fde0b247",
+   "img": "12418932"
   },
   {
    "date": "2026-12-03",
@@ -1090,7 +1135,8 @@
      "url": "https://www.mvr.bg/haskovo/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD/145784"
     }
    ],
-   "id": "2026-12-03-00e363c2"
+   "id": "2026-12-03-00e363c2",
+   "img": "11666900"
   },
   {
    "date": "2026-12-03",
@@ -1110,7 +1156,8 @@
      "url": "https://newspoint.bg/katastrofa-mezhdu-kamion-i-avtomobil-zatrudnyava-dvizhenieto-po-bul-sankt/"
     }
    ],
-   "id": "2026-12-03-3f8f7d99"
+   "id": "2026-12-03-3f8f7d99",
+   "img": "32441052"
   },
   {
    "date": "2026-12-03",
@@ -1134,7 +1181,8 @@
      "url": "https://www.blitz.bg/obshtestvo/nikolay-popov-kam-deputatite-zanimavate-se-s-torba-ciment-a-roditeli-na-zaginali-deca-chakat-spravedlivost_news1183106.html"
     }
    ],
-   "id": "2026-12-03-a4391e22"
+   "id": "2026-12-03-a4391e22",
+   "img": "32707645"
   },
   {
    "date": "2026-12-03",
@@ -1154,7 +1202,8 @@
      "url": "https://www.eranova.bg/blasnaha-10-godishno-dete-na-peshehodna-pateka-v-burgas-33693"
     }
    ],
-   "id": "2026-12-03-3c51b1a6"
+   "id": "2026-12-03-3c51b1a6",
+   "img": "12348815"
   },
   {
    "date": "2026-12-03",
@@ -1178,7 +1227,8 @@
      "url": "https://www.chernomore.bg/a/2-varna/319312-katastrofa-na-krayezerniya-pat-vav-varna-prichini-brutalno-zadrastvane"
     }
    ],
-   "id": "2026-12-03-1f414546"
+   "id": "2026-12-03-1f414546",
+   "img": "12367461"
   },
   {
    "date": "2026-12-03",
@@ -1198,7 +1248,8 @@
      "url": "https://www.mvr.bg/stara-zagora/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD/145785"
     }
    ],
-   "id": "2026-12-03-4d483c13"
+   "id": "2026-12-03-4d483c13",
+   "img": "7270402"
   },
   {
    "date": "2026-12-03",
@@ -1227,7 +1278,8 @@
      "url": "https://www.pbnovini.com/gradat/2026/vks-reshi-okonchatelno-uslovna-prisada-za-hristo-simeonov-prichinil-v-katastrofa-kraj-pesnopoj-smartta-na-teodor-davchev/"
     }
    ],
-   "id": "2026-12-03-cea5fe60"
+   "id": "2026-12-03-cea5fe60",
+   "img": "5668481"
   },
   {
    "date": "2026-12-03",
@@ -1256,7 +1308,8 @@
      "url": "https://news.bg/society/razsledvaneto-za-verizhnata-katastrofa-na-am-trakiya-e-spryano-alarmira-ipb.html"
     }
    ],
-   "id": "2026-12-03-57aac4b0"
+   "id": "2026-12-03-57aac4b0",
+   "img": "10802569"
   },
   {
    "date": "2026-12-03",
@@ -1276,7 +1329,8 @@
      "url": "https://www.mvr.bg/haskovo/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD/145784"
     }
    ],
-   "id": "2026-12-03-29b847e2"
+   "id": "2026-12-03-29b847e2",
+   "img": "12367461"
   },
   {
    "date": "2026-12-03",
@@ -1296,7 +1350,8 @@
      "url": "https://haskovo.live/shofyoor-postrada-pri-katastrofa-na-patya-za-selo-klokotnicza/"
     }
    ],
-   "id": "2026-12-03-2f1ce9bc"
+   "id": "2026-12-03-2f1ce9bc",
+   "img": "28490891"
   },
   {
    "date": "2026-12-03",
@@ -1324,7 +1379,8 @@
      "url": "https://blitz.bg/katastrofi/izpisvat-nay-tezhko-postradaliya-pri-verizhnata-katastrofa-na-am-trakiya_news1185495.html"
     }
    ],
-   "id": "2026-12-03-7de68e7d"
+   "id": "2026-12-03-7de68e7d",
+   "img": "20296573"
   },
   {
    "date": "2026-12-03",
@@ -1348,7 +1404,8 @@
      "url": "https://www.zonaburgas.bg/konduktorka-schupi-rakata-si-sled-ryazko-spirane-na-avtobus-v-burgas/"
     }
    ],
-   "id": "2026-12-03-bd6e1543"
+   "id": "2026-12-03-bd6e1543",
+   "img": "35369083"
   },
   {
    "date": "2026-12-03",
@@ -1369,7 +1426,8 @@
     }
    ],
    "id": "2026-12-03-ea616e2f",
-   "added": "2026-12-04T11:23:11+02:00"
+   "added": "2026-12-04T11:23:11+02:00",
+   "img": "28180094"
   },
   {
    "date": "2026-12-02",
@@ -1390,7 +1448,8 @@
     }
    ],
    "id": "2026-12-02-f6e650ce",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "12954763"
   },
   {
    "date": "2026-12-02",
@@ -1418,7 +1477,8 @@
      "url": "https://petel.bg/Tezhka-katastrofa-s-trima-zaginali-na-vtoroklasen-pat-vav-Vidinsko__680853"
     }
    ],
-   "id": "2026-12-02-2b6d1b19"
+   "id": "2026-12-02-2b6d1b19",
+   "img": "5505120"
   },
   {
    "date": "2026-12-02",
@@ -1442,7 +1502,8 @@
      "url": "https://novini247.com/novini/shofyor-spryal-da-pomogne-na-bedstvashtite-i-prizova-za-po-dobro_11449737.html"
     }
    ],
-   "id": "2026-12-02-2be65be6"
+   "id": "2026-12-02-2be65be6",
+   "img": "38668544"
   },
   {
    "id": "2026-12-02-dupnitsa-sad",
@@ -1471,7 +1532,8 @@
      "url": "https://pirinsko.com/3-godini-zatvor-za-shofyor-ubil-chovek-sled-upotreba-na-narkotici-i-izbqgal-ot-katastrofa-kraj-dupnica-196020/"
     }
    ],
-   "case": "Присъда на първа инстанция · подлежи на обжалване пред Софийския апелативен съд"
+   "case": "Присъда на първа инстанция · подлежи на обжалване пред Софийския апелативен съд",
+   "img": "6077181"
   },
   {
    "date": "2026-12-02",
@@ -1492,7 +1554,8 @@
      "url": "https://www.kvorum-silistra.info/news/72798"
     }
    ],
-   "id": "2026-12-02-9c2d1de7"
+   "id": "2026-12-02-9c2d1de7",
+   "img": "30483132"
   },
   {
    "date": "2026-12-02",
@@ -1520,7 +1583,8 @@
      "url": "https://slivenpress.bg/67-%D0%B3%D0%BE%D0%B4%D0%B8%D1%88%D0%B5%D0%BD-%D0%B7%D0%B0%D0%B3%D0%B8%D0%BD%D0%B0-%D0%B0-71-%D0%B3%D0%BE%D0%B4%D0%B8%D1%88%D0%B5%D0%BD-%D0%B5-%D1%80%D0%B0%D0%BD%D0%B5%D0%BD-%D1%81%D0%BB%D0%B5%D0%B4/"
     }
    ],
-   "id": "2026-12-02-79cb4c32"
+   "id": "2026-12-02-79cb4c32",
+   "img": "28123708"
   },
   {
    "date": "2026-12-02",
@@ -1544,7 +1608,8 @@
      "url": "https://www.varna24.bg/novini/regionalni/Drogiran-shofyor-na-kamion-pomete-leka-kola-na-AM-Hemus-3065692"
     }
    ],
-   "id": "2026-12-02-7e9116b5"
+   "id": "2026-12-02-7e9116b5",
+   "img": "19393192"
   },
   {
    "id": "2026-12-02-ruse-potsdam",
@@ -1564,7 +1629,8 @@
      "name": "Dunavmost.com",
      "url": "https://www.dunavmost.com/novini/bmv-samokatastrofira-na-ulitsa-potsdam"
     }
-   ]
+   ],
+   "img": "14591006"
   },
   {
    "id": "2026-12-02-trakia-km333",
@@ -1584,7 +1650,8 @@
      "name": "Blitz.bg",
      "url": "https://blitz.bg/obshtestvo/katastrofa-s-dva-tira-na-am-trakiya-kam-sofiya-spryano-e-dvizhenieto_news1185362.html"
     }
-   ]
+   ],
+   "img": "13961752"
   },
   {
    "date": "2026-12-02",
@@ -1613,7 +1680,8 @@
      "url": "https://btvnovinite.bg/bulgaria/vss-predlaga-sreshta-s-ministrite-zaradi-prechki-pred-razsledvaneto-na-katastrofata-s-13-zhertvi-na-trakija.html"
     }
    ],
-   "id": "2026-12-02-ad06d3e6"
+   "id": "2026-12-02-ad06d3e6",
+   "img": "5668481"
   },
   {
    "date": "2026-12-02",
@@ -1633,7 +1701,8 @@
      "url": "https://www.mvr.bg/sofia/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD/145725"
     }
    ],
-   "id": "2026-12-02-df31eaff"
+   "id": "2026-12-02-df31eaff",
+   "img": "5195485"
   },
   {
    "date": "2026-12-02",
@@ -1653,7 +1722,8 @@
      "url": "https://www.mvr.bg/kardjali/%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%BF%D1%80%D0%B5%D1%81%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D0%BD-%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B8%D0%BD/145724"
     }
    ],
-   "id": "2026-12-02-e690e2f6"
+   "id": "2026-12-02-e690e2f6",
+   "img": "14356408"
   },
   {
    "date": "2026-12-02",
@@ -1678,7 +1748,8 @@
      "url": "https://zapadno.com/2026/12/02/%D1%88%D0%BE%D1%84%D1%8C%D0%BE%D1%80-%D1%81%D0%B0%D0%BC%D0%BE%D0%BA%D0%B0%D1%82%D0%B0%D1%81%D1%82%D1%80%D0%BE%D1%84%D0%B8%D1%80%D0%B0%D0%BB-%D0%B2-%D0%B1%D1%80%D0%B5%D0%B7%D0%BD%D0%B8%D1%88%D0%BA/"
     }
    ],
-   "id": "2026-12-02-fca5d721"
+   "id": "2026-12-02-fca5d721",
+   "img": "20185389"
   },
   {
    "date": "2026-12-02",
@@ -1706,7 +1777,8 @@
      "url": "https://www.eranova.bg/shofyor-pomete-zhena-na-peshehodna-pateka-do-uchilishte-v-meden-rudnik-33638"
     }
    ],
-   "id": "2026-12-02-f1c2dcc8"
+   "id": "2026-12-02-f1c2dcc8",
+   "img": "38456268"
   },
   {
    "id": "2026-12-01-burgas-apelativen",
@@ -1727,7 +1799,8 @@
      "name": "Bgonair",
      "url": "https://www.bgonair.bg/a/166-kriminalno/438301-sadat-v-burgas-reshava-sadbata-na-shofyora-ubil-uchilishten-direktor-v-katastrofa-s-251-kmch"
     }
-   ]
+   ],
+   "img": "33678872"
   },
   {
    "date": "2026-12-01",
@@ -1752,7 +1825,8 @@
     }
    ],
    "id": "2026-12-01-a6322450",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "28180094"
   },
   {
    "date": "2026-12-01",
@@ -1776,7 +1850,8 @@
      "url": "https://clubz.bg/182553"
     }
    ],
-   "id": "2026-12-01-ac80517e"
+   "id": "2026-12-01-ac80517e",
+   "img": "32441052"
   },
   {
    "date": "2026-12-01",
@@ -1801,7 +1876,8 @@
     }
    ],
    "id": "2026-12-01-a43b2d9f",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "109361"
   },
   {
    "id": "2026-12-01-yakoruda-prisada",
@@ -1822,7 +1898,8 @@
      "name": "Struma.bg",
      "url": "https://struma.bg/%D0%BF%D1%80%D0%B8%D1%81%D1%8A%D0%B4%D0%B0-%D0%BD%D0%B0-%D1%81%D1%8A%D0%B4%D0%B8%D1%8F-%D0%B0%D1%82-%D0%BC%D0%B0%D1%81%D0%BA%D1%80%D1%8A%D1%87%D0%BA%D0%B8-%D0%BF%D0%B5%D1%80%D0%BD%D0%B8%D1%87%D0%B0/"
     }
-   ]
+   ],
+   "img": "13038593"
   },
   {
    "date": "2026-12-01",
@@ -1847,7 +1924,8 @@
     }
    ],
    "id": "2026-12-01-db90144a",
-   "added": "2026-12-05T09:55:05+02:00"
+   "added": "2026-12-05T09:55:05+02:00",
+   "img": "4513942"
   },
   {
    "id": "2026-11-30-prohod-republika",
@@ -1867,7 +1945,8 @@
      "name": "DT News (по БТА и БНР)",
      "url": "https://www.dt-news.eu/archives/10911"
     }
-   ]
+   ],
+   "img": "27814170"
   },
   {
    "date": "2026-11-30",
@@ -1893,7 +1972,8 @@
     }
    ],
    "id": "2026-11-30-960b7ddc",
-   "added": "2026-12-04T13:23:14+02:00"
+   "added": "2026-12-04T13:23:14+02:00",
+   "img": "6077797"
   }
  ],
  "odmvr": {
@@ -2057,7 +2137,7 @@
    "site": "https://www.mvr.bg/sdvr"
   }
  },
- "odmvr_checked": "2026-12-06T19:23:14+02:00",
+ "odmvr_checked": "2026-12-06T20:22:58+02:00",
  "ytd": {
   "year": "2026",
   "to_date": "2026-12-04",
@@ -2887,7 +2967,11 @@
   "галерияавтомобилсеобърнанаеднастранаприкатастрофавкарлово",
   "колавръхлетявнасрещнотонаулицавсофияпометеавтомобиливидео",
   "огненкапанвквмладост1всофиямайказагинасинътскочиотпетияетажа20душибяхаспасениобз",
-  "дупнишкиятполицайхванатсблизо300кгдрогаработил10гвмвр"
+  "дупнишкиятполицайхванатсблизо300кгдрогаработил10гвмвр",
+  "футболътиприятелствотопобедихавтурнираиграемзабобоимишо",
+  "готвисеновужаснаамтракияследверижнатакатастрофас13жертви",
+  "коласепреобърнапредвоеннотоподеление",
+  "починафотографътсъздаллегендарниятапетнаwindowsxp"
  ],
  "kom_seen": []
 }
