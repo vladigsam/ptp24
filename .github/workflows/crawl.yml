@@ -1,6 +1,7 @@
 name: ptp24-crawl
 on:
-  # Часовото пускане идва от Cloudflare Worker ptp24-cron (23 0,3,5-21 * * * UTC) чрез workflow_dispatch.
+  # Пусканията идват от Cloudflare Worker ptp24-cron чрез workflow_dispatch: в :23 – пълно обхождане (23 0,3,5-21 * * * UTC);
+  # в :08, :38, :53 (5-19 UTC) – бърза проверка само на ОДМВР (scripts/crawl.py решава по минутата).
   # Графикът на GitHub беше ненадежден, затова е изключен.
   workflow_dispatch:
     inputs:
@@ -10,6 +11,9 @@ on:
       od_budget:
         description: 'таван в $ за пре-четенето'
         default: '4'
+      rezhim:
+        description: 'auto – по часа (в :20–:35 пълно, иначе само ОДМВР); full – пълно; od – само ОДМВР'
+        default: 'auto'
 permissions:
   id-token: write
   contents: write
@@ -54,6 +58,7 @@ jobs:
           ANTHROPIC_VERSION: '2026-10-21'
           OD_DAYS: ${{ inputs.od_days || '1' }}
           OD_BUDGET: ${{ inputs.od_budget || '4' }}
+          ONLY_OD: ${{ inputs.rezhim == 'full' && '0' || (inputs.rezhim == 'od' && '1' || '') }}
         run: python scripts/crawl.py
       - name: Публикуване
         run: |
