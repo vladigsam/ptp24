@@ -477,6 +477,10 @@ def main():
                 o['added'] = NOW.isoformat(timespec='seconds')   # кога е публикувано в сайта
                 items.append(o); added += 1
             ensure_style(items[len(items) - added:])
+            try:                          # новите id – за публикуването във Facebook (scripts/facebook.py)
+                json.dump([i['id'] for i in items[len(items) - added:]], open('/tmp/ptp24_new.json', 'w', encoding='utf-8'))
+            except Exception as e:
+                log('facebook ids', e)
             ok = True
         except Exception as e:
             log('Claude', e)
