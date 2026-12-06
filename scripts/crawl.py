@@ -191,6 +191,9 @@ def prb_candidates(seen):
 
 # ---------- БТА „Официални съобщения“ – съдилища, АПИ, ЦСМП, пожарна, общини (пълен текст в RSS) ----------
 BTA_OF = 'https://www.bta.bg/bg/news/bulgaria/oficial-messages/rss'
+# БТА ограничава честите заявки: само една заявка на половин час – при пусканията в :23 и :53
+_M = dt.datetime.now(ZoneInfo('Europe/Sofia')).minute
+BTA_OK = 20 <= _M < 30 or 50 <= _M < 60
 SKIP_OF = re.compile(r'^\s*(Прокуратура|ОДМВР|СДВР|МВР\b)', re.I)    # тях вече ги взимаме от prb.bg и mvr.bg
 
 def rss_items(url):
@@ -219,14 +222,14 @@ def bta_official(seen):
     return out, done
 
 # ---------- RSS на медиите (по-бързо от Google News) ----------
-MEDIA_RSS = ['https://www.bta.bg/bg/rss/free', 'https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today', 'https://dnes.dir.bg/feeds/rss',
+MEDIA_RSS = ['https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today', 'https://dnes.dir.bg/feeds/rss',
              'https://www.24chasa.bg/rss', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
              'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php', 'https://www.ruse24.bg/rss.php']
 # сайтове без работещ RSS – заглавията се взимат направо от началната страница
 MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
               'https://www.monitor.bg/', 'https://www.standartnews.com/',
               # регионални
-              'https://www.bta.bg/bg/news/bulgaria/regional-news', 'https://www.podtepeto.com/', 'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.haskovo.net/',
+              'https://www.podtepeto.com/', 'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.haskovo.net/',
               'https://www.yambolnews.net/', 'https://www.sliven.net/', 'https://www.struma.com/', 'https://www.gabrovonews.bg/', 'https://www.24rodopi.com/', 'https://www.moreto.net/',
               # от списъка на редакцията
               'https://glasnews.bg/', 'https://bulnews.bg/', 'https://www.dunavmost.com/', 'https://www.bgnes.bg/', 'https://news.bg/',
@@ -260,7 +263,7 @@ def media_candidates(known_titles, taken):
             return url, list(rss_items(url))
         except Exception as e: return url, e
     with ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(one, [u for u in MEDIA_RSS + MEDIA_HTML if not (ONLY_OD and 'bta.bg' in u)]))   # БТА ограничава честите заявки
+        res = list(ex.map(one, MEDIA_RSS + MEDIA_HTML))
     stat = {}
     for url, lst in res:
         host = urllib.parse.urlparse(url).netloc.replace('www.', '')
@@ -715,7 +718,7 @@ def main():
             odc += pc; od_done += pd; log('прокуратура', len(pc))
         except Exception as e:
             log('прокуратура', e)
-    if extra_ok:
+    if extra_ok and BTA_OK:
         bo, bd = bta_official(SEEN | known_urls)
         odc += bo; od_done += bd; log('БТА официални', len(bo))
     log('нови първи виждания', save_vreme())
