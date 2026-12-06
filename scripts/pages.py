@@ -12,6 +12,8 @@ import json, os, re, html, glob, datetime as dt
 from zoneinfo import ZoneInfo
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ilu
+import kw
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo('Europe/Sofia')
@@ -162,16 +164,18 @@ def news_page(i):
             f'<p><a class="btn" href="/#{e(i["id"])}">Коментирайте или изпратете становище →</a></p>'
             f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p>' +
             f'<p class="fbf"><a href="{FB}" target="_blank" rel="noopener">👍 Следвайте ПТП 24 във Facebook – горещите новини първи</a></p>' +
+            ('<p class="etk">' + ' '.join(f'<a href="/?q={urllib.parse.quote(q)}">{e(w)}</a>' for w, q in kw.tags(i)) + '</p>') +
             (f'<p class="izt">По информация на: ' + ', '.join(f'<a href="{e(s["url"])}" rel="nofollow noopener" target="_blank">{e(s["name"])}</a>' for s in i.get('sources', [])[:3]) + '</p>' if i.get('sources') else '') +
             '</article><style>.ilu{margin:16px 0}.ilu img{width:100%;height:auto;border-radius:12px;display:block;aspect-ratio:3/2;object-fit:cover}.ilu figcaption{font-size:12px;color:#9aa0a6;margin-top:4px}'
-            '.fbf a{display:inline-block;background:#1877f2;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;text-decoration:none;margin-top:6px}.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
+            '.fbf a{display:inline-block;background:#1877f2;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;text-decoration:none;margin-top:6px}.etk{margin-top:18px}.etk a{display:inline-block;font-size:12px;color:#5f6368;border:1px solid #e3e5e8;border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;text-decoration:none}.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
           'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png'], 'inLanguage': 'bg',
+          'keywords': ', '.join(kw.words(i)),
           'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ', България'},
           'author': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE},
           'publisher': {'@type': 'Organization', 'name': 'ПТП 24', 'logo': {'@type': 'ImageObject', 'url': f'{SITE}/logo.png'}}}
-    return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, og=f'{SITE}/img/ilu/{pid}.jpg' if pid else None)
+    return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, extra_head=f'<meta name="keywords" content="{e(", ".join(kw.words(i)))}">', og=f'{SITE}/img/ilu/{pid}.jpg' if pid else None)
 
 def rss(title, link, items):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>', f'<title>{e(title)}</title><link>{e(link)}</link>',

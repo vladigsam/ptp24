@@ -4,6 +4,8 @@
 Нужни тайни в GitHub (Settings → Secrets and variables → Actions): FB_PAGE_ID и FB_PAGE_TOKEN (дълготраен токен на страницата).
 Без тях скриптът не прави нищо. FB_API_VERSION – по избор (по подразбиране v26.0)."""
 import json, os, sys, time, urllib.request, urllib.parse, urllib.error
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://ptp24.eu'
@@ -45,7 +47,7 @@ def message(i):
              '', body(i)]
     if i.get('type') == 'ПТП':
         parts += ['', '📢 Търсят се очевидци: ако сте видели това ПТП или имате снимки, видеозапис или други данни за него – пишете ни в съобщение или на ptp24.eu. Материалите могат да бъдат публикувани след преценка и обработка от редакцията.']
-    parts += ['', f'👉 {SITE}/n/{i["id"]}', '', ' '.join(['#ПТП', '#катастрофа', hashtag(i['region'].replace('(столица)', ''))])]
+    parts += ['', f'👉 {SITE}/n/{i["id"]}', '', kw.hashtags(i)]
     return '\n'.join(parts)
 
 def live(url, tries=12):
