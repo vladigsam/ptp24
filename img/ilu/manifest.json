@@ -3,7 +3,6 @@
 "ptp_den": [
 "13249371",
 "22880409",
-"17429097",
 "38485140",
 "7857799",
 "15534813",
@@ -19,7 +18,6 @@
 "38339706",
 "11985980",
 "11985216",
-"11985224",
 "31306158",
 "35162427",
 "7324075",
@@ -27,11 +25,9 @@
 "7324073"
 ],
 "ptp_nosht": [
-"5458451",
 "10410202",
 "9949086",
 "10523318",
-"7146585",
 "11519208",
 "10914706",
 "10466266",
@@ -49,20 +45,16 @@
 "20296573",
 "35825302",
 "26653285",
-"20123848",
 "38467902",
 "29512525"
 ],
 "peshehodec": [
 "28505489",
-"7730415",
 "18241242",
 "10048448",
-"9370090",
 "4510488",
 "12348815",
 "2769117",
-"36182513",
 "19074054",
 "12954086",
 "9817",
@@ -71,12 +63,10 @@
 "2838477",
 "9558161",
 "29114485",
-"7447902",
 "37605308",
 "9672819",
 "11872428",
 "8999184",
-"28358748",
 "30425582",
 "13868304",
 "14131893",
@@ -92,7 +82,6 @@
 "5807615",
 "18075139",
 "5195485",
-"11292442",
 "1987736",
 "1131692",
 "9168370",
@@ -101,9 +90,7 @@
 "kamion_avtobus": [
 "19891668",
 "13961752",
-"4774659",
 "17994718",
-"35369083",
 "12367461",
 "172074",
 "12418932",
@@ -116,25 +103,13 @@
 "policia": [
 "41388568",
 "29130204",
-"9364799",
-"4061941",
-"31467555",
-"4447140",
-"4447137",
-"29840317",
 "7785094",
-"14591006",
-"303313",
-"16029606",
-"18367705",
-"39496386"
+"14591006"
 ],
 "lineika": [
-"31686412",
 "5364345",
 "14885781",
 "6753483",
-"36615924",
 "40016955",
 "40128813",
 "5087040",
@@ -152,12 +127,10 @@
 "14299430",
 "14299429",
 "8540599",
-"5458450",
 "8881892",
 "38613313"
 ],
 "sad": [
-"33332165",
 "23999569",
 "32266774",
 "37726669",
@@ -186,7 +159,6 @@
 "15972532",
 "11350845",
 "10834055",
-"10621548",
 "14986957",
 "34390474",
 "6550497",
@@ -204,16 +176,11 @@
 "3796234",
 "35623693",
 "1765286",
-"10165464",
-"8227375",
-"37381291",
-"18581833"
+"10165464"
 ],
 "obst_works": [
 "29244130",
-"37145217",
 "38733801",
-"6552427",
 "5505120"
 ],
 "obst_jam": [
@@ -229,13 +196,11 @@
 "5530252",
 "13994117",
 "7283416",
-"7270402",
 "6341420",
 "28180094",
 "24193874",
 "5973349",
 "6395233",
-"3650616",
 "4513942",
 "38456268",
 "19949467",
@@ -254,8 +219,6 @@
 "10205347",
 "37549157",
 "20105446",
-"37365042",
-"12996955",
 "27469679",
 "15640038"
 ],
@@ -276,7 +239,6 @@
 "u1683446748468-eba61cda9473",
 "u1579451487601-8c41bb1a261d",
 "u1613042964418-89c800809319",
-"u1673187139233-a574680b06f6",
 "u1755152851852-9884da6257b8",
 "u1617841205599-8d19e78d6f05",
 "u1570042707390-2e011141ab78",
@@ -309,55 +271,36 @@
 "u1675615833193-acf1b0dc75b9",
 "u1749548993353-ee650cd8631b",
 "u1733860381007-a1959947adba",
-"u1742069029207-0aacf8fa4401",
-"u1644503584825-91dfe48edca6",
 "u1738101996177-13110d20a973",
 "u1620592958945-e3dea3bb1749",
 "u1647446732151-5b0cdc252b4d",
 "u1630058792029-d6a798893ee3",
-"u1663965756675-75ae1cd1394a",
 "u1608095476825-d4e0f916372f",
-"u1718592168437-8382e5b97736",
 "u1609523235355-82f40b23a6f2",
-"u1522845777697-1268ca217995",
 "u1479476437642-f85d89e5ad7b",
 "u1522163723043-478ef79a5bb4",
 "u1603328199263-ebe2c5162b42",
 "u1771611290069-ec3bead118f2",
 "u1531342248078-9dc66e550235",
-"u1517166357932-d20495eeffd7",
 "u1644328224291-ddb956d356b0",
 "u1610818813139-1874f88ba748",
 "u1610978520703-147da454e7fc",
 "u1670686189004-3f824f40027e",
-"u1614734292826-78010d348dfc",
-"u1609264516311-706afaf3d80e",
 "u1610741083757-1ae88e1a17f7",
-"u1532349150739-cb439f9a34a3",
 "u1637037204397-9595cc7223a7",
 "u1624608488853-fe8bf6389e7c",
 "u1659328873570-921b14cd3877",
 "u1709483069588-bd6d87939f90",
 "u1592494850005-0c7e7e8345a0",
-"u1593505681742-8cbb6f44de25",
-"u1657502244190-3eb8b6a355bd",
 "u1593436878048-92622a77d315",
 "u1503708928676-1cb796a0891e",
 "u1595734939818-f4e0d44957df",
-"u1602951172321-fe0aa8865e6b",
-"u1597762333765-cbcd63dd8acc",
 "u1774750679760-e2372222ea97",
 "u1635930919419-f935f8902b0f",
-"u1611147533125-9ca445f32036",
-"u1517586979036-b7d1e86b3345",
-"u1513171920216-2640b288471b",
-"u1778491402098-578e49573d2c",
-"u1608391882077-7eacca84cb46",
 "u1529569050735-8cf56d90a609",
 "u1687289133469-b2a07a13b78b",
 "u1780396070926-5abdd2a7928a",
 "u1568092806323-8ec13dfa9b92",
-"u1711003596872-aa68f08a4b8e",
 "u1774898988393-5c752e4d55e9",
 "u1676181739678-47d76dc38a87",
 "u1589578527966-fdac0f44566c",
@@ -371,7 +314,6 @@
 "u1714658950443-883a30414223",
 "u1541492845268-2c3c2765dc58",
 "u1770666855834-317a5c845949",
-"u1588026236460-140eaa866e82",
 "u1542718311-3bba3adc74ec",
 "u1738238703655-4eef1ed13d01",
 "u1789743151466-5ba55810692c",
@@ -380,13 +322,10 @@
 "u1612591853748-e1cdbbdf6638",
 "u1589830337183-2e3c82064840",
 "u1553981066-7afef6d62a35",
-"u1565300480288-deb407e6ae15",
-"u1760386128692-81476422e599",
 "u1611956292173-c2445aa61709",
 "u1513894697031-3e3aa4c54326",
 "u1608487583634-0f31766e4cb1",
 "u1774686251372-33e8fae4faef",
-"u1790309153099-aec8ca183401",
 "u1642438114426-bad6b9ce05da"
 ]
 },
@@ -403,11 +342,6 @@
 },
 "22880409": {
 "u": "https://www.pexels.com/photo/22880409/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"17429097": {
-"u": "https://www.pexels.com/photo/17429097/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -486,11 +420,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"11985224": {
-"u": "https://www.pexels.com/photo/11985224/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38668544": {
 "u": "https://www.pexels.com/photo/38668544/",
 "l": "Pexels License",
@@ -531,11 +460,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"5458451": {
-"u": "https://www.pexels.com/photo/5458451/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "10410202": {
 "u": "https://www.pexels.com/photo/10410202/",
 "l": "Pexels License",
@@ -548,11 +472,6 @@
 },
 "10523318": {
 "u": "https://www.pexels.com/photo/10523318/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"7146585": {
-"u": "https://www.pexels.com/photo/7146585/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -666,11 +585,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"20123848": {
-"u": "https://www.pexels.com/photo/20123848/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "397983": {
 "u": "https://www.pexels.com/photo/397983/",
 "l": "Pexels License",
@@ -706,11 +620,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"7730415": {
-"u": "https://www.pexels.com/photo/7730415/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "18241242": {
 "u": "https://www.pexels.com/photo/18241242/",
 "l": "Pexels License",
@@ -718,11 +627,6 @@
 },
 "10048448": {
 "u": "https://www.pexels.com/photo/10048448/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"9370090": {
-"u": "https://www.pexels.com/photo/9370090/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -738,11 +642,6 @@
 },
 "2769117": {
 "u": "https://www.pexels.com/photo/2769117/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"36182513": {
-"u": "https://www.pexels.com/photo/36182513/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -791,11 +690,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"7447902": {
-"u": "https://www.pexels.com/photo/7447902/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "37605308": {
 "u": "https://www.pexels.com/photo/37605308/",
 "l": "Pexels License",
@@ -813,11 +707,6 @@
 },
 "8999184": {
 "u": "https://www.pexels.com/photo/8999184/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"28358748": {
-"u": "https://www.pexels.com/photo/28358748/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -901,11 +790,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"11292442": {
-"u": "https://www.pexels.com/photo/11292442/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "1987736": {
 "u": "https://www.pexels.com/photo/1987736/",
 "l": "Pexels License",
@@ -941,18 +825,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"4774659": {
-"u": "https://www.pexels.com/photo/4774659/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "17994718": {
 "u": "https://www.pexels.com/photo/17994718/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"35369083": {
-"u": "https://www.pexels.com/photo/35369083/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1016,11 +890,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"9364799": {
-"u": "https://www.pexels.com/photo/9364799/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "19965319": {
 "u": "https://www.pexels.com/photo/19965319/",
 "l": "Pexels License",
@@ -1031,33 +900,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"4061941": {
-"u": "https://www.pexels.com/photo/4061941/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "37164494": {
 "u": "https://www.pexels.com/photo/37164494/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"31467555": {
-"u": "https://www.pexels.com/photo/31467555/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"4447140": {
-"u": "https://www.pexels.com/photo/4447140/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"4447137": {
-"u": "https://www.pexels.com/photo/4447137/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"29840317": {
-"u": "https://www.pexels.com/photo/29840317/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1086,38 +930,13 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"303313": {
-"u": "https://www.pexels.com/photo/303313/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"16029606": {
-"u": "https://www.pexels.com/photo/16029606/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"18367705": {
-"u": "https://www.pexels.com/photo/18367705/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "32707644": {
 "u": "https://www.pexels.com/photo/32707644/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"39496386": {
-"u": "https://www.pexels.com/photo/39496386/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38485134": {
 "u": "https://www.pexels.com/photo/38485134/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"31686412": {
-"u": "https://www.pexels.com/photo/31686412/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1133,11 +952,6 @@
 },
 "6753483": {
 "u": "https://www.pexels.com/photo/6753483/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"36615924": {
-"u": "https://www.pexels.com/photo/36615924/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1226,11 +1040,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"5458450": {
-"u": "https://www.pexels.com/photo/5458450/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "8881892": {
 "u": "https://www.pexels.com/photo/8881892/",
 "l": "Pexels License",
@@ -1248,11 +1057,6 @@
 },
 "16745011": {
 "u": "https://www.pexels.com/photo/16745011/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"33332165": {
-"u": "https://www.pexels.com/photo/33332165/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1391,11 +1195,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"10621548": {
-"u": "https://www.pexels.com/photo/10621548/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "376361": {
 "u": "https://www.pexels.com/photo/376361/",
 "l": "Pexels License",
@@ -1496,23 +1295,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"8227375": {
-"u": "https://www.pexels.com/photo/8227375/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"37381291": {
-"u": "https://www.pexels.com/photo/37381291/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "10023322": {
 "u": "https://www.pexels.com/photo/10023322/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"18581833": {
-"u": "https://www.pexels.com/photo/18581833/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1521,18 +1305,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"37145217": {
-"u": "https://www.pexels.com/photo/37145217/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38733801": {
 "u": "https://www.pexels.com/photo/38733801/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"6552427": {
-"u": "https://www.pexels.com/photo/6552427/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1601,11 +1375,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"7270402": {
-"u": "https://www.pexels.com/photo/7270402/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "12954763": {
 "u": "https://www.pexels.com/photo/12954763/",
 "l": "Pexels License",
@@ -1633,11 +1402,6 @@
 },
 "6395233": {
 "u": "https://www.pexels.com/photo/6395233/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"3650616": {
-"u": "https://www.pexels.com/photo/3650616/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1733,16 +1497,6 @@
 },
 "20105446": {
 "u": "https://www.pexels.com/photo/20105446/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"37365042": {
-"u": "https://www.pexels.com/photo/37365042/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"12996955": {
-"u": "https://www.pexels.com/photo/12996955/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1896,11 +1650,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1673187139233-a574680b06f6": {
-"u": "https://unsplash.com/photos/a-red-car-is-parked-next-to-a-silver-car-4kEdYrfMOzU",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1755152851852-9884da6257b8": {
 "u": "https://unsplash.com/photos/a-car-overturned-on-its-side-on-a-street-Q-DTN8TZtc4",
 "l": "Unsplash License",
@@ -1918,11 +1667,6 @@
 },
 "u1776784163597-ced99424088c": {
 "u": "https://unsplash.com/photos/firefighters-rescue-victim-from-damaged-car-itUZwb7D16I",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1627398924667-7f4ab354ab49": {
-"u": "https://unsplash.com/photos/man-in-black-t-shirt-and-black-pants-standing-beside-black-suv-during-daytime-za6VUsCoSBA",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -1973,11 +1717,6 @@
 },
 "u1790757895921-30e406c9125d": {
 "u": "https://unsplash.com/photos/damaged-semi-truck-recovery-on-road-fX8KjTPf8cA",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1778681362556-2f148132f41b": {
-"u": "https://unsplash.com/photos/ambulance-on-a-city-street-at-night-with-people-gathered-mIK6MoKP9Yc",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2046,18 +1785,8 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1592838064575-70ed626d3a0e": {
-"u": "https://unsplash.com/photos/black-truck-on-road-during-daytime-ki19VJAGh6w",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1485575301924-6891ef935dcd": {
 "u": "https://unsplash.com/photos/trailer-truck-passing-on-road-near-rail-guard-3jG-UM8IZ40",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1501700493788-fa1a4fc9fe62": {
-"u": "https://unsplash.com/photos/truck-on-highway-during-daytime-7eaFIKeo1MQ",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2086,31 +1815,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1686966933735-305bd8fe0a77": {
-"u": "https://unsplash.com/photos/a-blue-car-being-loaded-onto-a-flatbed-truck-UanilB8ZktA",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1730514784243-f0e7f09c9f50": {
-"u": "https://unsplash.com/photos/a-tow-truck-towing-a-car-on-the-road-HZ_6ktzQWZ0",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1601508836900-ee2aa7840a7b": {
-"u": "https://unsplash.com/photos/black-truck-on-road-during-daytime-UXoVuDFkHUY",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1742069029207-0aacf8fa4401": {
-"u": "https://unsplash.com/photos/a-tow-truck-is-driving-on-a-street-dF6Sh8krxd4",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1644503584825-91dfe48edca6": {
-"u": "https://unsplash.com/photos/a-truck-with-a-bunch-of-items-in-the-back-of-it-9B0HRq7ILXw",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1738101996177-13110d20a973": {
 "u": "https://unsplash.com/photos/a-man-in-an-orange-safety-suit-standing-next-to-a-yellow-tow-truck-p4TboR3s0tQ",
 "l": "Unsplash License",
@@ -2131,28 +1835,13 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1663965756675-75ae1cd1394a": {
-"u": "https://unsplash.com/photos/a-white-ambulance-at-night-9KDKuhehvDs",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1608095476825-d4e0f916372f": {
 "u": "https://unsplash.com/photos/police-light-bar-flashing-red-blue-ffH_GkINfyY",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1718592168437-8382e5b97736": {
-"u": "https://unsplash.com/photos/police-cars-on-dark-residential-street-wrdtA9lew9E",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1609523235355-82f40b23a6f2": {
 "u": "https://unsplash.com/photos/green-trees-covered-with-fog-4Idgl3pB6Po",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1522845777697-1268ca217995": {
-"u": "https://unsplash.com/photos/foggy-gray-concrete-road-rsBVnIf7WDE",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2181,11 +1870,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1517166357932-d20495eeffd7": {
-"u": "https://unsplash.com/photos/snowy-road-yVN_pjkCc3I",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1644328224291-ddb956d356b0": {
 "u": "https://unsplash.com/photos/a-car-covered-in-snow-on-a-snowy-street-rzzsBN4GPI0",
 "l": "Unsplash License",
@@ -2206,38 +1890,13 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1614734292826-78010d348dfc": {
-"u": "https://unsplash.com/photos/snow-covered-cars-parked-on-snow-covered-road-during-daytime-Em34rK5T1oY",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1609264516311-706afaf3d80e": {
-"u": "https://unsplash.com/photos/person-in-black-jacket-standing-on-road-during-snow-VnI741B7l1c",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1610741083757-1ae88e1a17f7": {
 "u": "https://unsplash.com/photos/water-droplets-on-glass-during-daytime-rxm_S9XmK-Y",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1532349150739-cb439f9a34a3": {
-"u": "https://unsplash.com/photos/cars-on-road-near-trees-ymClijdfDH0",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1637037204397-9595cc7223a7": {
 "u": "https://unsplash.com/photos/a-car-driving-down-a-rain-soaked-street-f3XnA2S9-Sw",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1471479917193-f00955256257": {
-"u": "https://unsplash.com/photos/gray-porsche-car-on-road-u6BPMXgURuI",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1515127320803-6cffa067f881": {
-"u": "https://unsplash.com/photos/black-and-yellow-bus-on-asphalt-road-ArnSNszzd1M",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2261,16 +1920,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1593505681742-8cbb6f44de25": {
-"u": "https://unsplash.com/photos/red-and-white-no-smoking-sign-Uu5fnOkFAdA",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1657502244190-3eb8b6a355bd": {
-"u": "https://unsplash.com/photos/a-brick-road-with-construction-cones-Y23KzF27OkM",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1593436878048-92622a77d315": {
 "u": "https://unsplash.com/photos/man-in-orange-jacket-standing-beside-yellow-truck-during-daytime-sKV8Rgxopx0",
 "l": "Unsplash License",
@@ -2286,16 +1935,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1602951172321-fe0aa8865e6b": {
-"u": "https://unsplash.com/photos/cars-on-road-during-daytime-R7nSPG8edVI",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1597762333765-cbcd63dd8acc": {
-"u": "https://unsplash.com/photos/cars-on-road-during-daytime-C031beKcwdQ",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1774750679760-e2372222ea97": {
 "u": "https://unsplash.com/photos/heavy-traffic-congestion-on-a-busy-city-street-EF39nDTAl7Q",
 "l": "Unsplash License",
@@ -2303,11 +1942,6 @@
 },
 "u1635930919419-f935f8902b0f": {
 "u": "https://unsplash.com/photos/a-group-of-cars-driving-down-a-street-next-to-each-other-toaX1dyZjcA",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1611147533125-9ca445f32036": {
-"u": "https://unsplash.com/photos/cars-on-road-during-night-time-5d2QJl88QbI",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2326,48 +1960,13 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1761897526071-5e29319b4751": {
-"u": "https://unsplash.com/photos/light-trails-on-a-highway-at-night-in-a-city-weudSNqEzGI",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1642132721290-0821e1c17523": {
 "u": "https://unsplash.com/photos/a-city-street-at-night-with-traffic-lights-QR0StiWiIgY",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1517586979036-b7d1e86b3345": {
-"u": "https://unsplash.com/photos/aerial-photography-of-people-walking-in-the-intersection-street-during-daytime-vWfKaO0k9pc",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1513171920216-2640b288471b": {
-"u": "https://unsplash.com/photos/aerial-view-photography-of-group-of-people-walking-on-gray-and-white-pedestrian-lane-n31JPLu8_Pw",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1778491402098-578e49573d2c": {
-"u": "https://unsplash.com/photos/people-walking-across-a-busy-street-crosswalk-gMYMH0PLQvU",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1779924097545-a5db7f524dd6": {
-"u": "https://unsplash.com/photos/a-woman-crosses-a-busy-city-street-at-a-crosswalk-gmcw6NBAPB4",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1608391882077-7eacca84cb46": {
-"u": "https://unsplash.com/photos/man-in-black-jacket-and-pants-walking-on-pedestrian-lane-during-daytime-h6KmSyMbD-8",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1529569050735-8cf56d90a609": {
 "u": "https://unsplash.com/photos/man-and-girl-crossing-on-pedestrian-lane-GdRI9Bh2nJo",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1670350879611-55028c3bfe0e": {
-"u": "https://unsplash.com/photos/people-crossing-a-street-in-a-city-zj3k2rfqDns",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2383,11 +1982,6 @@
 },
 "u1568092806323-8ec13dfa9b92": {
 "u": "https://unsplash.com/photos/architectural-photography-of-trial-court-interior-view-HpmDAS1Dozs",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1711003596872-aa68f08a4b8e": {
-"u": "https://unsplash.com/photos/an-empty-courtroom-with-wooden-paneling-and-columns-Bh6u25Qv9qA",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2461,11 +2055,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1588026236460-140eaa866e82": {
-"u": "https://unsplash.com/photos/man-in-black-jacket-standing-near-fire-rTMo7LiL_dY",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1542718311-3bba3adc74ec": {
 "u": "https://unsplash.com/photos/firefighter-fighting-burning-car-khyXa-tNTtU",
 "l": "Unsplash License",
@@ -2506,16 +2095,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1565300480288-deb407e6ae15": {
-"u": "https://unsplash.com/photos/motorized-scooters-parked-near-road-during-daytime-Jmz7CfSRQzI",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1760386128692-81476422e599": {
-"u": "https://unsplash.com/photos/an-orange-electric-scooter-parked-on-a-sidewalk-0F6BaF28QEM",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1761823931802-f7e94c1189e7": {
 "u": "https://unsplash.com/photos/woman-riding-an-electric-scooter-down-a-sunny-street-zeQfj24Tr60",
 "l": "Unsplash License",
@@ -2538,11 +2117,6 @@
 },
 "u1774686251372-33e8fae4faef": {
 "u": "https://unsplash.com/photos/an-orange-traffic-cone-on-a-wet-street-C3OgC5tS5zc",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1790309153099-aec8ca183401": {
-"u": "https://unsplash.com/photos/police-vehicle-with-flashing-emergency-lights-b8RvR4kAG1c",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
