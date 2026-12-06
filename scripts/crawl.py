@@ -426,7 +426,7 @@ def rfc822(i):
 def statics(items):
     rss = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>',
            '<title>ПТП 24 – катастрофи и пътни новини</title><link>https://ptp24.eu/</link>',
-           '<description>ПТП, катастрофи и съдебна хроника от цяла България, обновявани всеки час.</description><language>bg</language>',
+           '<description>ПТП, катастрофи и съдебна хроника от цяла България, следени денонощно и проверени.</description><language>bg</language>',
            f'<lastBuildDate>{NOW.strftime("%a, %d %b %Y %H:%M:%S %z")}</lastBuildDate>']
     for i in items[:40]:
         rss.append(f'<item><title>{esc(i["title"])}</title><link>https://ptp24.eu/n/{esc(i["id"])}</link>'
