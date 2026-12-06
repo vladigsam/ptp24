@@ -6,6 +6,7 @@
   /arhiv           – архив: търсене по област, дата и дума + официална статистика (МВР и НСИ)
   /karta           – карта на всички ПТП по отворените данни на МВР (novini/mvr, scripts/mvr.py)
   sitemap.xml      – всички адреси
+  news-sitemap.xml – новините от последните 2 дни (Google News)
 Пуска се от crawl.py и backfill.py след записа на новините. Записва само променените файлове."""
 import json, os, re, html, glob, datetime as dt
 from zoneinfo import ZoneInfo
@@ -114,6 +115,33 @@ def load_items():
     items = [i for i in by.values() if i.get('region') in PSLUG and re.fullmatch(r'20\d\d-\d\d-\d\d', i.get('date', ''))]
     return sorted(items, key=lambda i: (i['date'], i.get('time', '')), reverse=True)
 
+def iso_bg(i):
+    """Дата и час на новината по ISO 8601 с българското отместване за деня (+02:00 зимно, +03:00 лятно)."""
+    try:
+        d = dt.datetime.strptime(i['date'] + ' ' + (i.get('time') or '12:00'), '%Y-%m-%d %H:%M').replace(tzinfo=TZ)
+        return d.isoformat()
+    except Exception:
+        return i['date'] + 'T12:00:00+02:00'
+
+def news_sitemap(items, changed):
+    """news-sitemap.xml за Google News – само новините от последните 2 дни (до 1000), по правилата на Google."""
+    lim = dt.datetime.now(TZ) - dt.timedelta(days=2)
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">']
+    for i in items:
+        try:
+            pub = dt.datetime.fromisoformat(iso_bg(i))   # датата на събитието, не на добавянето (архивът се попълва и със стари новини)
+        except Exception:
+            continue
+        if pub < lim:
+            continue
+        sm.append(f' <url><loc>{SITE}/n/{e(i["id"])}</loc><news:news><news:publication><news:name>ПТП 24</news:name>'
+                  f'<news:language>bg</news:language></news:publication><news:publication_date>{pub.isoformat()}</news:publication_date>'
+                  f'<news:title>{e(i["title"])}</news:title></news:news></url>')
+        if len(sm) > 1001:
+            break
+    write('news-sitemap.xml', '\n'.join(sm + ['</urlset>']) + '\n', changed)
+
 def news_page(i):
     sl = PSLUG[i['region']]; m = i['date'][:7]
     body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/oblast/{sl}">{e(i["region"])}</a> › <a href="/mesec/{m}">{e(mes_bg(m))}</a></div>'
@@ -127,7 +155,7 @@ def news_page(i):
             f'<p><a class="btn" href="/#{e(i["id"])}">Коментирайте или изпратете становище →</a></p>'
             f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p></article>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
-          'datePublished': i['date'] + 'T' + (i.get('time') or '12:00') + ':00+02:00', 'dateModified': (i.get('added') or i['date'] + 'T12:00:00+02:00'),
+          'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
           'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/og.png'], 'inLanguage': 'bg',
           'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ', България'},
           'author': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE},
@@ -461,6 +489,7 @@ def build():
     for u, lm, cf, pr in urls:
         sm.append(f' <url><loc>{SITE}{u}</loc>' + (f'<lastmod>{lm}</lastmod>' if lm else '') + (f'<changefreq>{cf}</changefreq>' if cf else '') + f'<priority>{pr}</priority></url>')
     write('sitemap.xml', '\n'.join(sm + ['</urlset>']) + '\n', changed)
+    news_sitemap(items, changed)
     return changed
 
 if __name__ == '__main__':
