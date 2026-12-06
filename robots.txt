@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ptp24.eu/sitemap.xml
+Sitemap: https://ptp24.eu/news-sitemap.xml
