@@ -650,6 +650,16 @@ def statics(items):
 # ---------- Архив: всички новини по месеци (за търсене и избор по дата) ----------
 ARCH_DIR = os.path.join(ROOT, 'novini', 'arhiv')
 
+DROP = {'2026-12-01-7d9f4962'}
+
+BIG_TOWNS = {norm(r.split(' ')[0]) for r in SLUGS} | {'софия', 'пловдив', 'варна', 'бургас', 'русе', 'стоб', 'автомагистрала'}
+def town(place):
+    """Селото/малкият град от мястото („с. Розино, община Карлово“ → „розино“); за областните градове – цялото място (там в един ден има много ПТП)."""
+    p = re.sub(r'^\s*(?:с\.|село|гр\.|град|кв\.)\s*', '', place or '', flags=re.I)
+    t = norm(re.split(r'[,(–-]', p)[0])
+    small = t and t not in BIG_TOWNS and not re.match(r'(?:ам|път|автомагистрал|магистрал|бул|ул|пътя|главен|околовръст)', t)
+    return t if small else '#' + norm(place)[:30]   # повторение на 2026-12-01-ac80517e (автобусът в Розино)
+
 def archive(items):
     os.makedirs(ARCH_DIR, exist_ok=True)
     by = {}
@@ -659,7 +669,7 @@ def archive(items):
     for m, lst in by.items():
         p = os.path.join(ARCH_DIR, m + '.json')
         old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
-        d = {x['id']: x for x in old}
+        d = {x['id']: x for x in old if x['id'] not in DROP}
         for x in lst:
             y = dict(x); y.pop('top', None)
             d[x['id']] = y
@@ -670,7 +680,7 @@ def archive(items):
 
 def main():
     data = json.load(open(NEWS, encoding='utf-8'))
-    items = data.get('items', [])
+    items = [i for i in data.get('items', []) if i['id'] not in DROP]
     log('режим', 'само ОДМВР (бърза проверка)' if ONLY_OD else 'пълно обхождане')
     if ONLY_OD:
         for reg, slug in SLUGS.items():   # началните страници на областите – нужни за od_region
@@ -732,6 +742,14 @@ def main():
         try:
             pub = [i['title'] for i in sorted(items, key=lambda x: x['date'], reverse=True)]
             keyset = {(i['date'], i['region'], norm(i.get('place', ''))[:14]) for i in items if i.get('place')}
+            towns = {(i['date'], i['region'], town(i.get('place', ''))) for i in items if i.get('place')}
+            d7 = (NOW - dt.timedelta(days=7)).strftime('%Y-%m-%d')
+            for m in {d7[:7], NOW.strftime('%Y-%m')}:   # и новините от архива за последните 7 дни (вече паднали от началната страница)
+                try: arch7 = [x for x in json.load(open(os.path.join(ARCH_DIR, m + '.json'), encoding='utf-8')) if x['date'] >= d7]
+                except Exception: arch7 = []
+                keyset |= {(x['date'], x['region'], norm(x.get('place', ''))[:14]) for x in arch7 if x.get('place')}
+                towns |= {(x['date'], x['region'], town(x.get('place', ''))) for x in arch7 if x.get('place')}
+                known_titles |= {norm(x['title']) for x in arch7}
             if RESCAN:   # при пре-четене – и новините от архива за периода, за да няма повторения
                 d0 = (NOW - dt.timedelta(days=OD_DAYS + 1)).strftime('%Y-%m-%d')
                 for m in {d0[:7], NOW.strftime('%Y-%m')}:
@@ -753,10 +771,13 @@ def main():
                 o = clean(raw)
                 if not o or o['id'] in {i['id'] for i in items} or (o['sources'][0]['url'] in known_urls and 'mvr.bg' not in o['sources'][0]['url']) or norm(o['title']) in known_titles:
                     continue
+                if not RESCAN and o['date'] < (NOW - dt.timedelta(days=2)).strftime('%Y-%m-%d'):
+                    log('старо събитие – пропуснато', o['date'], o['title'][:60]); continue
                 kk = (o['date'], o['region'], norm(o.get('place', ''))[:14])
-                if o.get('place') and kk in keyset:   # същото място, област и ден – вероятно същото ПТП
-                    continue
-                keyset.add(kk)
+                twin = o.get('place') and (o['date'], o['region'], town(o['place'])) in towns
+                if o.get('place') and (kk in keyset or twin):   # същото място, област и ден – вероятно същото ПТП
+                    log('повторение – пропуснато', o['title'][:60]); continue
+                keyset.add(kk); towns.add((o['date'], o['region'], town(o.get('place', ''))))
                 o['added'] = NOW.isoformat(timespec='seconds')   # кога е публикувано в сайта
                 items.append(o); added += 1
             ensure_style(items[len(items) - added:])
@@ -795,7 +816,7 @@ def main():
         log('архив', e)
     items = items[:MAX_ITEMS]
     for i in items: i.pop('top', None)
-    tk = lambda i: (i.get('added') or '')[:16] or (i['date'] + 'T' + (i.get('time') or '00:00'))
+    tk = lambda i: (i['date'], (i.get('added') or '')[:16])   # първо по дата на събитието
     lead = next((i for i in sorted(items, key=tk, reverse=True) if i['type'] == 'ПТП'), items[0] if items else None)
     if lead: lead['top'] = True
     data['items'] = items
