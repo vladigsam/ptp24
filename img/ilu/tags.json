@@ -787,6 +787,543 @@
 "rollover",
 "truck",
 "offroad"
+],
+"u1713623311317-d3c43a4be4cf": [
+"crash_side",
+"damage",
+"city"
+],
+"u1597328290883-50c5787b7c7e": [
+"crash_front",
+"damage"
+],
+"u1776784163560-841296eb7f64": [
+"rescue",
+"damage"
+],
+"u1745845979138-be64a85272a5": [
+"crash_front",
+"damage"
+],
+"u1687867451910-28941a460f35": [
+"damage"
+],
+"u1683446748468-eba61cda9473": [
+"damage",
+"city"
+],
+"u1579451487601-8c41bb1a261d": [
+"rollover",
+"offroad"
+],
+"u1613042964418-89c800809319": [
+"snow",
+"damage"
+],
+"u1673187139233-a574680b06f6": [
+"crash_rear",
+"damage",
+"city"
+],
+"u1755152851852-9884da6257b8": [
+"rollover"
+],
+"u1617841205599-8d19e78d6f05": [
+"fire",
+"damage"
+],
+"u1570042707390-2e011141ab78": [
+"fire",
+"damage"
+],
+"u1776784163597-ced99424088c": [
+"rescue"
+],
+"u1627398924667-7f4ab354ab49": [
+"police",
+"city",
+"damage"
+],
+"u1788030467582-663f136ce63f": [
+"damage"
+],
+"u1795165308692-8ad88a27f6a7": [
+"crash_front",
+"damage"
+],
+"u1795165308672-1a8d3d53a425": [
+"crash_front",
+"damage"
+],
+"u1758825858195-550f0b04b414": [
+"fire",
+"highway"
+],
+"u1698705444507-fdd098e2eafd": [
+"highway",
+"jam",
+"police"
+],
+"u1575987446487-56eba08666cf": [
+"police"
+],
+"u1596131022664-e09dc7b9334a": [
+"rain"
+],
+"u1619454637220-2f1e41d2e6c5": [
+"fire",
+"rescue"
+],
+"u1696426156878-b2ca32eaf837": [
+"fire",
+"night",
+"city"
+],
+"u1790757895921-30e406c9125d": [
+"truck",
+"crash_side",
+"police",
+"city"
+],
+"u1778681362556-2f148132f41b": [
+"ambulance",
+"night"
+],
+"u1780732659576-7b43ec8d51e2": [
+"bicycle",
+"crashbike",
+"city"
+],
+"u1779134870479-67fd2ec12353": [
+"rescue"
+],
+"u1764014158230-4c8253f04a24": [
+"night",
+"city",
+"ambulance"
+],
+"u1558980664-769d59546b3d": [
+"moto"
+],
+"u1541417770319-381fc687373c": [
+"moto",
+"crashbike",
+"damage"
+],
+"u1763212182637-b5bf6076392b": [
+"bicycle",
+"crashbike",
+"city"
+],
+"u1634015190736-3cecd58f89fe": [
+"moto",
+"highway"
+],
+"u1762715131831-5e5906729b0f": [
+"bicycle",
+"crashbike",
+"city"
+],
+"u1568404665732-c0a884963e7b": [
+"moto",
+"crashbike",
+"offroad"
+],
+"u1590523815031-8a4c011eae39": [
+"moto"
+],
+"u1519082306299-724b7823ee8e": [
+"bicycle",
+"crashbike"
+],
+"u1642574071160-f9c053b9051c": [
+"bicycle",
+"crashbike"
+],
+"u1594177427272-5dd4348bffcd": [
+"bicycle",
+"crashbike",
+"city"
+],
+"u1592838064575-70ed626d3a0e": [
+"truck",
+"highway"
+],
+"u1485575301924-6891ef935dcd": [
+"truck",
+"night"
+],
+"u1501700493788-fa1a4fc9fe62": [
+"truck",
+"highway"
+],
+"u1629881635342-c1272d45d0fa": [
+"truck",
+"night",
+"highway"
+],
+"u1626126588675-8b51c14699d0": [
+"truck",
+"rollover"
+],
+"u1675615833193-acf1b0dc75b9": [
+"snow",
+"damage"
+],
+"u1749548993353-ee650cd8631b": [
+"truck",
+"jam",
+"highway"
+],
+"u1733860381007-a1959947adba": [
+"truck",
+"fire"
+],
+"u1686966933735-305bd8fe0a77": [
+"tow"
+],
+"u1730514784243-f0e7f09c9f50": [
+"tow"
+],
+"u1601508836900-ee2aa7840a7b": [
+"tow",
+"city"
+],
+"u1742069029207-0aacf8fa4401": [
+"tow"
+],
+"u1644503584825-91dfe48edca6": [
+"tow",
+"city"
+],
+"u1738101996177-13110d20a973": [
+"tow"
+],
+"u1620592958945-e3dea3bb1749": [
+"ambulance",
+"night"
+],
+"u1647446732151-5b0cdc252b4d": [
+"ambulance"
+],
+"u1630058792029-d6a798893ee3": [
+"police",
+"night"
+],
+"u1663965756675-75ae1cd1394a": [
+"ambulance",
+"night"
+],
+"u1608095476825-d4e0f916372f": [
+"police",
+"night"
+],
+"u1718592168437-8382e5b97736": [
+"police",
+"night"
+],
+"u1609523235355-82f40b23a6f2": [
+"fog"
+],
+"u1522845777697-1268ca217995": [
+"fog"
+],
+"u1479476437642-f85d89e5ad7b": [
+"fog",
+"highway"
+],
+"u1522163723043-478ef79a5bb4": [
+"fog",
+"night"
+],
+"u1603328199263-ebe2c5162b42": [
+"fog"
+],
+"u1771611290069-ec3bead118f2": [
+"fog",
+"night",
+"highway"
+],
+"u1531342248078-9dc66e550235": [
+"fog"
+],
+"u1517166357932-d20495eeffd7": [
+"snow",
+"city"
+],
+"u1644328224291-ddb956d356b0": [
+"snow"
+],
+"u1610818813139-1874f88ba748": [
+"snow",
+"highway"
+],
+"u1610978520703-147da454e7fc": [
+"snow"
+],
+"u1670686189004-3f824f40027e": [
+"snow"
+],
+"u1614734292826-78010d348dfc": [
+"snow",
+"city"
+],
+"u1609264516311-706afaf3d80e": [
+"snow",
+"night",
+"city"
+],
+"u1610741083757-1ae88e1a17f7": [
+"rain"
+],
+"u1532349150739-cb439f9a34a3": [
+"rain"
+],
+"u1637037204397-9595cc7223a7": [
+"rain",
+"city"
+],
+"u1471479917193-f00955256257": [
+"rain",
+"night"
+],
+"u1515127320803-6cffa067f881": [
+"rain",
+"city"
+],
+"u1624608488853-fe8bf6389e7c": [
+"rain",
+"night",
+"city"
+],
+"u1659328873570-921b14cd3877": [
+"rain",
+"city"
+],
+"u1709483069588-bd6d87939f90": [
+"rain",
+"night"
+],
+"u1592494850005-0c7e7e8345a0": [
+"works",
+"signs"
+],
+"u1593505681742-8cbb6f44de25": [
+"works",
+"signs"
+],
+"u1657502244190-3eb8b6a355bd": [
+"works",
+"city"
+],
+"u1593436878048-92622a77d315": [
+"works"
+],
+"u1503708928676-1cb796a0891e": [
+"works"
+],
+"u1595734939818-f4e0d44957df": [
+"works"
+],
+"u1602951172321-fe0aa8865e6b": [
+"jam"
+],
+"u1597762333765-cbcd63dd8acc": [
+"jam",
+"city"
+],
+"u1774750679760-e2372222ea97": [
+"jam"
+],
+"u1635930919419-f935f8902b0f": [
+"jam"
+],
+"u1611147533125-9ca445f32036": [
+"jam",
+"night"
+],
+"u1564906158598-041131af6a04": [
+"jam",
+"highway"
+],
+"u1542705959-878ca346eb20": [
+"highway",
+"night",
+"speed"
+],
+"u1517953377824-516f2dca803b": [
+"highway",
+"night",
+"speed"
+],
+"u1761897526071-5e29319b4751": [
+"highway",
+"night",
+"speed"
+],
+"u1642132721290-0821e1c17523": [
+"highway",
+"night"
+],
+"u1517586979036-b7d1e86b3345": [
+"crossing"
+],
+"u1513171920216-2640b288471b": [
+"crossing",
+"pedestrian"
+],
+"u1778491402098-578e49573d2c": [
+"crossing",
+"pedestrian"
+],
+"u1779924097545-a5db7f524dd6": [
+"crossing",
+"city"
+],
+"u1608391882077-7eacca84cb46": [
+"crossing",
+"pedestrian"
+],
+"u1529569050735-8cf56d90a609": [
+"crossing",
+"pedestrian"
+],
+"u1670350879611-55028c3bfe0e": [
+"crossing",
+"city",
+"pedestrian"
+],
+"u1687289133469-b2a07a13b78b": [
+"court"
+],
+"u1780396070926-5abdd2a7928a": [
+"court"
+],
+"u1568092806323-8ec13dfa9b92": [
+"court"
+],
+"u1711003596872-aa68f08a4b8e": [
+"court"
+],
+"u1678440515574-0dc75039b8fe": [
+"court"
+],
+"u1774898988393-5c752e4d55e9": [
+"court"
+],
+"u1676181739678-47d76dc38a87": [
+"court"
+],
+"u1589578527966-fdac0f44566c": [
+"court"
+],
+"u1521437100987-e1cb2178879b": [
+"arrest",
+"court"
+],
+"u1637519943275-8b29d6f49f47": [
+"arrest",
+"court"
+],
+"u1618914240221-2fa78110c0c4": [
+"arrest",
+"court"
+],
+"u1676629872240-8a123a83f0a7": [
+"arrest",
+"alcohol"
+],
+"u1605546290557-ff57ffe5abcc": [
+"camera",
+"speed"
+],
+"u1766524872202-ae69163a4218": [
+"camera"
+],
+"u1772960567585-f123cf501f72": [
+"camera",
+"highway"
+],
+"u1714658950443-883a30414223": [
+"camera",
+"speed"
+],
+"u1541492845268-2c3c2765dc58": [
+"fire",
+"night"
+],
+"u1770666855834-317a5c845949": [
+"fire",
+"night"
+],
+"u1588026236460-140eaa866e82": [
+"fire",
+"rescue"
+],
+"u1542718311-3bba3adc74ec": [
+"fire",
+"rescue"
+],
+"u1738238703655-4eef1ed13d01": [
+"snow",
+"damage",
+"crash_front"
+],
+"u1789743151466-5ba55810692c": [
+"snow",
+"offroad"
+],
+"u1764148507169-c988dbb00757": [
+"snow",
+"damage"
+],
+"u1668686074250-7736e056e53a": [
+"offroad"
+],
+"u1612591853748-e1cdbbdf6638": [
+"offroad",
+"damage"
+],
+"u1589830337183-2e3c82064840": [
+"offroad"
+],
+"u1553981066-7afef6d62a35": [
+"snow",
+"tyre"
+],
+"u1565300480288-deb407e6ae15": [
+"scooter",
+"city"
+],
+"u1760386128692-81476422e599": [
+"scooter",
+"city"
+],
+"u1761823931802-f7e94c1189e7": [
+"scooter"
+],
+"u1611956292173-c2445aa61709": [
+"scooter",
+"city"
+],
+"u1513894697031-3e3aa4c54326": [
+"fire"
+],
+"u1608487583634-0f31766e4cb1": [
+"crossing",
+"pedestrian"
+],
+"u1774686251372-33e8fae4faef": [
+"works",
+"rain"
+],
+"u1790309153099-aec8ca183401": [
+"police",
+"night"
+],
+"u1642438114426-bad6b9ce05da": [
+"ambulance",
+"night"
 ]
 }
 }
