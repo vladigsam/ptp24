@@ -10,10 +10,13 @@
 Пуска се от crawl.py и backfill.py след записа на новините. Записва само променените файлове."""
 import json, os, re, html, glob, datetime as dt
 from zoneinfo import ZoneInfo
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ilu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo('Europe/Sofia')
 SITE = 'https://ptp24.eu'
+CFB = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "a4cbc505a61b42ab9e10493efcbea1a4"}\'></script>'   # Cloudflare Web Analytics
 PSLUG = {'Благоевград':'blagoevgrad','Бургас':'burgas','Варна':'varna','Велико Търново':'veliko-tarnovo','Видин':'vidin',
          'Враца':'vratsa','Габрово':'gabrovo','Добрич':'dobrich','Кърджали':'kardzhali','Кюстендил':'kyustendil','Ловеч':'lovech',
          'Монтана':'montana','Пазарджик':'pazardzhik','Перник':'pernik','Плевен':'pleven','Пловдив':'plovdiv','Разград':'razgrad',
@@ -76,15 +79,15 @@ FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни н
 def cur_nav(path):
     return NAV.replace('<a href="' + path + '">', '<a href="' + path + '" aria-current="page">')
 
-def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots=''):
+def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots='', og=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ''
     return (f'<!DOCTYPE html>\n<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc[:300])}"><link rel="canonical" href="{SITE}{path}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="ПТП 24"><meta property="og:title" content="{e(title)}">'
             f'<meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{SITE}{path}">'
-            f'<meta property="og:image" content="{SITE}/og.png"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
+            f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
-            f'{FONTS}<link rel="stylesheet" href="/p.css?v=2">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}</body></html>\n')
+            f'{FONTS}<link rel="stylesheet" href="/p.css?v=2">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
 
 def write(rel, text, changed):
     p = os.path.join(ROOT, rel)
@@ -144,23 +147,28 @@ def news_sitemap(items, changed):
 
 def news_page(i):
     sl = PSLUG[i['region']]; m = i['date'][:7]
+    pid = i.get('img') or ilu.pick(i)
     body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/oblast/{sl}">{e(i["region"])}</a> › <a href="/mesec/{m}">{e(mes_bg(m))}</a></div>'
             f'<article><div class="kick" style="margin-top:14px"><span class="tag{"" if i["type"] == "ПТП" else " g"}">{e(i["type"])}</span>'
             f'<span>{e(i["region"])} · {e(date_bg(i["date"]))} {e(i.get("time", ""))}</span>{toll(i)}</div>'
             f'<h1>{e(i["title"])}</h1>' + (f'<p class="kick">{e(i["place"])}</p>' if i.get('place') else '') +
-            f'<p class="lead">{e(i["summary"])}</p>' +
+            (f'<figure class="ilu"><img src="{ilu.src(pid)}" alt="" width="1200" height="800" loading="eager"><figcaption>{e(ilu.credit(pid))}</figcaption></figure>' if pid else '') +
+            (''.join(f'<p>{e(x)}</p>' for x in re.split(r'\n\s*\n', i['text']) if x.strip()) if i.get('text') else f'<p class="lead">{e(i["summary"])}</p>') +
             (f'<div class="box"><b>Етап на делото</b>{e(i["case"])}</div>' if i.get('case') else '') +
             '<h2>Коментари</h2>' +
             (f'<div class="kom"><b>Експертът обяснява</b><p>{e(i["expert"])}</p></div>' if i.get('expert') else '') +
             f'<p><a class="btn" href="/#{e(i["id"])}">Коментирайте или изпратете становище →</a></p>'
-            f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p></article>')
+            f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p>' +
+            (f'<p class="izt">По информация на: ' + ', '.join(f'<a href="{e(s["url"])}" rel="nofollow noopener" target="_blank">{e(s["name"])}</a>' for s in i.get('sources', [])[:3]) + '</p>' if i.get('sources') else '') +
+            '</article><style>.ilu{margin:16px 0}.ilu img{width:100%;height:auto;border-radius:12px;display:block;aspect-ratio:3/2;object-fit:cover}.ilu figcaption{font-size:12px;color:#9aa0a6;margin-top:4px}'
+            '.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
-          'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/og.png'], 'inLanguage': 'bg',
+          'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png'], 'inLanguage': 'bg',
           'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ', България'},
           'author': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE},
           'publisher': {'@type': 'Organization', 'name': 'ПТП 24', 'logo': {'@type': 'ImageObject', 'url': f'{SITE}/logo.png'}}}
-    return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld)
+    return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, og=f'{SITE}/img/ilu/{pid}.jpg' if pid else None)
 
 def rss(title, link, items):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>', f'<title>{e(title)}</title><link>{e(link)}</link>',
