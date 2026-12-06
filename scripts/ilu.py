@@ -134,8 +134,10 @@ def src(pid, small=False):
     return f'/img/ilu/{pid}{"-s" if small else ""}.webp'
 
 def credit(pid):
-    a = ((M or {}).get('meta') or {}).get(str(pid), {}).get('a')
-    return f'Илюстративна снимка{": " + a if a else ""} / Pexels'
+    m = ((M or {}).get('meta') or {}).get(str(pid), {})
+    a = m.get('a')
+    src = 'Unsplash' if str(pid).startswith('u') else 'Pexels'
+    return f'Илюстративна снимка{": " + a if a else ""} / {src}'
 
 def assign(items, last=8):
     """Снимка за всяка новина (от най-новата към най-старата); последните `last` избрани не се повтарят."""

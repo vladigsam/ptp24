@@ -1,6 +1,6 @@
-"""Изтегля одобрените илюстративни снимки от Pexels (img/ilu/list.txt) и прави уеб варианти + manifest.json.
+"""Изтегля одобрените илюстративни снимки от Pexels и Unsplash (id с „u“) (img/ilu/list.txt) и прави уеб варианти + manifest.json.
 Ред в list.txt: <категория>: <id> <id> ...   Лиценз: https://www.pexels.com/license/ (свободно ползване, без задължително авторство)."""
-import io, json, os, sys, time, urllib.request
+import io, json, os, re, sys, time, urllib.request
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,12 +13,15 @@ def get(url):
         return r.read()
 
 def main():
+    global US
+    try: US = json.load(open(os.path.join(D, 'unsplash.json'), encoding='utf-8'))
+    except Exception: US = {}
     cats = {}
     for ln in open(os.path.join(D, 'list.txt'), encoding='utf-8'):
         if ':' not in ln or ln.lstrip().startswith('#'):
             continue
         c, ids = ln.split(':', 1)
-        cats[c.strip()] = [x for x in ids.split() if x.isdigit()]
+        cats[c.strip()] = [x for x in ids.split() if x.isdigit() or re.fullmatch(r'u\d+-[0-9a-f]+', x)]
     try: man = json.load(open(MAN, encoding='utf-8'))
     except Exception: man = {}
     meta = man.get('meta', {})
@@ -29,7 +32,9 @@ def main():
             fn = os.path.join(D, pid + '.webp')
             if not os.path.exists(fn):
                 try:
-                    im = Image.open(io.BytesIO(get(f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')))
+                    url = (f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
+                           else f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')
+                    im = Image.open(io.BytesIO(get(url)))
                     im = ImageOps.exif_transpose(im).convert('RGB')
                     a = im.copy(); a.thumbnail((1200, 1200)); a.save(fn, 'WEBP', quality=72, method=6)
                     b = im.copy(); b.thumbnail((480, 480)); b.save(os.path.join(D, pid + '-s.webp'), 'WEBP', quality=68, method=6)
@@ -37,7 +42,10 @@ def main():
                     time.sleep(0.3)
                 except Exception as e:
                     print('грешка', pid, e); continue
-            meta.setdefault(pid, {'u': f'https://www.pexels.com/photo/{pid}/', 'l': 'Pexels License', 'd': time.strftime('%Y-%m-%d')})
+            if pid.startswith('u'):
+                meta.setdefault(pid, {'u': f'https://unsplash.com/photos/{US.get(pid, pid[1:])}', 'l': 'Unsplash License', 'd': time.strftime('%Y-%m-%d')})
+            else:
+                meta.setdefault(pid, {'u': f'https://www.pexels.com/photo/{pid}/', 'l': 'Pexels License', 'd': time.strftime('%Y-%m-%d')})
             ok_cats[c].append(pid)
         print(c, len(ok_cats[c]), 'от', len(ids))
     json.dump({'cats': ok_cats, 'meta': meta}, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
