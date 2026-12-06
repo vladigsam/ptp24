@@ -1,0 +1,46 @@
+"""Изтегля одобрените илюстративни снимки от Pexels (img/ilu/list.txt) и прави уеб варианти + manifest.json.
+Ред в list.txt: <категория>: <id> <id> ...   Лиценз: https://www.pexels.com/license/ (свободно ползване, без задължително авторство)."""
+import io, json, os, sys, time, urllib.request
+from PIL import Image, ImageOps
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, 'img', 'ilu')
+MAN = os.path.join(D, 'manifest.json')
+
+def get(url):
+    req = urllib.request.Request(url, headers={'user-agent': 'Mozilla/5.0 (ptp24.eu)'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+def main():
+    cats = {}
+    for ln in open(os.path.join(D, 'list.txt'), encoding='utf-8'):
+        if ':' not in ln or ln.lstrip().startswith('#'):
+            continue
+        c, ids = ln.split(':', 1)
+        cats[c.strip()] = [x for x in ids.split() if x.isdigit()]
+    try: man = json.load(open(MAN, encoding='utf-8'))
+    except Exception: man = {}
+    meta = man.get('meta', {})
+    ok_cats = {}
+    for c, ids in cats.items():
+        ok_cats[c] = []
+        for pid in ids:
+            fn = os.path.join(D, pid + '.webp')
+            if not os.path.exists(fn):
+                try:
+                    im = Image.open(io.BytesIO(get(f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')))
+                    im = ImageOps.exif_transpose(im).convert('RGB')
+                    a = im.copy(); a.thumbnail((1200, 1200)); a.save(fn, 'WEBP', quality=72, method=6)
+                    b = im.copy(); b.thumbnail((480, 480)); b.save(os.path.join(D, pid + '-s.webp'), 'WEBP', quality=68, method=6)
+                    ImageOps.fit(im, (1200, 630), Image.LANCZOS).save(os.path.join(D, pid + '.jpg'), 'JPEG', quality=78, optimize=True, progressive=True)
+                    time.sleep(0.3)
+                except Exception as e:
+                    print('грешка', pid, e); continue
+            meta.setdefault(pid, {'u': f'https://www.pexels.com/photo/{pid}/', 'l': 'Pexels License', 'd': time.strftime('%Y-%m-%d')})
+            ok_cats[c].append(pid)
+        print(c, len(ok_cats[c]), 'от', len(ids))
+    json.dump({'cats': ok_cats, 'meta': meta}, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+
+if __name__ == '__main__':
+    main()
