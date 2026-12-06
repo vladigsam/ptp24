@@ -20,6 +20,8 @@ permissions:
 concurrency:
   group: crawl
   cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'   # без промени в scripts/__pycache__ при всяко пускане (иначе – излишно публикуване на сайта)
 jobs:
   crawl:
     runs-on: ubuntu-latest
