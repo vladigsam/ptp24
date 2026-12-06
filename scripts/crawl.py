@@ -232,7 +232,10 @@ MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flag
               'https://glasnews.bg/', 'https://bulnews.bg/', 'https://www.dunavmost.com/', 'https://www.bgnes.bg/', 'https://news.bg/',
               'https://telegraph.bg/', 'https://pik.bg/', 'https://www.shum.bg/', 'https://borbabg.com/', 'https://iskra.bg/',
               'https://www.focus-news.net/', 'https://www.euronewsbulgaria.com/', 'https://kazanlak.com/',
-              'https://dobrichonline.com/', 'https://kvorum.bg/']
+              'https://dobrichonline.com/', 'https://kvorum.bg/',
+              # Плевен и Русе
+              'https://www.zapleven.com/', 'https://plevenzapleven.bg/', 'https://www.nabludatel.bg/', 'https://www.posrednik.bg/',
+              'https://regionpleven.bg/', 'https://www.tvn.bg/', 'https://www.utroru.bg/', 'https://www.ruseinfo.net/', 'https://www.rusemedia.com/']
 MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
 # при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
 BIG = re.compile(r'загина|загинал|почина|жертв|смъртт?|тежк\w* (?:катастроф|ПТП)|верижн|дете|деца|автобус|в критично състояние|опасност за живота', re.I)
