@@ -591,7 +591,7 @@ function qinit(){const y=document.getElementById('qy'),m=document.getElementById
  const now=new Date().getFullYear();for(let i=now;i>=2024;i--)y.add(new Option(String(i),String(i)));
  MES.forEach((t,i)=>m.add(new Option(t,String(i+1))));for(let i=1;i<=31;i++)d.add(new Option(String(i),String(i)));
  [y,m,d].forEach(e=>e.addEventListener('change',qrun));let tm;document.getElementById('qs').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(qrun,400)});
- document.getElementById('qx').addEventListener('click',()=>{document.getElementById('qs').value='';y.value=m.value=d.value='';qrun()})}
+ document.getElementById('qx').addEventListener('click',()=>{document.getElementById('qs').value='';y.value=m.value=d.value='';qrun()});const _q=new URLSearchParams(location.search).get('q');if(_q){document.getElementById('qs').value=_q;qrun();setTimeout(()=>document.getElementById('qs').scrollIntoView({block:'center'}),300)}}
 qinit();
 window.PTP_ITEMS=()=>(ARCH||[]).concat(DATA.items);
 /* ---------- Днес / Вчера / По-рано + „Покажи още“ ---------- */
