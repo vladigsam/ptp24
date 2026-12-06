@@ -219,20 +219,35 @@ def bta_official(seen):
     return out, done
 
 # ---------- RSS на медиите (по-бързо от Google News) ----------
-MEDIA_RSS = ['https://www.bta.bg/bg/rss/free', 'https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today',
-             'https://www.24chasa.bg/rss', 'https://trud.bg/rss/', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
-             'https://www.novini.bg/rss', 'https://www.blitz.bg/rss', 'https://btvnovinite.bg/rss/', 'https://www.marica.bg/rss',
-             'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php',
-             'https://www.ruse24.bg/rss.php', 'https://www.flagman.bg/rss', 'https://www.moreto.net/rss.php', 'https://www.bgonair.bg/rss']
+MEDIA_RSS = ['https://www.bta.bg/bg/rss/free', 'https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today', 'https://dnes.dir.bg/feeds/rss',
+             'https://www.24chasa.bg/rss', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
+             'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php', 'https://www.ruse24.bg/rss.php']
+# сайтове без работещ RSS – заглавията се взимат направо от началната страница
+MEDIA_HTML = ['https://trafficnews.bg/', 'https://www.marica.bg/', 'https://trud.bg/', 'https://btvnovinite.bg/', 'https://www.blitz.bg/',
+              'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
+              'https://www.novinite.bg/', 'https://www.monitor.bg/', 'https://www.standartnews.com/']
 MAX_MEDIA = 25
+
+def html_items(url):
+    """Заглавия от началната страница: връзки към същия сайт с текст за ПТП (без дата – само нови спрямо видяното)."""
+    page, host = get(url), urllib.parse.urlparse(url).netloc.replace('www.', '')
+    out, seen = [], set()
+    for m in re.finditer(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', page, re.S | re.I):
+        u = urllib.parse.urljoin(url, html.unescape(m.group(1)))
+        t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', m.group(2)))).strip()
+        if len(t) < 30 or host not in urllib.parse.urlparse(u).netloc or u in seen: continue
+        seen.add(u); out.append((t, '', u, ''))
+    return out
 
 def media_candidates(known_titles, taken):
     out = []
     def one(url):
-        try: return url, list(rss_items(url))
+        try:
+            if url in MEDIA_HTML: return url, html_items(url)
+            return url, list(rss_items(url))
         except Exception as e: return url, e
     with ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(one, MEDIA_RSS))
+        res = list(ex.map(one, MEDIA_RSS + MEDIA_HTML))
     stat = {}
     for url, lst in res:
         host = urllib.parse.urlparse(url).netloc.replace('www.', '')
