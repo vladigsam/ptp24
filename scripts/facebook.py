@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""ПТП 24 – автоматично публикуване на новите новини във Facebook страницата.
+Пуска се от crawl.yml след публикуването на сайта. Чете /tmp/ptp24_new.json (новите id от този обход, записани от crawl.py).
+Нужни тайни в GitHub (Settings → Secrets and variables → Actions): FB_PAGE_ID и FB_PAGE_TOKEN (дълготраен токен на страницата).
+Без тях скриптът не прави нищо. FB_API_VERSION – по избор (по подразбиране v26.0)."""
+import json, os, sys, time, urllib.request, urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = 'https://ptp24.eu'
+PAGE = (os.environ.get('FB_PAGE_ID') or '').strip()
+TOKEN = (os.environ.get('FB_PAGE_TOKEN') or '').strip()
+VER = (os.environ.get('FB_API_VERSION') or 'v26.0').strip()
+NEW = '/tmp/ptp24_new.json'
+MAX_POSTS = 15          # таван за един обход – да не се „залива“ страницата
+
+TAG = {'ПТП': '🔴 ГОРЕЩО', 'Съдебна хроника': '⚖️ СЪДЕБНА ХРОНИКА', 'Анализ': '📊 АНАЛИЗ', 'Пътна обстановка': '⚠️ ПЪТНА ОБСТАНОВКА'}
+
+def log(*a): print(*a, file=sys.stderr, flush=True)
+
+def hashtag(s):
+    return '#' + ''.join(ch for ch in s.replace(' ', '') if ch.isalnum())
+
+def message(i):
+    head = TAG.get(i.get('type'), '🔴 ГОРЕЩО')
+    toll = []
+    if int(i.get('killed') or 0): toll.append(f'загинали: {i["killed"]}')
+    if int(i.get('injured') or 0): toll.append(f'пострадали: {i["injured"]}')
+    parts = [f'{head} | {i["title"]}', '',
+             f'📍 {i.get("place") or i["region"]} · {".".join(reversed(i["date"].split("-")))} {i.get("time", "")}'.strip() + (f' · {", ".join(toll)}' if toll else ''),
+             '', i['summary']]
+    if i.get('expert'):
+        parts += ['', f'🔎 Експертът обяснява: {i["expert"]}']
+    parts += ['', f'👉 {SITE}/n/{i["id"]}', '', ' '.join(['#ПТП', '#катастрофа', hashtag(i['region'].replace('(столица)', ''))])]
+    return '\n'.join(parts)
+
+def live(url, tries=12):
+    """Изчаква страницата да е публикувана (Cloudflare), за да има Facebook правилен преглед на връзката."""
+    for _ in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                if url.rsplit('/', 1)[-1] in r.read().decode('utf-8', 'ignore'):
+                    return True
+        except Exception:
+            pass
+        time.sleep(15)
+    return False
+
+def post(i):
+    data = urllib.parse.urlencode({'message': message(i), 'link': f'{SITE}/n/{i["id"]}', 'access_token': TOKEN}).encode()
+    req = urllib.request.Request(f'https://graph.facebook.com/{VER}/{PAGE}/feed', data=data)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r).get('id')
+
+def main():
+    if not (PAGE and TOKEN):
+        log('Facebook: няма FB_PAGE_ID / FB_PAGE_TOKEN – пропускам'); return
+    try:
+        ids = json.load(open(NEW, encoding='utf-8'))
+    except Exception:
+        log('Facebook: няма нови новини'); return
+    items = {i['id']: i for i in json.load(open(os.path.join(ROOT, 'novini', 'news.json'), encoding='utf-8')).get('items', [])}
+    todo = [items[x] for x in ids if x in items][:MAX_POSTS]
+    if not todo:
+        log('Facebook: няма нови новини'); return
+    live(f'{SITE}/n/{todo[0]["id"]}')
+    n = 0
+    for i in reversed(todo):          # по-старите първо – най-новата остава най-отгоре в страницата
+        try:
+            pid = post(i); n += 1; log('Facebook:', i['id'], pid)
+            time.sleep(5)
+        except urllib.error.HTTPError as e:
+            log('Facebook грешка:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
+            if e.code in (400, 401, 403) and n == 0:
+                break                 # грешен или изтекъл токен – няма смисъл да се опитва нататък
+        except Exception as e:
+            log('Facebook грешка:', i['id'], e)
+    log('Facebook: публикувани', n, 'от', len(todo))
+
+if __name__ == '__main__':
+    main()
