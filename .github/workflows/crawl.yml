@@ -67,6 +67,12 @@ jobs:
             git pull --rebase -X theirs origin main || { git rebase --abort; exit 1; }
           done
           exit 1
+      - name: Facebook – новите новини в страницата
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python scripts/facebook.py
       - name: IndexNow (Bing, Yandex, Seznam и др.)
         continue-on-error: true
         run: python scripts/indexnow.py
