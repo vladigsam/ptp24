@@ -254,7 +254,8 @@ def call_claude(cands, published):
     SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6   # приблизително (Sonnet)
     return json.loads(m.group(0)) if m else []
 
-ENRICH_N = int(os.environ.get('ENRICH_N') or 4)   # колко публикувани новини без пълен текст се допълват при едно пускане
+ENRICH_N = int(os.environ.get('ENRICH_N') or 0)   # 0 = старите новини не се допълват (по желание на редакцията)
+_ENRICH_OLD = 4   # колко публикувани новини без пълен текст се допълват при едно пускане
 
 SV = 2                                       # версия на стила на преразказа; по-стари текстове се преработват
 BAD = re.compile(r'към момента|по първоначални данни|на място (?:пристига|пристигат|са изпратени|е изпратен)|екип(?:и|ът)? на полицията|инцидент|катастроф|\bкол(?:а|ата|и|ите)\b|шофьор|\bхора(?:та)?\b|блъсна|заби|все още се изясняват|не е ясно|превозни средства|преобръща се|установява се|пристига', re.I)
@@ -265,7 +266,8 @@ def restyle(items, n=8):
     """Текстовете с разговорни изрази или по-стара версия на стила – преработват се в стила на експертизите (без търсене, евтино)."""
     a = SYSTEM.index('   СТИЛ –'); b = SYSTEM.index('   „summary“')
     rules = SYSTEM[a:b]
-    todo = [i for i in items if i.get('text') and not i.get('sx') and (i.get('sv') != SV or BAD.search(i['text'] + ' ' + i.get('summary', '')))][:n]
+    now = NOW.isoformat(timespec='seconds')[:13]
+    todo = [i for i in items if (i.get('added') or '')[:13] == now and i.get('text') and not i.get('sx') and (i.get('sv') != SV or BAD.search(i['text'] + ' ' + i.get('summary', '')))][:n]
     for k in range(0, len(todo), 4):
         part = todo[k:k + 4]
         user = json.dumps({i['id']: {'summary': i['summary'], 'text': i['text']} for i in part}, ensure_ascii=False)
@@ -578,6 +580,7 @@ def main():
             enrich(items)
         except Exception as e:
             log('допълване', e)
+    if TOKEN:
         try:
             restyle(items)
         except Exception as e:
