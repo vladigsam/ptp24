@@ -43,6 +43,8 @@ def message(i):
     parts = [f'{head} | {i["title"]}', '',
              f'📍 {i.get("place") or i["region"]} · {".".join(reversed(i["date"].split("-")))} {i.get("time", "")}'.strip() + (f' · {", ".join(toll)}' if toll else ''),
              '', body(i)]
+    if i.get('type') == 'ПТП':
+        parts += ['', '📢 Търсят се очевидци: ако сте видели това ПТП или имате снимки, видеозапис или други данни за него – пишете ни в съобщение или на ptp24.eu.']
     parts += ['', f'👉 {SITE}/n/{i["id"]}', '', ' '.join(['#ПТП', '#катастрофа', hashtag(i['region'].replace('(столица)', ''))])]
     return '\n'.join(parts)
 
