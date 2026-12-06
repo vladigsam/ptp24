@@ -3,7 +3,7 @@
 Пуска се от crawl.yml след публикуването на сайта. Чете /tmp/ptp24_new.json (новите id от този обход, записани от crawl.py).
 Нужни тайни в GitHub (Settings → Secrets and variables → Actions): FB_PAGE_ID и FB_PAGE_TOKEN (дълготраен токен на страницата).
 Без тях скриптът не прави нищо. FB_API_VERSION – по избор (по подразбиране v26.0)."""
-import json, os, sys, time, urllib.request, urllib.parse
+import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://ptp24.eu'
@@ -44,11 +44,21 @@ def live(url, tries=12):
         time.sleep(15)
     return False
 
-def post(i):
-    data = urllib.parse.urlencode({'message': message(i), 'link': f'{SITE}/n/{i["id"]}', 'access_token': TOKEN}).encode()
-    req = urllib.request.Request(f'https://graph.facebook.com/{VER}/{PAGE}/feed', data=data)
+def _api(edge, fields):
+    data = urllib.parse.urlencode(dict(fields, access_token=TOKEN)).encode()
+    req = urllib.request.Request(f'https://graph.facebook.com/{VER}/{PAGE}/{edge}', data=data)
     with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r).get('id')
+        res = json.load(r)
+    return res.get('post_id') or res.get('id')
+
+def post(i):
+    """Публикация със снимка (Facebook показва снимките на повече хора от линковете); при грешка – като линк."""
+    if i.get('img'):
+        try:
+            return _api('photos', {'url': f'{SITE}/img/ilu/{i["img"]}.jpg', 'caption': message(i)})
+        except urllib.error.HTTPError as e:
+            log('Facebook снимка – грешка, публикувам като линк:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
+    return _api('feed', {'message': message(i), 'link': f'{SITE}/n/{i["id"]}'})
 
 def main():
     if not (PAGE and TOKEN):
