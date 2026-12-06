@@ -225,7 +225,15 @@ MEDIA_RSS = ['https://www.bta.bg/bg/rss/free', 'https://nova.bg/rss/latest', 'ht
 # сайтове без работещ RSS – заглавията се взимат направо от началната страница
 MEDIA_HTML = ['https://trafficnews.bg/', 'https://www.marica.bg/', 'https://trud.bg/', 'https://btvnovinite.bg/', 'https://www.blitz.bg/',
               'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
-              'https://www.novinite.bg/', 'https://www.monitor.bg/', 'https://www.standartnews.com/']
+              'https://www.novinite.bg/', 'https://www.monitor.bg/', 'https://www.standartnews.com/',
+              # регионални
+              'https://www.bta.bg/bg/news/bulgaria/regional-news', 'https://www.podtepeto.com/', 'https://plovdiv-online.bg/',
+              'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.zagorapress.bg/', 'https://www.haskovo.net/',
+              'https://www.yambolnews.net/', 'https://www.sliven.net/', 'https://www.struma.com/', 'https://www.dobrichonline.net/',
+              'https://www.gabrovonews.bg/', 'https://www.24rodopi.com/', 'https://www.moreto.net/']
+MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
+# при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
+BIG = re.compile(r'загина|загинал|почина|жертв|смъртт?|тежк\w* (?:катастроф|ПТП)|верижн|дете|деца|автобус|в критично състояние|опасност за живота', re.I)
 MAX_MEDIA = 25
 
 def html_items(url):
@@ -251,7 +259,7 @@ def media_candidates(known_titles, taken):
     stat = {}
     for url, lst in res:
         host = urllib.parse.urlparse(url).netloc.replace('www.', '')
-        if isinstance(lst, Exception): stat[host] = 'грешка'; continue
+        if isinstance(lst, Exception): stat[host] = 'грешка: ' + str(lst)[:40]; continue
         n = 0
         for t, d, u, pub in lst:
             key = norm(t)
@@ -685,9 +693,11 @@ def main():
     known_titles = {norm(i['title']) for i in items}
     SEEN.update(data.get('seen', []))
     cands = [] if ONLY_OD else candidates(known_titles, known_urls)
-    if extra_ok and not ONLY_OD:
+    if extra_ok:
         try:
-            cands += media_candidates(known_titles, {norm(c['title']) for c in cands})
+            mc = media_candidates(known_titles, {norm(c['title']) for c in cands})
+            if ONLY_OD: mc = [c for c in mc if BIG.search(c['title'])]   # бърза проверка – само тежките
+            cands += mc
         except Exception as e:
             log('медии RSS', e)
     try:
@@ -704,7 +714,7 @@ def main():
         bo, bd = bta_official(SEEN | known_urls)
         odc += bo; od_done += bd; log('БТА официални', len(bo))
     log('нови първи виждания', save_vreme())
-    if ONLY_OD and not odc:
+    if ONLY_OD and not odc and not cands:
         log('бърза проверка на ОДМВР – няма нови съобщения'); return
     log('кандидати', len(cands), 'ОДМВР', len(odc), 'дни', OD_DAYS)
     cands += odc
