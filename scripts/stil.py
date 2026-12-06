@@ -206,7 +206,7 @@ def rewrite(batch, ask):
     user = '\n\n'.join(f'[{b["id"]}]\nВид: {b.get("type", "")}\nНовина: {b.get("title", "")}\n{(b.get("summary") or "")[:600]}\nСтара бележка: {b["expert"]}'
                        + (f'\nДобави като последно изречение (дословно или с малки промени): „{pick(b)}“' + (' Приложи и т. 6а.' if TRAKIA.search(b.get('title', '') + ' ' + (b.get('summary') or '')) else '') if needs_nezav(b) else '') for b in batch)
     want = {b['id'] for b in batch if needs_nezav(b)}
-    text = ask(REWRITE_SYS + '\n\n' + EXPERT_STYLE, user, 300 * len(batch) + 500)
+    text = ask(REWRITE_SYS + '\n\n' + EXPERT_STYLE, user, 600 * len(batch) + 800)
     m = re.search(r'\[.*\]', text or '', re.S)
     out = {}
     for o in (json.loads(m.group(0)) if m else []):
