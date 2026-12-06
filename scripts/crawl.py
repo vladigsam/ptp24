@@ -222,7 +222,7 @@ def bta_official(seen):
     return out, done
 
 # ---------- RSS на медиите (по-бързо от Google News) ----------
-MEDIA_RSS = ['https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today', 'https://dnes.dir.bg/feeds/rss',
+MEDIA_RSS = ['https://plevenzapleven.bg/feed/', 'https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today', 'https://dnes.dir.bg/feeds/rss',
              'https://www.24chasa.bg/rss', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
              'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php', 'https://www.ruse24.bg/rss.php']
 # сайтове без работещ RSS – заглавията се взимат направо от началната страница
@@ -237,7 +237,7 @@ MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flag
               'https://www.focus-news.net/', 'https://www.euronewsbulgaria.com/', 'https://kazanlak.com/',
               'https://dobrichonline.com/', 'https://kvorum.bg/',
               # Плевен и Русе
-              'https://www.zapleven.com/', 'https://plevenzapleven.bg/', 'https://www.nabludatel.bg/', 'https://www.posrednik.bg/',
+              'https://www.zapleven.com/', 'https://www.nabludatel.bg/', 'https://www.posrednik.bg/',
               'https://regionpleven.bg/', 'https://www.tvn.bg/', 'https://www.utroru.bg/', 'https://www.ruseinfo.net/', 'https://www.rusemedia.com/']
 MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
 # при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
