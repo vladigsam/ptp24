@@ -81,7 +81,7 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .lead p{margin:0;font-size:17.5px}
 .exp{border-left:4px solid var(--red);background:var(--soft);padding:12px 14px;border-radius:0 10px 10px 0;font-size:15.5px}
 .exp b{display:block;font-size:13px;color:var(--red2);margin-bottom:2px}
-.src{font-size:14px;color:var(--mut)}.ilu{display:block}.ilu img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block;margin:6px 0 10px}.card .ilu{float:right;width:128px;margin:2px 0 6px 12px}.card .ilu img{aspect-ratio:4/3;margin:0}.card::after{content:'';display:block;clear:both}
+.src{font-size:14px;color:var(--mut)}.ilu{display:block}.ilu img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block;margin:6px 0 10px}.card .ilu{float:right;width:128px;margin:2px 0 6px 12px}.card .ilu img{aspect-ratio:4/3;margin:0}.card::after{content:'';display:block;clear:both}.ilu{position:relative}.ilu .cr{position:absolute;right:4px;bottom:12px;font-size:7px;line-height:1;color:rgba(255,255,255,.55);text-shadow:0 0 2px rgba(0,0,0,.5);max-width:95%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}.card .ilu .cr{bottom:2px}
 .src a{color:var(--blue)}
 .share{display:flex;gap:8px;flex-wrap:wrap}
 .share a,.share button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer}
@@ -559,7 +559,7 @@ const scene=(n,big)=>`<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid s
 const ico=(n,big)=>`<span class="ico${big?' big':''}" aria-hidden="true"><svg viewBox="34 34 252 126" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="320" height="160" fill="#1d2126"/><rect y="138" width="320" height="22" fill="#2b3036"/>${ICON[n.icon]||ICON.car}</svg></span>`;
 const hd=(n,big,tag)=>`<div class="hd">${ico(n,big)}<div><div class="where">${esc(n.region)}${n.place?` <span>· ${esc(n.place)}</span>`:''}</div><div class="kick">${tag}<span>${fd(n.date)}${n.time?', '+esc(n.time):''}</span>${toll(n)}</div></div></div>`;
 const toll=n=>{const a=[];if(n.killed)a.push(n.killed===1?'1 загинал':`${n.killed} загинали`);if(n.injured)a.push(n.injured===1?'1 ранен':`${n.injured} ранени`);return a.length?`<span class="toll">${a.join(', ')}</span>`:''};
-const hl=n=>`<a class="hl" href="/n/${esc(n.id)}">${esc(n.title)}</a>`; const im=(n,b)=>n.img?`<a href="/n/${esc(n.id)}" class="ilu${b?' b':''}" tabindex="-1" aria-hidden="true"><img src="/img/ilu/${esc(n.img)}${b?'':'-s'}.webp" alt="" loading="${b?'eager':'lazy'}"></a>`:'';
+const hl=n=>`<a class="hl" href="/n/${esc(n.id)}">${esc(n.title)}</a>`; const im=(n,b)=>n.img?`<a href="/n/${esc(n.id)}" class="ilu${b?' b':''}" tabindex="-1" aria-hidden="true"><img src="/img/ilu/${esc(n.img)}${b?'':'-s'}.webp" alt="" loading="${b?'eager':'lazy'}">${n.cr?`<span class="cr">${esc(n.cr)}</span>`:''}</a>`:'';
 const srcs=n=>(n.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="nofollow noopener">${esc(s.name)}</a>`).join(', ');
 let STV={};fetch('/api/stanovishta').then(r=>r.ok?r.json():{}).then(j=>{STV=j||{};if(DATA.items.length)draw()}).catch(()=>{});
 const stBox=n=>(STV[n.id]||[]).map(x=>`<div class="stbox"><b>Становище на участник${x.q?' · '+esc(x.q):''}</b><p>${esc(x.t)}</p><small>${esc(x.n)} · ${fd(x.d.slice(0,10))} · публикувано без изменение; изразява мнението на автора, а не на ПТП 24.</small></div>`).join('');
