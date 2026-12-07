@@ -8,7 +8,7 @@ D = os.path.join(ROOT, 'img', 'ilu')
 MAN = os.path.join(D, 'manifest.json')
 
 def get(url):
-    req = urllib.request.Request(url, headers={'user-agent': 'Mozilla/5.0 (ptp24.eu)'})
+    req = urllib.request.Request(url, headers={'user-agent': 'ptp24-bot/1.0 (https://ptp24.eu; info@ptp24.eu)'})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
@@ -16,12 +16,14 @@ def main():
     global US
     try: US = json.load(open(os.path.join(D, 'unsplash.json'), encoding='utf-8'))
     except Exception: US = {}
+    try: CM = json.load(open(os.path.join(D, 'commons.json'), encoding='utf-8'))
+    except Exception: CM = {}
     cats = {}
     for ln in open(os.path.join(D, 'list.txt'), encoding='utf-8'):
         if ':' not in ln or ln.lstrip().startswith('#'):
             continue
         c, ids = ln.split(':', 1)
-        cats[c.strip()] = [x for x in ids.split() if x.isdigit() or re.fullmatch(r'u\d+-[0-9a-f]+', x)]
+        cats[c.strip()] = [x for x in ids.split() if x.isdigit() or re.fullmatch(r'u\d+-[0-9a-f]+|c\d+', x)]
     try: man = json.load(open(MAN, encoding='utf-8'))
     except Exception: man = {}
     meta = man.get('meta', {})
@@ -32,7 +34,7 @@ def main():
             fn = os.path.join(D, pid + '.webp')
             if not os.path.exists(fn):
                 try:
-                    url = (f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
+                    url = (CM[pid]['url'] if pid.startswith('c') else f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
                            else f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')
                     im = Image.open(io.BytesIO(get(url)))
                     im = ImageOps.exif_transpose(im).convert('RGB')
@@ -42,7 +44,10 @@ def main():
                     time.sleep(0.3)
                 except Exception as e:
                     print('грешка', pid, e); continue
-            if pid.startswith('u'):
+            if pid.startswith('c'):
+                c = CM.get(pid, {})
+                meta.setdefault(pid, {'u': c.get('page'), 'a': c.get('a'), 'l': c.get('l'), 'lu': c.get('lu'), 'd': time.strftime('%Y-%m-%d')})
+            elif pid.startswith('u'):
                 meta.setdefault(pid, {'u': f'https://unsplash.com/photos/{US.get(pid, pid[1:])}', 'l': 'Unsplash License', 'd': time.strftime('%Y-%m-%d')})
             else:
                 meta.setdefault(pid, {'u': f'https://www.pexels.com/photo/{pid}/', 'l': 'Pexels License', 'd': time.strftime('%Y-%m-%d')})

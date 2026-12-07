@@ -119,6 +119,7 @@ def score(pid, f, item):
             s += 3                                     # предимство: детайли, отломки, загадъчни кадри
         if 'emergency' in t:
             s += 3 + (1 if {'ambulance', 'police'} <= t else 0)   # европейски линейки, полиция, пожарни – често, най-добре заедно
+            if 'bg' in t: s += 1                       # български линейки/полиция/пожарни (Wikimedia Commons) – с предимство
         if 'whole' in t:
             s -= 4                                     # цял конкретен автомобил – само ако няма по-подходящо
     return s
@@ -146,8 +147,20 @@ def src(pid, small=False):
 def credit(pid):
     m = ((M or {}).get('meta') or {}).get(str(pid), {})
     a = m.get('a')
+    if str(pid).startswith('c'):                       # Wikimedia Commons – авторството е задължително по лиценза
+        return f'Снимка: {a or "неизвестен автор"} / Wikimedia Commons, {m.get("l", "")}'.strip(', ')
     src = 'Unsplash' if str(pid).startswith('u') else 'Pexels'
     return f'Илюстративна снимка{": " + a if a else ""} / {src}'
+
+def credit_html(pid):
+    import html
+    m = ((M or {}).get('meta') or {}).get(str(pid), {})
+    t = html.escape(credit(pid))
+    if str(pid).startswith('c') and m.get('u'):
+        lic = html.escape(m.get('l') or '')
+        t = t.replace('Wikimedia Commons', f'<a href="{html.escape(m["u"])}" rel="nofollow noopener" target="_blank">Wikimedia Commons</a>')
+        if m.get('lu') and lic: t = t.replace(lic, f'<a href="{html.escape(m["lu"])}" rel="nofollow noopener" target="_blank">{lic}</a>') + ', изрязана'
+    return t
 
 def assign(items, last=8):
     """Снимка за всяка новина (от най-новата към най-старата); последните `last` избрани не се повтарят."""
@@ -156,3 +169,5 @@ def assign(items, last=8):
         p = pick(i, used=set(recent[-last:]))
         if p:
             i['img'] = p; recent.append(p)
+            if str(p).startswith('c'): i['cr'] = credit(p)
+            else: i.pop('cr', None)
