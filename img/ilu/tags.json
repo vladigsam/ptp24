@@ -1406,6 +1406,181 @@
 "damage",
 "detail",
 "glass"
+],
+"c4535123": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c9095593": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c148355344": [
+"bg",
+"emergency",
+"police"
+],
+"c148355345": [
+"bg",
+"emergency",
+"police"
+],
+"c2306559": [
+"bg",
+"emergency",
+"police"
+],
+"c4514784": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c16413807": [
+"bg",
+"emergency",
+"police"
+],
+"c54704410": [
+"bg",
+"emergency",
+"police"
+],
+"c195300294": [
+"bg",
+"emergency",
+"police"
+],
+"c15293379": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c23203802": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c27229423": [
+"ambulance",
+"bg",
+"emergency",
+"helicopter"
+],
+"c64402062": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c18210488": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c95875305": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c95875306": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c95875307": [
+"bg",
+"emergency",
+"firetruck",
+"rescue"
+],
+"c114283411": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c3967291": [
+"bg",
+"emergency",
+"police"
+],
+"c193403875": [
+"bg",
+"emergency",
+"police"
+],
+"c193410545": [
+"bg",
+"emergency",
+"police"
+],
+"c193410571": [
+"bg",
+"emergency",
+"police"
+],
+"c195508254": [
+"bg",
+"emergency",
+"police"
+],
+"c195508258": [
+"bg",
+"emergency",
+"police"
+],
+"c180441223": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c201070044": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c171294617": [
+"bg",
+"emergency",
+"police"
+],
+"c180441218": [
+"ambulance",
+"bg",
+"emergency",
+"night"
+],
+"c180441220": [
+"ambulance",
+"bg",
+"emergency"
+],
+"c9411500": [
+"bg",
+"city",
+"emergency",
+"police"
+],
+"c195300295": [
+"bg",
+"emergency",
+"police"
+],
+"c195317060": [
+"bg",
+"emergency",
+"police"
+],
+"c81557687": [
+"bg",
+"emergency",
+"police"
 ]
 }
 }
