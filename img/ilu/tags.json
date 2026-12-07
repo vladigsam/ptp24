@@ -1216,6 +1216,366 @@
 "u1790161251076-49104bda4b11": [
 "crashbike",
 "night"
+],
+"u1554734867-bf3c00a49371": [
+"ambulance",
+"brand",
+"emergency",
+"night"
+],
+"u1639278001900-e772db0c6b4a": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1633521251334-108664119318": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1633521251579-e04aedc745bc": [
+"brand",
+"emergency",
+"police"
+],
+"u1633521252775-cbb7a4408205": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1633521249135-2b4920138ca3": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1639278002463-933e09b2b3cc": [
+"brand",
+"emergency",
+"police"
+],
+"u1637016887843-c6d136c06d74": [
+"brand",
+"emergency",
+"police"
+],
+"u1606022831434-91293aebf25a": [
+"brand",
+"emergency",
+"night",
+"police"
+],
+"u1563741603582-adf5a8332a73": [
+"brand",
+"emergency",
+"police"
+],
+"u1538115081112-32c7d8401807": [
+"brand",
+"emergency",
+"police"
+],
+"u1453873531674-2151bcd01707": [
+"brand",
+"emergency",
+"police"
+],
+"u1635342294275-dd9e644da6b2": [
+"brand",
+"emergency",
+"police"
+],
+"u1626511141783-2eae71e32c8f": [
+"brand",
+"emergency",
+"police"
+],
+"u1633521253287-6e84e793837a": [
+"brand",
+"emergency",
+"police"
+],
+"u1622783089891-ddf18baab338": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1575867094974-9e16b6f55360": [
+"brand",
+"emergency",
+"fire",
+"firetruck",
+"rescue"
+],
+"u1622546457267-4c94cf343cb5": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1632844689798-5599cf29afbc": [
+"brand",
+"emergency",
+"fire",
+"firetruck",
+"rescue"
+],
+"u1614338577197-5812cb856df7": [
+"brand",
+"emergency",
+"fire",
+"firetruck",
+"rescue"
+],
+"u1656512944631-8b5c9325a0f4": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1636184671123-bfb315fb8cf3": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1625258110620-b213f56b9267": [
+"ambulance",
+"brand",
+"emergency",
+"night"
+],
+"u1712178565403-8398c7d7a266": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1650256302242-dcb5f6b6ecde": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1695985816407-7dfbd90c4f50": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1662377088160-34a2a945d590": [
+"brand",
+"emergency",
+"police"
+],
+"u1588321421727-f807ae7da8a9": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1694428236627-53da936b042c": [
+"ambulance",
+"brand",
+"emergency",
+"night"
+],
+"u1642323673473-5774b1c356cb": [
+"ambulance",
+"brand",
+"emergency",
+"night",
+"police"
+],
+"u1652793806995-7bf3265e40b0": [
+"brand",
+"emergency",
+"police"
+],
+"u1675430428387-376cabac44dc": [
+"brand",
+"emergency",
+"night",
+"police"
+],
+"u1738130399737-f39ef0637ddc": [
+"brand",
+"emergency",
+"night",
+"police"
+],
+"u1740872233154-b88852f89eda": [
+"brand",
+"city",
+"emergency",
+"police"
+],
+"u1777225733715-7b6cfedc297f": [
+"brand",
+"emergency",
+"night",
+"police"
+],
+"u1653151249244-d59d51f79a5f": [
+"brand",
+"emergency",
+"police"
+],
+"u1714733709354-0b0b40d62b55": [
+"brand",
+"emergency",
+"police"
+],
+"u1604573798699-b16359862773": [
+"brand",
+"emergency",
+"police"
+],
+"u1579037005241-a79202c7e9fd": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1599700403969-f77b3aa74837": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1638401607292-ba5ca538031e": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1619719341796-44c4d2e0eb5a": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1634025130850-1d24389e25c7": [
+"ambulance",
+"brand",
+"emergency"
+],
+"u1685449856292-3016672f0db0": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1642541400994-5bf3c9c0a8d9": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1770813669111-ebabf8c436c8": [
+"brand",
+"emergency",
+"firetruck",
+"rescue"
+],
+"u1748343411937-6686b57fa885": [
+"brand",
+"detail",
+"skid",
+"speed"
+],
+"u1615238218358-4df2be7c224f": [
+"brand",
+"detail",
+"skid",
+"speed"
+],
+"u1773034918342-d0209bd9bfbb": [
+"brand",
+"detail",
+"skid",
+"speed"
+],
+"u1763269533037-062b34e3d1c4": [
+"brand",
+"detail",
+"skid",
+"speed"
+],
+"u1706693309586-9ea697804008": [
+"brand",
+"detail",
+"rain",
+"skid",
+"speed"
+],
+"u1787848425032-47ddbc62c996": [
+"brand",
+"detail",
+"skid",
+"speed"
+],
+"u1738769527012-375706b0d36c": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1579620268136-6ef7eccc8b43": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1644658269910-8d48d2a89fe6": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1783124760017-d1662b03dde0": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1767044202331-c3a0a7cbdf43": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1763862730106-5bd865b80f5e": [
+"brand",
+"damage",
+"detail",
+"glass",
+"night"
+],
+"u1561997968-aa846c2bf255": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1663045579290-4785a5c424fe": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1515833305013-e64177301e04": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1562408589-4b96d09ec657": [
+"brand",
+"damage",
+"detail",
+"glass"
+],
+"u1646942461931-f8f5a50436e0": [
+"brand",
+"damage",
+"detail",
+"glass"
 ]
 }
 }
