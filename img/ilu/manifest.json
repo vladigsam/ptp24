@@ -373,6 +373,23 @@
 "u1515833305013-e64177301e04",
 "u1562408589-4b96d09ec657",
 "u1646942461931-f8f5a50436e0"
+],
+"commons": [
+"c4535123",
+"c9095593",
+"c148355344",
+"c148355345",
+"c2306559",
+"c4514784",
+"c16413807",
+"c54704410",
+"c195300294",
+"c15293379",
+"c23203802",
+"c27229423",
+"c64402062",
+"c18210488",
+"c95875305"
 ]
 },
 "meta": {
@@ -2394,6 +2411,111 @@
 "u1646942461931-f8f5a50436e0": {
 "u": "https://unsplash.com/photos/a-close-up-of-a-broken-glass-window-cZnlxAZv8z0",
 "l": "Unsplash License",
+"d": "2026-12-07"
+},
+"c4535123": {
+"u": "https://commons.wikimedia.org/wiki/File:Ambulance_from_Bulgaria.JPG",
+"a": "Иван Иванов",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c9095593": {
+"u": "https://commons.wikimedia.org/wiki/File:Ambulance_in_Sofia_2009_IMG_3834.JPG",
+"a": "Apostoloff",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c148355344": {
+"u": "https://commons.wikimedia.org/wiki/File:Border_police_-_Sofia_Airport,_may_2024.jpg",
+"a": "Kyah117",
+"l": "CC BY 4.0",
+"lu": "https://creativecommons.org/licenses/by/4.0",
+"d": "2026-12-07"
+},
+"c148355345": {
+"u": "https://commons.wikimedia.org/wiki/File:Border_police_and_Gendarmerie_-_Sofia_Airport,_may_2024.jpg",
+"a": "Kyah117",
+"l": "CC BY 4.0",
+"lu": "https://creativecommons.org/licenses/by/4.0",
+"d": "2026-12-07"
+},
+"c2306559": {
+"u": "https://commons.wikimedia.org/wiki/File:Bulgarian_Mercedes_police_car.jpg",
+"a": "apoltix",
+"l": "CC BY-SA 2.0",
+"lu": "https://creativecommons.org/licenses/by-sa/2.0",
+"d": "2026-12-07"
+},
+"c4514784": {
+"u": "https://commons.wikimedia.org/wiki/File:Bulgarian_fire_engine.jpg",
+"a": "Иван Иванов",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c16413807": {
+"u": "https://commons.wikimedia.org/wiki/File:Dacia_Sandero_-_Police_car_-_Plovdiv,_Bulgaria.JPG",
+"a": "Brejnev",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c54704410": {
+"u": "https://commons.wikimedia.org/wiki/File:Bulgarian_Police_Car.jpeg",
+"a": "Timothy Titus",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c195300294": {
+"u": "https://commons.wikimedia.org/wiki/File:Car_Skoda_police.jpg",
+"a": "Rfeijor0930932dcn",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c15293379": {
+"u": "https://commons.wikimedia.org/wiki/File:Flug_Frankfurt_Sofia_244.JPG",
+"a": "Bin im Garten",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c23203802": {
+"u": "https://commons.wikimedia.org/wiki/File:Fire_Fighter_Car_in_Sofia_2012_PD.jpg",
+"a": "Bin im Garten",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c27229423": {
+"u": "https://commons.wikimedia.org/wiki/File:Heli_Air_A109K2.jpg",
+"a": "Krasimir Grozev",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c64402062": {
+"u": "https://commons.wikimedia.org/wiki/File:Fire_trucks_of_the_fire_service_in_Botevgrad.jpg",
+"a": "Dimitǎr Boevski",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c18210488": {
+"u": "https://commons.wikimedia.org/wiki/File:Ivailovgrad_PD_2011_21.JPG",
+"a": "Bin im Garten",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c95875305": {
+"u": "https://commons.wikimedia.org/wiki/File:Iveco_Magirus_fire_truck_in_Botevgrad,_Bulgaria_02.jpg",
+"a": "Dimitǎr Boevski",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
 "d": "2026-12-07"
 }
 }
