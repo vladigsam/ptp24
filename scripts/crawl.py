@@ -243,6 +243,7 @@ MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
 # при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
 BIG = re.compile(r'загина|загинал|почина|жертв|смъртт?|тежк\w* (?:катастроф|ПТП)|верижн|дете|деца|автобус|в критично състояние|опасност за живота', re.I)
 MAX_MEDIA = 30
+MAX_CANDS = 20
 
 def html_items(url):
     """Заглавия от началната страница: връзки към същия сайт с текст за ПТП (без дата – само нови спрямо видяното)."""
@@ -293,6 +294,64 @@ def save_spent():
     except Exception: r = {}
     m = NOW.strftime('%Y-%m'); r[m] = round(float(r.get(m, 0)) + SPENT[0], 3)
     json.dump({k: r[k] for k in sorted(r)[-13:]}, open(RAZHOD, 'w', encoding='utf-8'), indent=0)
+
+# ---------- същото събитие от няколко медии – отсява се локално, преди Claude (основният разход) ----------
+STOPW = set("""катастрофа катастрофи катастрофата пътнотранспортно произшествие произшествието водач водачът водачка шофьор шофьорът
+автомобил автомобила колата кола леки пострада пострадал пострадала пострадаха ранен ранена ранени загина загинал загинала тежка тежко
+пътя след край между пред около заради които която който това този тази днес вчера снощи сутринта рано късно часа година годишен
+годишна годишно жена момче момиче деца човек хора беше бяха няма само още много може също така вече била били сблъсък удар удари
+блъсна блъснат блъсната камион мотоциклет мотор велосипед линейка полиция полицията спешна помощ болница болницата инцидент инцидента""".split())
+
+CAPSTOP = {'птп', 'одмвр', 'мвр', 'сдвр', 'пътна', 'полиц', 'спешн', 'бърза', 'общин', 'облас', 'район', 'окръж', 'прокур', 'съдът', 'булев', 'улица',
+           'автом', 'главе', 'катас', 'водач', 'лекия', 'тежка', 'загин', 'пешех', 'мотоц', 'велос', 'камио', 'линей', 'днеск', 'вчера', 'неделя', 'понед',
+           'вторн', 'сряда', 'околов', 'бул', 'кв', 'ул', 'четвъ', 'петък', 'събот', 'декем', 'ноемв', 'януар', 'тракия', 'хемус', 'струма', 'марица'}
+
+def stems(text):
+    """Отличителни белези на съобщението: имена (селища, улици, марки) и числа (възраст, промили) – без първата дума на изречението."""
+    out = set()
+    for sent in re.split(r'(?<=[.!?|])\s+|\s[–-]\s', text or ''):
+        ws = re.findall(r'[A-Za-zА-Яа-я0-9][\w,]*', sent)
+        for w in ws[1:]:
+            if w[0].isupper() and len(w) >= 4 and w.lower()[:5] not in CAPSTOP and w.lower()[:6] not in CAPSTOP:
+                out.add(w.lower()[:6])
+            elif re.fullmatch(r'\d+,\d+|\d{2,3}', w):
+                out.add(w)
+    return out
+
+BIGC = {'софия', 'пловди', 'варна', 'бургас', 'русе', 'стара', 'загора', 'плевен', 'сливен', 'добрич', 'шумен', 'перник', 'хасков', 'ямбол', 'пазард',
+        'благое', 'велико', 'търнов', 'габров', 'врачан', 'враца', 'кърджа', 'кюстен', 'монтан', 'ловеч', 'силист', 'търгов', 'разгра', 'смолян', 'видин', 'столич'}
+
+def same_event(a, b):
+    """Две съобщения – вероятно за едно и също ПТП: поне 2 общи белега (имена/числа) и поне половината от по-краткия набор."""
+    if not a or not b: return False
+    com = a & b
+    names = {w for w in com if not w[0].isdigit() and w not in BIGC}   # общо име извън областните градове (там ПТП-тата са много)
+    return len(com) >= 2 and len(com) >= 0.5 * min(len(a), len(b)) and (names or any(',' in w for w in com))
+
+DEVEL = re.compile(r'обвиня|присъд|съд[ъа]?т?\b|прокур|почина|издъхна|изписа|арест|задържа', re.I)   # развитие по вече публикувано ПТП – не се маха
+
+def recent_done(items, days=3):
+    d0 = (NOW - dt.timedelta(days=days)).strftime('%Y-%m-%d'); out = list(items)
+    for m in {d0[:7], NOW.strftime('%Y-%m')}:
+        try: out += [x for x in json.load(open(os.path.join(ARCH_DIR, m + '.json'), encoding='utf-8')) if x['date'] >= d0]
+        except Exception: pass
+    return out
+
+def prefilter(cands, done):
+    """Маха кандидатите за вече публикувани събития и слива повтарящите се помежду си (едно извикване вместо няколко)."""
+    pubs = [stems(i['title'] + ' ' + i.get('summary', '') + ' ' + i.get('place', '')) for i in done]
+    keep, groups, dropped = [], [], 0
+    for c in cands:
+        st = stems(c['title'][:400])
+        if not DEVEL.search(c['title'][:200]) and any(same_event(st, p) for p in pubs):
+            dropped += 1; continue
+        for g in groups:
+            if same_event(st, g[0]):
+                g[1]['title'] += f' | същото и в {c["source"]}'; dropped += 1; break
+        else:
+            groups.append((st, c)); keep.append(c)
+    log('предварителен филтър: махнати', dropped, 'остават', len(keep))
+    return keep
 
 def save_vreme():
     """Кога за пръв път се вижда всяко съобщение (за да настроим честотата на проверките)."""
@@ -383,7 +442,8 @@ def ensure_style(lst):
 
 def call_claude(cands, published):
     body = {
-        'model': MODEL, 'max_tokens': 24000, 'system': SYSTEM + '\n\n' + EXPERT_STYLE,
+        'model': MODEL, 'max_tokens': 24000,
+        'system': [{'type': 'text', 'text': SYSTEM + '\n\n' + EXPERT_STYLE, 'cache_control': {'type': 'ephemeral'}}],   # кеш – по-евтино за следващите пакети
         'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 3}],
         'messages': [{'role': 'user', 'content':
             f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
@@ -406,7 +466,8 @@ def call_claude(cands, published):
     m = re.search(r'\[.*\]', text, re.S)
     log('usage', res.get('usage'))
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)   # приблизително (Sonnet + търсене)
+    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('cache_creation_input_tokens', 0) * 3.75 + us.get('cache_read_input_tokens', 0) * 0.3
+                 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)   # приблизително (Sonnet + търсене)
     return json.loads(m.group(0)) if m else []
 
 ENRICH_N = int(os.environ.get('ENRICH_N') or 0)   # 0 = старите новини не се допълват (по желание на редакцията)
@@ -719,6 +780,11 @@ def main():
             cands += mc
         except Exception as e:
             log('медии RSS', e)
+    if cands:
+        try: cands = prefilter(cands, recent_done(items))
+        except Exception as e: log('предварителен филтър', e)
+        if len(cands) > MAX_CANDS:   # най-много един пакет на пускане; тежките – първи, останалите остават за следващото пускане
+            cands = sorted(cands, key=lambda c: not BIG.search(c['title'][:300]))[:MAX_CANDS]
     try:
         odc, od_done = od_candidates(SEEN | known_urls)
     except Exception as e:
