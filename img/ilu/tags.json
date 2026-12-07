@@ -1052,6 +1052,136 @@
 "u1642438114426-bad6b9ce05da": [
 "ambulance",
 "night"
+],
+"u1654027197679-84c14708d5de": [
+"damage",
+"crash_front",
+"detail"
+],
+"u1772729490566-c4c3ddd6a6f0": [
+"damage",
+"crash_front",
+"detail"
+],
+"u1748550729817-b3b810be9603": [
+"damage",
+"crash_front",
+"detail"
+],
+"u1758651794756-a8eba5fbdbd8": [
+"damage",
+"night",
+"detail"
+],
+"u1733590634512-66186b83ad07": [
+"damage",
+"glass",
+"detail"
+],
+"u1441804238730-210ce1c2cc00": [
+"damage",
+"glass",
+"detail"
+],
+"u1643461394487-7e2856b215b8": [
+"damage",
+"glass",
+"detail"
+],
+"u1646310585298-8a9b8ada20c5": [
+"damage",
+"glass",
+"detail"
+],
+"u1759153024412-3a8bbbc7a446": [
+"damage",
+"glass",
+"detail"
+],
+"u1759153024456-96670153a84e": [
+"damage",
+"glass",
+"detail"
+],
+"u1634001112781-b6590044baae": [
+"damage",
+"glass",
+"detail"
+],
+"u1662541547523-118842914aa7": [
+"damage",
+"crash_front",
+"detail"
+],
+"u1756363815538-971e326e5f05": [
+"fire",
+"damage",
+"detail"
+],
+"u1783333794944-af5647541028": [
+"detail",
+"speed"
+],
+"u1795785756773-27d3bb785086": [
+"damage",
+"detail"
+],
+"u1664578984455-bef2d77ce2fc": [
+"damage",
+"crash_front",
+"detail"
+],
+"u1606514133761-8088a9c36447": [
+"glass",
+"detail"
+],
+"u1749553742133-38aa97282ff7": [
+"glass",
+"night",
+"detail"
+],
+"u1577331802514-2c8df6c7f6a8": [
+"detail",
+"offroad"
+],
+"u1521853056524-aca372bffae7": [
+"detail",
+"offroad"
+],
+"u1599680167051-0baf912ac840": [
+"detail",
+"speed"
+],
+"u1660841028575-0897ecbf9e85": [
+"detail"
+],
+"u1624948456697-31d0ab8bf969": [
+"night",
+"police",
+"detail"
+],
+"u1604011237320-8e0506614fdf": [
+"night",
+"police",
+"detail"
+],
+"u1732732291583-af1deca63038": [
+"night",
+"crossing",
+"detail"
+],
+"u1569150219201-a51caac04011": [
+"night",
+"city",
+"detail"
+],
+"u1611004061856-ccc3cbe944b2": [
+"crashbike",
+"detail"
+],
+"u1790161251076-49104bda4b11": [
+"crashbike",
+"night"
 ]
 }
 }
