@@ -13,10 +13,10 @@ def get(url):
         return r.read()
 
 def _cthumb(u):
-    # Commons: умален вариант 1600 px (оригиналите са големи и Wikimedia ограничава честите изтегляния)
+    # Commons: умален вариант 1280 px (стандартен размер на Wikimedia) (оригиналите са големи и Wikimedia ограничава честите изтегляния)
     u = (u or '').split('?')[0]
     m = re.match(r'(https://upload\.wikimedia\.org/wikipedia/commons)/(\w/\w\w)/(.+)$', u)
-    return f'{m[1]}/thumb/{m[2]}/{m[3]}/1600px-{m[3]}' if m else u
+    return f'{m[1]}/thumb/{m[2]}/{m[3]}/1280px-{m[3]}' if m else u
 
 def main():
     global US
