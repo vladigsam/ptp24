@@ -12,6 +12,12 @@ def get(url):
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
+def _cthumb(u):
+    # Commons: умален вариант 1600 px (оригиналите са големи и Wikimedia ограничава честите изтегляния)
+    u = (u or '').split('?')[0]
+    m = re.match(r'(https://upload\.wikimedia\.org/wikipedia/commons)/(\w/\w\w)/(.+)$', u)
+    return f'{m[1]}/thumb/{m[2]}/{m[3]}/1600px-{m[3]}' if m else u
+
 def main():
     global US
     try: US = json.load(open(os.path.join(D, 'unsplash.json'), encoding='utf-8'))
@@ -34,14 +40,14 @@ def main():
             fn = os.path.join(D, pid + '.webp')
             if not os.path.exists(fn):
                 try:
-                    url = (CM[pid]['url'] if pid.startswith('c') else f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
+                    url = (_cthumb(CM[pid]['url']) if pid.startswith('c') else f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
                            else f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')
                     im = Image.open(io.BytesIO(get(url)))
                     im = ImageOps.exif_transpose(im).convert('RGB')
                     a = im.copy(); a.thumbnail((1200, 1200)); a.save(fn, 'WEBP', quality=72, method=6)
                     b = im.copy(); b.thumbnail((480, 480)); b.save(os.path.join(D, pid + '-s.webp'), 'WEBP', quality=68, method=6)
                     ImageOps.fit(im, (1200, 630), Image.LANCZOS).save(os.path.join(D, pid + '.jpg'), 'JPEG', quality=78, optimize=True, progressive=True)
-                    time.sleep(0.3)
+                    time.sleep(1.5 if pid.startswith('c') else 0.3)
                 except Exception as e:
                     print('грешка', pid, e); continue
             if pid.startswith('c'):
