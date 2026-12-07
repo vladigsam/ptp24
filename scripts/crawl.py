@@ -29,7 +29,7 @@ QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пеш
            'кола се обърна', 'тир катастрофа', 'катастрофа ранени', 'катастрофа автобус', 'блъсна дете',
            'дрогиран шофьор катастрофа', 'пиян шофьор катастрофа', 'катастрофа влак кола',
            # сайтове, които не допускат автоматичен достъп – новините им идват чрез Google News
-           *[f'(катастрофа OR ПТП OR блъсна OR загина) site:{d}' for d in ('blitz.bg', 'btvnovinite.bg', 'marica.bg', 'trud.bg', 'novinite.bg', 'plevenzapleven.bg')]]
+           *[f'(катастрофа OR ПТП OR блъсна OR загина) site:{d}' for d in ('blitz.bg', 'btvnovinite.bg', 'marica.bg', 'trud.bg', 'novinite.bg', 'plevenzapleven.bg', 'bta.bg')]]
 CRASH = re.compile(r'ПТП|катастроф|пътнотранспортн|пострада|блъсна|блъснат|загина|ранен|сблъс|удари|обърна|излезе от пътя|пешеход|велосипедист|мотоциклетист|самокат', re.I)
 MAX_GOOGLE, MAX_OD, PER_OD = 40, 150, 8
 # редове от бюлетините с обобщение за денонощието (брой ПТП, тежки, леки, ранени) – записват се за статистиката по области
@@ -239,8 +239,7 @@ MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flag
               'https://www.focus-news.net/', 'https://www.euronewsbulgaria.com/', 'https://kazanlak.com/',
               'https://dobrichonline.com/', 'https://kvorum.bg/',
               # Плевен и Русе
-              'https://www.zapleven.com/', 'https://www.nabludatel.bg/', 'https://www.posrednik.bg/',
-              'https://regionpleven.bg/', 'https://www.tvn.bg/', 'https://www.utroru.bg/', 'https://www.ruseinfo.net/', 'https://www.rusemedia.com/']
+              'https://www.zapleven.com/', 'https://www.nabludatel.bg/', 'https://www.tvn.bg/', 'https://www.rusemedia.com/']
 MEDIA_HTML = list(dict.fromkeys(MEDIA_HTML))
 # при бързата проверка (на 15 мин) от медиите се взимат само тежките ПТП – там е важно да сме първи
 BIG = re.compile(r'загина|загинал|почина|жертв|смъртт?|тежк\w* (?:катастроф|ПТП)|верижн|дете|деца|автобус|в критично състояние|опасност за живота', re.I)
