@@ -46,6 +46,7 @@ NEWS_RX = [
     ('works', r'ремонт|пътни работи|ремонтни дейности|стеснение'),
     ('jam', r'задръстван|колона от|тапа|натоварен трафик|интензивен трафик|блокиран'),
     ('tyre', r'дупк|спукана гума|гума|джант'),
+    ('skid', r'спирачн\w* (?:път|следи|следа)|следи от спиране|следи от гуми|аварийно спиране|рязко спиране|задейства\w* спирачк|занесе|занасяне'),
     ('speed', r'превишена скорост|висока скорост|несъобразена скорост|гонк|дрифт|км/ч'),
     ('camera', r'камер|видеозапис|радар'),
     ('highway', r'магистрал|АМ „|АМ "|„Тракия“|„Хемус“|„Струма“|„Марица“|„Люлин“|околовръст|път I-|първокласен'),
@@ -60,7 +61,7 @@ STRICT = {'pedestrian', 'crossing', 'bicycle', 'crashbike', 'moto', 'scooter', '
 W = {'rollover': 7, 'offroad': 5, 'pole_tree': 5, 'fire': 6, 'pedestrian': 9, 'crossing': 4, 'bicycle': 9, 'crashbike': 3,
      'moto': 9, 'scooter': 9, 'truck': 5, 'bus': 5, 'alcohol': 6, 'drugs': 6, 'court': 7, 'arrest': 3, 'rescue': 4,
      'crash_front': 4, 'crash_rear': 3, 'crash_side': 3, 'tyre': 6, 'snow': 4, 'fog': 4, 'rain': 3, 'works': 4, 'jam': 4,
-     'tow': 3, 'night': 2, 'highway': 2, 'city': 1, 'ambulance': 1, 'police': 1, 'tape': 1, 'damage': 1, 'speed': 2,
+     'tow': 3, 'night': 2, 'highway': 2, 'city': 1, 'ambulance': 3, 'police': 2, 'skid': 5, 'tape': 1, 'damage': 1, 'speed': 2,
      'camera': 2, 'check': 1}
 ACCIDENT = {'rollover', 'offroad', 'pole_tree', 'crash_front', 'crash_rear', 'crash_side', 'rescue', 'damage', 'tape'}
 
@@ -116,6 +117,8 @@ def score(pid, f, item):
     if item.get('type') == 'ПТП':
         if 'detail' in t:
             s += 3                                     # предимство: детайли, отломки, загадъчни кадри
+        if 'emergency' in t:
+            s += 3 + (1 if {'ambulance', 'police'} <= t else 0)   # европейски линейки, полиция, пожарни – често, най-добре заедно
         if 'whole' in t:
             s -= 4                                     # цял конкретен автомобил – само ако няма по-подходящо
     return s
