@@ -45,8 +45,8 @@ def main():
                 except Exception as e:
                     print('грешка', pid, e); continue
             if pid.startswith('c'):
-                c = CM.get(pid, {})
-                meta.setdefault(pid, {'u': c.get('page'), 'a': c.get('a'), 'l': c.get('l'), 'lu': c.get('lu'), 'd': time.strftime('%Y-%m-%d')})
+                cm = CM.get(pid, {})
+                meta.setdefault(pid, {'u': cm.get('page'), 'a': cm.get('a'), 'l': cm.get('l'), 'lu': cm.get('lu'), 'd': time.strftime('%Y-%m-%d')})
             elif pid.startswith('u'):
                 meta.setdefault(pid, {'u': f'https://unsplash.com/photos/{US.get(pid, pid[1:])}', 'l': 'Unsplash License', 'd': time.strftime('%Y-%m-%d')})
             else:
