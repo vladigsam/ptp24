@@ -389,7 +389,25 @@
 "c27229423",
 "c64402062",
 "c18210488",
-"c95875305"
+"c95875305",
+"c95875306",
+"c95875307",
+"c114283411",
+"c3967291",
+"c193403875",
+"c193410545",
+"c193410571",
+"c195508254",
+"c195508258",
+"c180441223",
+"c201070044",
+"c171294617",
+"c180441218",
+"c180441220",
+"c9411500",
+"c195300295",
+"c195317060",
+"c81557687"
 ]
 },
 "meta": {
@@ -2514,6 +2532,132 @@
 "c95875305": {
 "u": "https://commons.wikimedia.org/wiki/File:Iveco_Magirus_fire_truck_in_Botevgrad,_Bulgaria_02.jpg",
 "a": "Dimitǎr Boevski",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c95875306": {
+"u": "https://commons.wikimedia.org/wiki/File:Iveco_Magirus_fire_truck_in_Botevgrad,_Bulgaria_03.jpg",
+"a": "Dimitǎr Boevski",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c95875307": {
+"u": "https://commons.wikimedia.org/wiki/File:Iveco_Magirus_fire_truck_in_Botevgrad,_Bulgaria_01.jpg",
+"a": "Dimitǎr Boevski",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c114283411": {
+"u": "https://commons.wikimedia.org/wiki/File:Mobile_testing_laboratory_IMG_20220111_153655.jpg",
+"a": "Oleg Morgan",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c3967291": {
+"u": "https://commons.wikimedia.org/wiki/File:Police_car_Bulgaria.jpg",
+"a": "Svik at Bulgarian Wikipedia",
+"l": "CC BY-SA 3.0",
+"lu": "http://creativecommons.org/licenses/by-sa/3.0/",
+"d": "2026-12-07"
+},
+"c193403875": {
+"u": "https://commons.wikimedia.org/wiki/File:Police_Car_Sofia_Bulgaria_2026.jpg",
+"a": "Apostelgreek2",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c193410545": {
+"u": "https://commons.wikimedia.org/wiki/File:Police_Car_Sofia_Bulgaria_%2B_VIP_Escord_2.jpg",
+"a": "Apostelgreek2",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c193410571": {
+"u": "https://commons.wikimedia.org/wiki/File:Police_car_Sofia_Bulgaria_2026_33.jpg",
+"a": "Apostelgreek2",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c195508254": {
+"u": "https://commons.wikimedia.org/wiki/File:Police_Car_Bulgaria_Sofia_IMG_0380.jpg",
+"a": "Apostel8",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c195508258": {
+"u": "https://commons.wikimedia.org/wiki/File:Police_Car_Bulgaria_Sofia_IMG_0379.jpg",
+"a": "Apostel8",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c180441223": {
+"u": "https://commons.wikimedia.org/wiki/File:Sofia_Citro%C3%ABn_Ambulance_5942_-_01.jpg",
+"a": "DemieK07",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c201070044": {
+"u": "https://commons.wikimedia.org/wiki/File:Samuel_of_Bulgaria_Remains_Transfer_-_Military_Medical_Academy_Peugeot_Boxer_Ambulance_-_01.jpg",
+"a": "DemieK07",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c171294617": {
+"u": "https://commons.wikimedia.org/wiki/File:Sunny_Beach_Police_car.jpg",
+"a": "DemieK07",
+"l": "CC BY 4.0",
+"lu": "https://creativecommons.org/licenses/by/4.0",
+"d": "2026-12-07"
+},
+"c180441218": {
+"u": "https://commons.wikimedia.org/wiki/File:Sofia_Citro%C3%ABn_ambulance_3316_-_01.jpg",
+"a": "DemieK07",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c180441220": {
+"u": "https://commons.wikimedia.org/wiki/File:Sofia_Ford_Ambulance_2720_-_01.jpg",
+"a": "DemieK07",
+"l": "CC BY-SA 4.0",
+"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"d": "2026-12-07"
+},
+"c9411500": {
+"u": "https://commons.wikimedia.org/wiki/File:Verkehrsunfall_in_Sofia_IMG_7485.JPG",
+"a": "Apostoloff",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
+"d": "2026-12-07"
+},
+"c195300295": {
+"u": "https://commons.wikimedia.org/wiki/File:Volvo_brand_new.jpg",
+"a": "Rfeijor0930932dcn",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c195317060": {
+"u": "https://commons.wikimedia.org/wiki/File:Update_BMW_Police_Car_sofia.jpg",
+"a": "Rfeijor0930932dcn",
+"l": "CC0",
+"lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-07"
+},
+"c81557687": {
+"u": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%BB%D0%B8%D1%86%D0%B8%D1%8F_Great_Wall_Voleex_C10.jpg",
+"a": "Upwinxp",
 "l": "CC BY-SA 4.0",
 "lu": "https://creativecommons.org/licenses/by-sa/4.0",
 "d": "2026-12-07"
