@@ -2,17 +2,20 @@
 "_": "Какво показва всяка снимка (ръчно описани по прегледа, 06.12.2026). Изборът е в scripts/ilu.py.",
 "tags": {
 "13249371": [
-"tyre",
-"damage"
+"damage",
+"detail",
+"tyre"
 ],
 "22880409": [
-"tyre"
+"tyre",
+"whole"
 ],
 "38485140": [
 "rescue"
 ],
 "7857799": [
-"damage"
+"damage",
+"whole"
 ],
 "15534813": [
 "rescue",
@@ -27,44 +30,49 @@
 "rollover"
 ],
 "1230677": [
+"city",
 "crash_rear",
 "damage",
-"city"
+"whole"
 ],
 "11627918": [
 "crash_front",
+"detail",
 "tape"
 ],
 "17273706": [
+"detail",
 "rescue"
 ],
 "15545778": [
+"detail",
 "rescue",
 "rollover"
 ],
 "17273711": [
-"rescue"
-],
-"39536941": [
-"crash_front",
-"scooter"
+"rescue",
+"whole"
 ],
 "797570": [
+"crash_side",
 "damage",
-"crash_side"
+"detail"
 ],
 "38339706": [
-"pole_tree",
+"city",
 "crash_front",
-"city"
+"pole_tree",
+"whole"
 ],
 "11985980": [
-"offroad",
-"crash_front"
+"brand",
+"crash_front",
+"offroad"
 ],
 "11985216": [
-"offroad",
-"crash_front"
+"brand",
+"crash_front",
+"offroad"
 ],
 "31306158": [
 "tow"
@@ -78,18 +86,21 @@
 "fire"
 ],
 "2265634": [
-"damage"
+"damage",
+"detail"
 ],
 "7324073": [
 "fire"
 ],
 "10410202": [
 "night",
-"speed"
+"speed",
+"whole"
 ],
 "9949086": [
+"city",
 "night",
-"city"
+"whole"
 ],
 "10523318": [
 "night",
@@ -289,12 +300,6 @@
 "38065544": [
 "truck"
 ],
-"32441052": [
-"bus"
-],
-"10907829": [
-"bus"
-],
 "41388568": [
 "police"
 ],
@@ -449,9 +454,6 @@
 "37726669": [
 "court"
 ],
-"37726679": [
-"court"
-],
 "33939830": [
 "court"
 ],
@@ -459,9 +461,6 @@
 "court"
 ],
 "6077326": [
-"court"
-],
-"8731037": [
 "court"
 ],
 "37730973": [
@@ -551,22 +550,7 @@
 "14529205": [
 "fog"
 ],
-"3796234": [
-"rain"
-],
-"35623693": [
-"rain"
-],
-"1765286": [
-"rain"
-],
-"10165464": [
-"rain"
-],
 "29244130": [
-"works"
-],
-"38733801": [
 "works"
 ],
 "5505120": [
@@ -620,9 +604,6 @@
 "5973349": [
 "drugs"
 ],
-"11361813": [
-"drugs"
-],
 "5699519": [
 "drugs"
 ],
@@ -633,12 +614,14 @@
 "drugs"
 ],
 "11985979": [
-"offroad",
-"damage"
+"brand",
+"damage",
+"offroad"
 ],
 "13151224": [
-"tow",
-"city"
+"brand",
+"city",
+"tow"
 ],
 "2976179": [
 "scooter",
@@ -658,61 +641,65 @@
 "offroad"
 ],
 "u1713623311317-d3c43a4be4cf": [
+"city",
 "crash_side",
 "damage",
-"city"
+"whole"
 ],
 "u1597328290883-50c5787b7c7e": [
 "crash_front",
-"damage"
+"damage",
+"detail"
 ],
 "u1776784163560-841296eb7f64": [
-"rescue",
-"damage"
+"damage",
+"detail",
+"rescue"
 ],
 "u1745845979138-be64a85272a5": [
 "crash_front",
 "damage"
 ],
 "u1687867451910-28941a460f35": [
-"damage"
+"damage",
+"whole"
 ],
 "u1683446748468-eba61cda9473": [
+"city",
 "damage",
-"city"
+"detail"
 ],
 "u1579451487601-8c41bb1a261d": [
+"offroad",
 "rollover",
-"offroad"
+"whole"
 ],
 "u1613042964418-89c800809319": [
-"snow",
-"damage"
+"brand",
+"damage",
+"snow"
 ],
 "u1755152851852-9884da6257b8": [
-"rollover"
+"rollover",
+"whole"
 ],
 "u1617841205599-8d19e78d6f05": [
+"damage",
 "fire",
-"damage"
+"whole"
 ],
 "u1570042707390-2e011141ab78": [
+"damage",
 "fire",
-"damage"
+"whole"
 ],
 "u1776784163597-ced99424088c": [
+"detail",
 "rescue"
 ],
 "u1788030467582-663f136ce63f": [
-"damage"
-],
-"u1795165308692-8ad88a27f6a7": [
-"crash_front",
-"damage"
-],
-"u1795165308672-1a8d3d53a425": [
-"crash_front",
-"damage"
+"damage",
+"detail"
 ],
 "u1758825858195-550f0b04b414": [
 "fire",
@@ -730,13 +717,15 @@
 "rain"
 ],
 "u1619454637220-2f1e41d2e6c5": [
+"detail",
 "fire",
 "rescue"
 ],
 "u1696426156878-b2ca32eaf837": [
+"city",
+"detail",
 "fire",
-"night",
-"city"
+"night"
 ],
 "u1790757895921-30e406c9125d": [
 "truck",
@@ -746,10 +735,12 @@
 ],
 "u1780732659576-7b43ec8d51e2": [
 "bicycle",
+"city",
 "crashbike",
-"city"
+"detail"
 ],
 "u1779134870479-67fd2ec12353": [
+"detail",
 "rescue"
 ],
 "u1764014158230-4c8253f04a24": [
@@ -758,12 +749,14 @@
 "ambulance"
 ],
 "u1558980664-769d59546b3d": [
+"detail",
 "moto"
 ],
 "u1541417770319-381fc687373c": [
-"moto",
 "crashbike",
-"damage"
+"damage",
+"detail",
+"moto"
 ],
 "u1763212182637-b5bf6076392b": [
 "bicycle",
@@ -860,8 +853,9 @@
 ],
 "u1771611290069-ec3bead118f2": [
 "fog",
+"highway",
 "night",
-"highway"
+"whole"
 ],
 "u1531342248078-9dc66e550235": [
 "fog"
@@ -877,14 +871,16 @@
 "snow"
 ],
 "u1670686189004-3f824f40027e": [
-"snow"
+"snow",
+"whole"
 ],
 "u1610741083757-1ae88e1a17f7": [
 "rain"
 ],
 "u1637037204397-9595cc7223a7": [
+"city",
 "rain",
-"city"
+"whole"
 ],
 "u1624608488853-fe8bf6389e7c": [
 "rain",
@@ -892,8 +888,9 @@
 "city"
 ],
 "u1659328873570-921b14cd3877": [
+"city",
 "rain",
-"city"
+"whole"
 ],
 "u1709483069588-bd6d87939f90": [
 "rain",
@@ -912,15 +909,8 @@
 "u1595734939818-f4e0d44957df": [
 "works"
 ],
-"u1774750679760-e2372222ea97": [
-"jam"
-],
 "u1635930919419-f935f8902b0f": [
 "jam"
-],
-"u1564906158598-041131af6a04": [
-"jam",
-"highway"
 ],
 "u1542705959-878ca346eb20": [
 "highway",
@@ -949,9 +939,6 @@
 "u1568092806323-8ec13dfa9b92": [
 "court"
 ],
-"u1678440515574-0dc75039b8fe": [
-"court"
-],
 "u1774898988393-5c752e4d55e9": [
 "court"
 ],
@@ -969,32 +956,34 @@
 "arrest",
 "court"
 ],
-"u1618914240221-2fa78110c0c4": [
-"arrest",
-"court"
-],
 "u1676629872240-8a123a83f0a7": [
+"alcohol",
 "arrest",
-"alcohol"
+"brand"
 ],
 "u1605546290557-ff57ffe5abcc": [
 "camera",
-"speed"
+"speed",
+"whole"
 ],
 "u1766524872202-ae69163a4218": [
-"camera"
+"camera",
+"whole"
 ],
 "u1772960567585-f123cf501f72": [
 "camera",
-"highway"
+"highway",
+"whole"
 ],
 "u1714658950443-883a30414223": [
 "camera",
-"speed"
+"speed",
+"whole"
 ],
 "u1541492845268-2c3c2765dc58": [
 "fire",
-"night"
+"night",
+"whole"
 ],
 "u1770666855834-317a5c845949": [
 "fire",
@@ -1003,11 +992,6 @@
 "u1542718311-3bba3adc74ec": [
 "fire",
 "rescue"
-],
-"u1738238703655-4eef1ed13d01": [
-"snow",
-"damage",
-"crash_front"
 ],
 "u1789743151466-5ba55810692c": [
 "snow",
@@ -1059,11 +1043,6 @@
 "detail"
 ],
 "u1772729490566-c4c3ddd6a6f0": [
-"damage",
-"crash_front",
-"detail"
-],
-"u1748550729817-b3b810be9603": [
 "damage",
 "crash_front",
 "detail"
@@ -1126,11 +1105,6 @@
 "damage",
 "detail"
 ],
-"u1664578984455-bef2d77ce2fc": [
-"damage",
-"crash_front",
-"detail"
-],
 "u1606514133761-8088a9c36447": [
 "glass",
 "detail"
@@ -1146,21 +1120,10 @@
 ],
 "u1521853056524-aca372bffae7": [
 "detail",
-"offroad"
-],
-"u1599680167051-0baf912ac840": [
-"detail",
-"speed"
-],
-"u1660841028575-0897ecbf9e85": [
-"detail"
+"offroad",
+"snow"
 ],
 "u1624948456697-31d0ab8bf969": [
-"night",
-"police",
-"detail"
-],
-"u1604011237320-8e0506614fdf": [
 "night",
 "police",
 "detail"

@@ -13,7 +13,6 @@
 "17273706",
 "15545778",
 "17273711",
-"39536941",
 "797570",
 "38339706",
 "11985980",
@@ -96,9 +95,7 @@
 "12418932",
 "13734379",
 "39000646",
-"38065544",
-"32441052",
-"10907829"
+"38065544"
 ],
 "policia": [
 "41388568",
@@ -134,11 +131,9 @@
 "23999569",
 "32266774",
 "37726669",
-"37726679",
 "33939830",
 "30483132",
 "6077326",
-"8731037",
 "37730973",
 "14766052",
 "33678872",
@@ -172,15 +167,9 @@
 "1114893",
 "14529205"
 ],
-"obst_rain": [
-"3796234",
-"35623693",
-"1765286",
-"10165464"
-],
+"obst_rain": [],
 "obst_works": [
 "29244130",
-"38733801",
 "5505120"
 ],
 "obst_jam": [
@@ -205,7 +194,6 @@
 "38456268",
 "19949467",
 "39901070",
-"11361813",
 "5699519",
 "7722598",
 "7460059"
@@ -244,8 +232,6 @@
 "u1570042707390-2e011141ab78",
 "u1776784163597-ced99424088c",
 "u1788030467582-663f136ce63f",
-"u1795165308692-8ad88a27f6a7",
-"u1795165308672-1a8d3d53a425",
 "u1758825858195-550f0b04b414",
 "u1698705444507-fdd098e2eafd",
 "u1575987446487-56eba08666cf",
@@ -295,7 +281,6 @@
 "u1593436878048-92622a77d315",
 "u1503708928676-1cb796a0891e",
 "u1595734939818-f4e0d44957df",
-"u1774750679760-e2372222ea97",
 "u1635930919419-f935f8902b0f",
 "u1529569050735-8cf56d90a609",
 "u1687289133469-b2a07a13b78b",
@@ -306,7 +291,6 @@
 "u1589578527966-fdac0f44566c",
 "u1521437100987-e1cb2178879b",
 "u1637519943275-8b29d6f49f47",
-"u1618914240221-2fa78110c0c4",
 "u1676629872240-8a123a83f0a7",
 "u1605546290557-ff57ffe5abcc",
 "u1766524872202-ae69163a4218",
@@ -315,7 +299,6 @@
 "u1541492845268-2c3c2765dc58",
 "u1770666855834-317a5c845949",
 "u1542718311-3bba3adc74ec",
-"u1738238703655-4eef1ed13d01",
 "u1789743151466-5ba55810692c",
 "u1764148507169-c988dbb00757",
 "u1668686074250-7736e056e53a",
@@ -329,7 +312,6 @@
 "u1642438114426-bad6b9ce05da",
 "u1654027197679-84c14708d5de",
 "u1772729490566-c4c3ddd6a6f0",
-"u1748550729817-b3b810be9603",
 "u1758651794756-a8eba5fbdbd8",
 "u1733590634512-66186b83ad07",
 "u1441804238730-210ce1c2cc00",
@@ -342,15 +324,11 @@
 "u1756363815538-971e326e5f05",
 "u1783333794944-af5647541028",
 "u1795785756773-27d3bb785086",
-"u1664578984455-bef2d77ce2fc",
 "u1606514133761-8088a9c36447",
 "u1749553742133-38aa97282ff7",
 "u1577331802514-2c8df6c7f6a8",
 "u1521853056524-aca372bffae7",
-"u1599680167051-0baf912ac840",
-"u1660841028575-0897ecbf9e85",
 "u1624948456697-31d0ab8bf969",
-"u1604011237320-8e0506614fdf",
 "u1732732291583-af1deca63038",
 "u1569150219201-a51caac04011",
 "u1611004061856-ccc3cbe944b2",
@@ -420,11 +398,6 @@
 },
 "17273711": {
 "u": "https://www.pexels.com/photo/17273711/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"39536941": {
-"u": "https://www.pexels.com/photo/39536941/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -893,16 +866,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"32441052": {
-"u": "https://www.pexels.com/photo/32441052/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"10907829": {
-"u": "https://www.pexels.com/photo/10907829/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "41388568": {
 "u": "https://www.pexels.com/photo/41388568/",
 "l": "Pexels License",
@@ -1103,11 +1066,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"37726679": {
-"u": "https://www.pexels.com/photo/37726679/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "33939830": {
 "u": "https://www.pexels.com/photo/33939830/",
 "l": "Pexels License",
@@ -1120,11 +1078,6 @@
 },
 "6077326": {
 "u": "https://www.pexels.com/photo/6077326/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"8731037": {
-"u": "https://www.pexels.com/photo/8731037/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1303,26 +1256,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"3796234": {
-"u": "https://www.pexels.com/photo/3796234/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"35623693": {
-"u": "https://www.pexels.com/photo/35623693/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"1765286": {
-"u": "https://www.pexels.com/photo/1765286/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"10165464": {
-"u": "https://www.pexels.com/photo/10165464/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "10023322": {
 "u": "https://www.pexels.com/photo/10023322/",
 "l": "Pexels License",
@@ -1330,11 +1263,6 @@
 },
 "29244130": {
 "u": "https://www.pexels.com/photo/29244130/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"38733801": {
-"u": "https://www.pexels.com/photo/38733801/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1450,11 +1378,6 @@
 },
 "39901070": {
 "u": "https://www.pexels.com/photo/39901070/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"11361813": {
-"u": "https://www.pexels.com/photo/11361813/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1700,16 +1623,6 @@
 },
 "u1788030467582-663f136ce63f": {
 "u": "https://unsplash.com/photos/damaged-blue-car-with-dented-fender-Iii4uJN70Ug",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1795165308692-8ad88a27f6a7": {
-"u": "https://unsplash.com/photos/damaged-black-car-with-front-collision-_uTo7VrUnyI",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1795165308672-1a8d3d53a425": {
-"u": "https://unsplash.com/photos/damaged-black-car-with-crumpled-hood-bLNGzCoYwwE",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -1963,18 +1876,8 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1774750679760-e2372222ea97": {
-"u": "https://unsplash.com/photos/heavy-traffic-congestion-on-a-busy-city-street-EF39nDTAl7Q",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1635930919419-f935f8902b0f": {
 "u": "https://unsplash.com/photos/a-group-of-cars-driving-down-a-street-next-to-each-other-toaX1dyZjcA",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1564906158598-041131af6a04": {
-"u": "https://unsplash.com/photos/vehicles-on-road-at-daytime-selective-photography-oWU2w0JuHnE",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2013,11 +1916,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1678440515574-0dc75039b8fe": {
-"u": "https://unsplash.com/photos/a-black-and-white-photo-of-the-supreme-court-V12FTtOFhRk",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1774898988393-5c752e4d55e9": {
 "u": "https://unsplash.com/photos/statue-of-justice-gavel-and-open-book-on-table-YFz39MOmxnQ",
 "l": "Unsplash License",
@@ -2040,11 +1938,6 @@
 },
 "u1637519943275-8b29d6f49f47": {
 "u": "https://unsplash.com/photos/two-people-holding-hands-with-handcuffs-on-them-8SbsC64jfIM",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1618914240221-2fa78110c0c4": {
-"u": "https://unsplash.com/photos/person-holding-silver-ring-on-100-us-dollar-bill-ip5gzcVmJEY",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2085,11 +1978,6 @@
 },
 "u1542718311-3bba3adc74ec": {
 "u": "https://unsplash.com/photos/firefighter-fighting-burning-car-khyXa-tNTtU",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1738238703655-4eef1ed13d01": {
-"u": "https://unsplash.com/photos/the-front-of-a-car-that-has-been-badly-damaged-Eygfeq1Xe4E",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
@@ -2163,11 +2051,6 @@
 "l": "Unsplash License",
 "d": "2026-12-07"
 },
-"u1748550729817-b3b810be9603": {
-"u": "https://unsplash.com/photos/a-cars-headlight-and-engine-bay-are-visible-MWvAuCyyr3o",
-"l": "Unsplash License",
-"d": "2026-12-07"
-},
 "u1758651794756-a8eba5fbdbd8": {
 "u": "https://unsplash.com/photos/damaged-white-van-in-dark-tunnel-with-headlights-on-c5biOx-j4Ac",
 "l": "Unsplash License",
@@ -2228,11 +2111,6 @@
 "l": "Unsplash License",
 "d": "2026-12-07"
 },
-"u1664578984455-bef2d77ce2fc": {
-"u": "https://unsplash.com/photos/a-car-with-a-broken-front-bumper-bQuZHmRA6PU",
-"l": "Unsplash License",
-"d": "2026-12-07"
-},
 "u1606514133761-8088a9c36447": {
 "u": "https://unsplash.com/photos/broken-glass-on-brown-sand-5ECoNpuuRRw",
 "l": "Unsplash License",
@@ -2253,23 +2131,8 @@
 "l": "Unsplash License",
 "d": "2026-12-07"
 },
-"u1599680167051-0baf912ac840": {
-"u": "https://unsplash.com/photos/gray-concrete-road-with-black-lines-vE_VYtb7arI",
-"l": "Unsplash License",
-"d": "2026-12-07"
-},
-"u1660841028575-0897ecbf9e85": {
-"u": "https://unsplash.com/photos/a-close-up-of-a-road-5wDaMqKQvNo",
-"l": "Unsplash License",
-"d": "2026-12-07"
-},
 "u1624948456697-31d0ab8bf969": {
 "u": "https://unsplash.com/photos/bokeh-photography-of-red-lights-BrQT550hJ1s",
-"l": "Unsplash License",
-"d": "2026-12-07"
-},
-"u1604011237320-8e0506614fdf": {
-"u": "https://unsplash.com/photos/blue-and-white-bokeh-lights-3Btf2cTAGKs",
 "l": "Unsplash License",
 "d": "2026-12-07"
 },
