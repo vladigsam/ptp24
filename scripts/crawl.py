@@ -801,6 +801,16 @@ def main():
         odc += bo; od_done += bd; log('БТА официални', len(bo))
     log('нови първи виждания', save_vreme())
     if ONLY_OD and not odc and not cands:
+        old = {i['id']: i.get('img') for i in items}
+        try: ilu.assign(items)            # сменени правила или библиотека със снимки – обновява и без нови новини
+        except Exception as e: log('снимки', e)
+        if any(old.get(i['id']) != i.get('img') for i in items):
+            data['items'] = items
+            try: archive(items)
+            except Exception as e: log('архив', e)
+            json.dump(data, open(NEWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            try: sys.dont_write_bytecode = True; import pages; log('снимки обновени, страници', len(pages.build()))
+            except Exception as e: log('страници', e)
         log('бърза проверка на ОДМВР – няма нови съобщения'); return
     log('кандидати', len(cands), 'ОДМВР', len(odc), 'дни', OD_DAYS)
     cands += odc
