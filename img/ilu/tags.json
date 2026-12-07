@@ -7,6 +7,7 @@
 "tyre"
 ],
 "22880409": [
+"brand",
 "tyre",
 "whole"
 ],
@@ -14,6 +15,7 @@
 "rescue"
 ],
 "7857799": [
+"brand",
 "damage",
 "whole"
 ],
@@ -22,6 +24,7 @@
 "rollover"
 ],
 "15534817": [
+"brand",
 "rescue",
 "rollover"
 ],
@@ -30,6 +33,7 @@
 "rollover"
 ],
 "1230677": [
+"brand",
 "city",
 "crash_rear",
 "damage",
@@ -59,6 +63,7 @@
 "detail"
 ],
 "38339706": [
+"brand",
 "city",
 "crash_front",
 "pole_tree",
@@ -75,6 +80,7 @@
 "offroad"
 ],
 "31306158": [
+"brand",
 "tow"
 ],
 "35162427": [
@@ -83,6 +89,7 @@
 "rain"
 ],
 "7324075": [
+"brand",
 "fire"
 ],
 "2265634": [
@@ -90,6 +97,7 @@
 "detail"
 ],
 "7324073": [
+"brand",
 "fire"
 ],
 "10410202": [
@@ -108,6 +116,7 @@
 "city"
 ],
 "11519208": [
+"brand",
 "night",
 "road"
 ],
@@ -271,26 +280,33 @@
 "scooter"
 ],
 "19891668": [
-"truck",
-"snow"
+"brand",
+"snow",
+"truck"
 ],
 "13961752": [
+"brand",
 "truck"
 ],
 "17994718": [
+"brand",
 "bus"
 ],
 "12367461": [
+"brand",
 "bus"
 ],
 "172074": [
-"truck",
-"highway"
+"brand",
+"highway",
+"truck"
 ],
 "12418932": [
+"brand",
 "truck"
 ],
 "13734379": [
+"brand",
 "truck"
 ],
 "39000646": [
@@ -298,6 +314,7 @@
 "highway"
 ],
 "38065544": [
+"brand",
 "truck"
 ],
 "41388568": [
@@ -317,10 +334,12 @@
 "ambulance"
 ],
 "14885781": [
-"ambulance"
+"ambulance",
+"brand"
 ],
 "6753483": [
-"ambulance"
+"ambulance",
+"brand"
 ],
 "40016955": [
 "ambulance"
@@ -334,48 +353,61 @@
 "police"
 ],
 "28123708": [
-"ambulance"
+"ambulance",
+"brand"
 ],
 "4164378": [
-"ambulance"
+"ambulance",
+"brand"
 ],
 "5038984": [
-"ambulance"
+"ambulance",
+"brand"
 ],
 "6753480": [
 "ambulance"
 ],
 "33978883": [
+"brand",
 "firetruck"
 ],
 "27814310": [
+"brand",
 "firetruck"
 ],
 "20114399": [
+"brand",
 "firetruck"
 ],
 "14299428": [
+"brand",
 "fire",
 "rescue"
 ],
 "8540603": [
+"brand",
 "fire",
 "rescue"
 ],
 "14299430": [
+"brand",
 "fire"
 ],
 "14299429": [
+"brand",
 "fire"
 ],
 "8540599": [
+"brand",
 "fire"
 ],
 "8881892": [
+"brand",
 "fire",
 "night"
 ],
 "38613313": [
+"brand",
 "firetruck"
 ],
 "38456268": [
@@ -514,6 +546,7 @@
 "snow"
 ],
 "11350845": [
+"brand",
 "snow"
 ],
 "10834055": [
@@ -557,25 +590,31 @@
 "works"
 ],
 "36222771": [
+"brand",
 "jam"
 ],
 "4212617": [
+"brand",
 "jam"
 ],
 "32487429": [
+"brand",
 "jam"
 ],
 "220996": [
+"brand",
 "jam"
 ],
 "32487423": [
+"brand",
 "jam"
 ],
 "14356408": [
 "alcohol"
 ],
 "1267264": [
-"alcohol"
+"alcohol",
+"brand"
 ],
 "5530252": [
 "alcohol"
@@ -628,19 +667,22 @@
 "city"
 ],
 "32282280": [
-"offroad",
-"damage"
+"brand",
+"damage",
+"offroad"
 ],
 "36566557": [
 "offroad",
 "damage"
 ],
 "5293081": [
+"brand",
+"offroad",
 "rollover",
-"truck",
-"offroad"
+"truck"
 ],
 "u1713623311317-d3c43a4be4cf": [
+"brand",
 "city",
 "crash_side",
 "damage",
@@ -657,19 +699,23 @@
 "rescue"
 ],
 "u1745845979138-be64a85272a5": [
+"brand",
 "crash_front",
 "damage"
 ],
 "u1687867451910-28941a460f35": [
+"brand",
 "damage",
 "whole"
 ],
 "u1683446748468-eba61cda9473": [
+"brand",
 "city",
 "damage",
 "detail"
 ],
 "u1579451487601-8c41bb1a261d": [
+"brand",
 "offroad",
 "rollover",
 "whole"
@@ -680,15 +726,18 @@
 "snow"
 ],
 "u1755152851852-9884da6257b8": [
+"brand",
 "rollover",
 "whole"
 ],
 "u1617841205599-8d19e78d6f05": [
+"brand",
 "damage",
 "fire",
 "whole"
 ],
 "u1570042707390-2e011141ab78": [
+"brand",
 "damage",
 "fire",
 "whole"
@@ -702,6 +751,7 @@
 "detail"
 ],
 "u1758825858195-550f0b04b414": [
+"brand",
 "fire",
 "highway"
 ],
@@ -711,6 +761,7 @@
 "police"
 ],
 "u1575987446487-56eba08666cf": [
+"brand",
 "police"
 ],
 "u1596131022664-e09dc7b9334a": [
@@ -722,16 +773,18 @@
 "rescue"
 ],
 "u1696426156878-b2ca32eaf837": [
+"brand",
 "city",
 "detail",
 "fire",
 "night"
 ],
 "u1790757895921-30e406c9125d": [
-"truck",
+"brand",
+"city",
 "crash_side",
 "police",
-"city"
+"truck"
 ],
 "u1780732659576-7b43ec8d51e2": [
 "bicycle",
@@ -740,6 +793,7 @@
 "detail"
 ],
 "u1779134870479-67fd2ec12353": [
+"brand",
 "detail",
 "rescue"
 ],
@@ -798,17 +852,20 @@
 "night"
 ],
 "u1629881635342-c1272d45d0fa": [
-"truck",
+"brand",
+"highway",
 "night",
-"highway"
+"truck"
 ],
 "u1626126588675-8b51c14699d0": [
-"truck",
-"rollover"
+"brand",
+"rollover",
+"truck"
 ],
 "u1675615833193-acf1b0dc75b9": [
-"snow",
-"damage"
+"brand",
+"damage",
+"snow"
 ],
 "u1749548993353-ee650cd8631b": [
 "truck",
@@ -820,6 +877,7 @@
 "fire"
 ],
 "u1738101996177-13110d20a973": [
+"brand",
 "tow"
 ],
 "u1620592958945-e3dea3bb1749": [
@@ -861,6 +919,7 @@
 "fog"
 ],
 "u1644328224291-ddb956d356b0": [
+"brand",
 "snow"
 ],
 "u1610818813139-1874f88ba748": [
@@ -871,6 +930,7 @@
 "snow"
 ],
 "u1670686189004-3f824f40027e": [
+"brand",
 "snow",
 "whole"
 ],
@@ -878,6 +938,7 @@
 "rain"
 ],
 "u1637037204397-9595cc7223a7": [
+"brand",
 "city",
 "rain",
 "whole"
@@ -888,6 +949,7 @@
 "city"
 ],
 "u1659328873570-921b14cd3877": [
+"brand",
 "city",
 "rain",
 "whole"
@@ -910,6 +972,7 @@
 "works"
 ],
 "u1635930919419-f935f8902b0f": [
+"brand",
 "jam"
 ],
 "u1542705959-878ca346eb20": [
@@ -990,25 +1053,31 @@
 "night"
 ],
 "u1542718311-3bba3adc74ec": [
+"brand",
 "fire",
 "rescue"
 ],
 "u1789743151466-5ba55810692c": [
-"snow",
-"offroad"
+"brand",
+"offroad",
+"snow"
 ],
 "u1764148507169-c988dbb00757": [
-"snow",
-"damage"
+"brand",
+"damage",
+"snow"
 ],
 "u1668686074250-7736e056e53a": [
+"brand",
 "offroad"
 ],
 "u1612591853748-e1cdbbdf6638": [
-"offroad",
-"damage"
+"brand",
+"damage",
+"offroad"
 ],
 "u1589830337183-2e3c82064840": [
+"brand",
 "offroad"
 ],
 "u1553981066-7afef6d62a35": [
@@ -1023,6 +1092,7 @@
 "city"
 ],
 "u1513894697031-3e3aa4c54326": [
+"brand",
 "fire"
 ],
 "u1608487583634-0f31766e4cb1": [
@@ -1048,9 +1118,10 @@
 "detail"
 ],
 "u1758651794756-a8eba5fbdbd8": [
+"brand",
 "damage",
-"night",
-"detail"
+"detail",
+"night"
 ],
 "u1733590634512-66186b83ad07": [
 "damage",
