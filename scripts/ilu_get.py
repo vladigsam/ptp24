@@ -1,6 +1,6 @@
 """Изтегля одобрените илюстративни снимки от Pexels и Unsplash (id с „u“) (img/ilu/list.txt) и прави уеб варианти + manifest.json.
 Ред в list.txt: <категория>: <id> <id> ...   Лиценз: https://www.pexels.com/license/ (свободно ползване, без задължително авторство)."""
-import io, json, os, re, sys, time, urllib.request
+import io, shutil, json, os, re, sys, time, urllib.request
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +59,18 @@ def main():
                 meta.setdefault(pid, {'u': f'https://www.pexels.com/photo/{pid}/', 'l': 'Pexels License', 'd': time.strftime('%Y-%m-%d')})
             ok_cats[c].append(pid)
         print(c, len(ok_cats[c]), 'от', len(ids))
+    live = {x for v in ok_cats.values() for x in v}
+    meta = {k: v for k, v in meta.items() if k in live}
     json.dump({'cats': ok_cats, 'meta': meta}, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    # почистване: файловете на снимки, махнати от list.txt, и временните кандидати за преглед
+    n = 0
+    for f in os.listdir(D):
+        m = re.fullmatch(r'(.+?)(-s)?\.(webp|jpg)', f)
+        if m and m[1] not in live:
+            os.remove(os.path.join(D, f)); n += 1
+    shutil.rmtree(os.path.join(D, 'review'), ignore_errors=True)
+    if os.path.exists(os.path.join(D, 'commons_cand.json')): os.remove(os.path.join(D, 'commons_cand.json'))
+    print('изтрити неизползвани файлове:', n)
 
 if __name__ == '__main__':
     main()

@@ -150,7 +150,7 @@ def news_sitemap(items, changed):
 
 def news_page(i):
     sl = PSLUG[i['region']]; m = i['date'][:7]
-    pid = i.get('img') or ilu.pick(i)
+    pid = i.get('img') if ilu.live(i.get('img')) else ilu.pick(i)   # махната снимка → нова от запаса
     body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/oblast/{sl}">{e(i["region"])}</a> › <a href="/mesec/{m}">{e(mes_bg(m))}</a></div>'
             f'<article><div class="kick" style="margin-top:14px"><span class="tag{"" if i["type"] == "ПТП" else " g"}">{e(i["type"])}</span>'
             f'<span>{e(i["region"])} · {e(date_bg(i["date"]))} {e(i.get("time", ""))}</span>{toll(i)}</div>'

@@ -141,6 +141,9 @@ def pick(item, used=None):
     top = sorted(p for p in free if sc[p] == best)     # най-добрите, които не са дадени на съседните новини
     return top[_h(key) % len(top)]
 
+def live(pid):
+    return bool(pid) and any(pid in v for v in ((M or {}).get('cats') or {}).values())
+
 def src(pid, small=False):
     return f'/img/ilu/{pid}{"-s" if small else ""}.webp'
 
