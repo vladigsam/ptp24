@@ -811,7 +811,7 @@ if(document.querySelector('#feed .card')&&typeof draw==='function')try{draw()}ca
 api('az').then(r=>{ME=r.j&&r.j.ime?r.j:null;meUI();if(ME&&ME.mc)openA('akaunt')}).catch(()=>{});
 document.addEventListener('toggle',async e=>{const d=e.target;if(!d.matches||!d.matches('details.kom')||!d.open||d.dataset.ld)return;d.dataset.ld=1;meUI();const l=d.querySelector('.kl');l.innerHTML='<p class="kn">Зареждане…</p>';
  try{const [r,a]=await Promise.all([fetch('/api/komentari?id='+encodeURIComponent(d.dataset.id)).then(r=>r.json()),getAns()]);const it=(window.PTP_ITEMS?window.PTP_ITEMS():[]).find(x=>x.id===d.dataset.id);
-  const ex=it&&it.expert?`<div class="kc ex"><b>Експертът обяснява</b><p>${kesc(it.expert)}</p></div>`:'';
+  const ex=it&&it.expert&&((+it.killed||0)>0||(+it.injured||0)>=3)?`<div class="kc ex"><b>Експертът обяснява</b><p>${kesc(it.expert)}</p></div>`:'';
   l.innerHTML=ex+(r.length?r.map(c=>kitem(c)+kexp(a,d.dataset.id,c)).join(''):'<p class="kn">Още няма коментари от читатели. Бъдете първи.</p>')}catch(x){l.innerHTML='<p class="kn">Коментарите не се заредиха.</p>'}},true);
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.kf'))return;e.preventDefault();const d=f.closest('details'),st=f.querySelector('.kst'),b=f.querySelector('.kbtn');
  const o={id:d.dataset.id,novina:d.dataset.t,tekst:f.tekst.value.trim(),_honey:f._honey.value};
