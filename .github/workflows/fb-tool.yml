@@ -1,0 +1,29 @@
+name: ptp24-facebook
+on:
+  # Ръчни действия във Facebook: about | videos | plan | fix
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'about | videos | plan | fix'
+        required: true
+        default: 'plan'
+permissions:
+  contents: read
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+jobs:
+  fb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Facebook
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python scripts/fb_tool.py "${{ inputs.mode }}"
