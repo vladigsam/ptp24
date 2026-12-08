@@ -32,8 +32,11 @@ def g(path, **q):
 def call(url, fields, method='POST'):
     data = urllib.parse.urlencode(dict(fields, access_token=fb.TOKEN)).encode()
     req = urllib.request.Request(url, data=data, method=method)
-    with urllib.request.urlopen(req, timeout=300) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        print('Facebook грешка:', e.code, e.read().decode('utf-8', 'ignore')[:500]); raise
 
 def items_all():
     d = {}
