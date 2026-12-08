@@ -72,9 +72,13 @@ def main():
         for p, i in todo: print(p['created_time'], p['id'], i['id'], 'снимка:', i.get('img'), '|', i['title'][:60])
         if mode == 'fix':
             import ilu
-            n = 0
+            n, seen = 0, set()
             for p, i in todo:
                 try:
+                    key = re.sub(r'\W+', '', i['title'].lower())[:45]
+                    if key in seen:            # дублирана новина – само се трие
+                        call(f'https://graph.facebook.com/{fb.VER}/{p["id"]}', {}, method='DELETE'); print('изтрит дубликат', p['id']); continue
+                    seen.add(key)
                     if not ilu.live(i.get('img')): i['img'] = ilu.pick(i)   # същата снимка като на сайта; изтритите – нова от запаса
                     i['cr'] = ilu.credit(i['img']) if str(i.get('img') or '').startswith('c') else ''
                     call(f'https://graph.facebook.com/{fb.VER}/{p["id"]}', {}, method='DELETE')
