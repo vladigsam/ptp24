@@ -1,7 +1,6 @@
 {
 "cats": {
 "ptp_den": [
-"13249371",
 "22880409",
 "38485140",
 "7857799",
@@ -15,8 +14,6 @@
 "17273711",
 "797570",
 "38339706",
-"11985980",
-"11985216",
 "31306158",
 "35162427",
 "7324075",
@@ -31,7 +28,6 @@
 "10914706",
 "10466266",
 "36425214",
-"16114745",
 "35784044",
 "20186719",
 "5763184"
@@ -55,7 +51,6 @@
 "12348815",
 "2769117",
 "19074054",
-"12954086",
 "9817",
 "14361535",
 "8358883",
@@ -88,11 +83,8 @@
 ],
 "kamion_avtobus": [
 "19891668",
-"13961752",
 "17994718",
-"12367461",
 "172074",
-"12418932",
 "13734379",
 "39000646",
 "38065544"
@@ -135,7 +127,6 @@
 "30483132",
 "6077326",
 "37730973",
-"14766052",
 "33678872",
 "5668481",
 "37730971",
@@ -145,7 +136,6 @@
 "37730955",
 "33939971",
 "34000183",
-"13038593",
 "20185389",
 "6077297"
 ],
@@ -212,7 +202,6 @@
 ],
 "ptp_vid": [
 "5293081",
-"11985979",
 "36566557",
 "13151224",
 "2976179",
@@ -411,16 +400,6 @@
 ]
 },
 "meta": {
-"13249371": {
-"u": "https://www.pexels.com/photo/13249371/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"34351910": {
-"u": "https://www.pexels.com/photo/34351910/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "22880409": {
 "u": "https://www.pexels.com/photo/22880409/",
 "l": "Pexels License",
@@ -486,21 +465,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"11985980": {
-"u": "https://www.pexels.com/photo/11985980/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"11985216": {
-"u": "https://www.pexels.com/photo/11985216/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"38668544": {
-"u": "https://www.pexels.com/photo/38668544/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "31306158": {
 "u": "https://www.pexels.com/photo/31306158/",
 "l": "Pexels License",
@@ -523,16 +487,6 @@
 },
 "7324073": {
 "u": "https://www.pexels.com/photo/7324073/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"27703386": {
-"u": "https://www.pexels.com/photo/27703386/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"27703388": {
-"u": "https://www.pexels.com/photo/27703388/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -561,11 +515,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"3550658": {
-"u": "https://www.pexels.com/photo/3550658/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "10466266": {
 "u": "https://www.pexels.com/photo/10466266/",
 "l": "Pexels License",
@@ -573,11 +522,6 @@
 },
 "36425214": {
 "u": "https://www.pexels.com/photo/36425214/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"16114745": {
-"u": "https://www.pexels.com/photo/16114745/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -596,16 +540,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"2958068": {
-"u": "https://www.pexels.com/photo/2958068/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"9983070": {
-"u": "https://www.pexels.com/photo/9983070/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "10802569": {
 "u": "https://www.pexels.com/photo/10802569/",
 "l": "Pexels License",
@@ -616,33 +550,13 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"566061": {
-"u": "https://www.pexels.com/photo/566061/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"29561708": {
-"u": "https://www.pexels.com/photo/29561708/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "30944948": {
 "u": "https://www.pexels.com/photo/30944948/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"13682891": {
-"u": "https://www.pexels.com/photo/13682891/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "12950381": {
 "u": "https://www.pexels.com/photo/12950381/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"12960273": {
-"u": "https://www.pexels.com/photo/12960273/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -661,28 +575,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"397983": {
-"u": "https://www.pexels.com/photo/397983/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"31176491": {
-"u": "https://www.pexels.com/photo/31176491/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"11686439": {
-"u": "https://www.pexels.com/photo/11686439/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38467902": {
 "u": "https://www.pexels.com/photo/38467902/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"30507662": {
-"u": "https://www.pexels.com/photo/30507662/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -726,11 +620,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"12954086": {
-"u": "https://www.pexels.com/photo/12954086/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "9817": {
 "u": "https://www.pexels.com/photo/9817/",
 "l": "Pexels License",
@@ -753,11 +642,6 @@
 },
 "9558161": {
 "u": "https://www.pexels.com/photo/9558161/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"4329210": {
-"u": "https://www.pexels.com/photo/4329210/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -801,11 +685,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"11666900": {
-"u": "https://www.pexels.com/photo/11666900/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "5665282": {
 "u": "https://www.pexels.com/photo/5665282/",
 "l": "Pexels License",
@@ -826,11 +705,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"29713365": {
-"u": "https://www.pexels.com/photo/29713365/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "4413111": {
 "u": "https://www.pexels.com/photo/4413111/",
 "l": "Pexels License",
@@ -838,11 +712,6 @@
 },
 "40354246": {
 "u": "https://www.pexels.com/photo/40354246/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"34941981": {
-"u": "https://www.pexels.com/photo/34941981/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -876,11 +745,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"32629213": {
-"u": "https://www.pexels.com/photo/32629213/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "9168370": {
 "u": "https://www.pexels.com/photo/9168370/",
 "l": "Pexels License",
@@ -896,28 +760,13 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"13961752": {
-"u": "https://www.pexels.com/photo/13961752/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "17994718": {
 "u": "https://www.pexels.com/photo/17994718/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"12367461": {
-"u": "https://www.pexels.com/photo/12367461/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "172074": {
 "u": "https://www.pexels.com/photo/172074/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"12418932": {
-"u": "https://www.pexels.com/photo/12418932/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -931,11 +780,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"1606957": {
-"u": "https://www.pexels.com/photo/1606957/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38065544": {
 "u": "https://www.pexels.com/photo/38065544/",
 "l": "Pexels License",
@@ -946,28 +790,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"28490891": {
-"u": "https://www.pexels.com/photo/28490891/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "29130204": {
 "u": "https://www.pexels.com/photo/29130204/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"19965319": {
-"u": "https://www.pexels.com/photo/19965319/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"37867697": {
-"u": "https://www.pexels.com/photo/37867697/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"37164494": {
-"u": "https://www.pexels.com/photo/37164494/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -978,31 +802,6 @@
 },
 "14591006": {
 "u": "https://www.pexels.com/photo/14591006/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"18421307": {
-"u": "https://www.pexels.com/photo/18421307/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"28490892": {
-"u": "https://www.pexels.com/photo/28490892/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"32707645": {
-"u": "https://www.pexels.com/photo/32707645/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"32707644": {
-"u": "https://www.pexels.com/photo/32707644/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"38485134": {
-"u": "https://www.pexels.com/photo/38485134/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1018,11 +817,6 @@
 },
 "6753483": {
 "u": "https://www.pexels.com/photo/6753483/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"40958916": {
-"u": "https://www.pexels.com/photo/40958916/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1053,11 +847,6 @@
 },
 "5038984": {
 "u": "https://www.pexels.com/photo/5038984/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"36698627": {
-"u": "https://www.pexels.com/photo/36698627/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1111,18 +900,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"38485130": {
-"u": "https://www.pexels.com/photo/38485130/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38613313": {
 "u": "https://www.pexels.com/photo/38613313/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"16745011": {
-"u": "https://www.pexels.com/photo/16745011/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1158,11 +937,6 @@
 },
 "37730973": {
 "u": "https://www.pexels.com/photo/37730973/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"14766052": {
-"u": "https://www.pexels.com/photo/14766052/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1211,11 +985,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"13038593": {
-"u": "https://www.pexels.com/photo/13038593/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "20185389": {
 "u": "https://www.pexels.com/photo/20185389/",
 "l": "Pexels License",
@@ -1241,18 +1010,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"35354828": {
-"u": "https://www.pexels.com/photo/35354828/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "10834055": {
 "u": "https://www.pexels.com/photo/10834055/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"376361": {
-"u": "https://www.pexels.com/photo/376361/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1281,16 +1040,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"19478704": {
-"u": "https://www.pexels.com/photo/19478704/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"30131121": {
-"u": "https://www.pexels.com/photo/30131121/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "14832840": {
 "u": "https://www.pexels.com/photo/14832840/",
 "l": "Pexels License",
@@ -1306,33 +1055,13 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"9808579": {
-"u": "https://www.pexels.com/photo/9808579/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "1114893": {
 "u": "https://www.pexels.com/photo/1114893/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"30229220": {
-"u": "https://www.pexels.com/photo/30229220/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "14529205": {
 "u": "https://www.pexels.com/photo/14529205/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"34658408": {
-"u": "https://www.pexels.com/photo/34658408/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"10023322": {
-"u": "https://www.pexels.com/photo/10023322/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1353,11 +1082,6 @@
 },
 "4212617": {
 "u": "https://www.pexels.com/photo/4212617/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"34781218": {
-"u": "https://www.pexels.com/photo/34781218/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1396,18 +1120,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"19393192": {
-"u": "https://www.pexels.com/photo/19393192/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "7283416": {
 "u": "https://www.pexels.com/photo/7283416/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"12954763": {
-"u": "https://www.pexels.com/photo/12954763/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1461,23 +1175,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"7270445": {
-"u": "https://www.pexels.com/photo/7270445/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"7135958": {
-"u": "https://www.pexels.com/photo/7135958/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "7722598": {
 "u": "https://www.pexels.com/photo/7722598/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"109361": {
-"u": "https://www.pexels.com/photo/109361/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1531,11 +1230,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"31001243": {
-"u": "https://www.pexels.com/photo/31001243/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "15640038": {
 "u": "https://www.pexels.com/photo/15640038/",
 "l": "Pexels License",
@@ -1546,53 +1240,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"11625530": {
-"u": "https://www.pexels.com/photo/11625530/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"15755740": {
-"u": "https://www.pexels.com/photo/15755740/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"36673440": {
-"u": "https://www.pexels.com/photo/36673440/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5351114": {
-"u": "https://www.pexels.com/photo/5351114/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5351111": {
-"u": "https://www.pexels.com/photo/5351111/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5351112": {
-"u": "https://www.pexels.com/photo/5351112/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5351108": {
-"u": "https://www.pexels.com/photo/5351108/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"11985979": {
-"u": "https://www.pexels.com/photo/11985979/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "36566557": {
 "u": "https://www.pexels.com/photo/36566557/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5544753": {
-"u": "https://www.pexels.com/photo/5544753/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1606,33 +1255,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"17071587": {
-"u": "https://www.pexels.com/photo/17071587/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"6823610": {
-"u": "https://www.pexels.com/photo/6823610/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5544761": {
-"u": "https://www.pexels.com/photo/5544761/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "32282280": {
 "u": "https://www.pexels.com/photo/32282280/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"37405540": {
-"u": "https://www.pexels.com/photo/37405540/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"3239430": {
-"u": "https://www.pexels.com/photo/3239430/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -1806,11 +1430,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1629881635342-c1272d45d0fa": {
-"u": "https://unsplash.com/photos/yellow-truck-on-road-during-nighttime-aeouwx28n6M",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1626126588675-8b51c14699d0": {
 "u": "https://unsplash.com/photos/red-and-white-truck-on-brown-field-during-daytime-n6FQT4g1Y8Q",
 "l": "Unsplash License",
@@ -1956,21 +1575,6 @@
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
-"u1542705959-878ca346eb20": {
-"u": "https://unsplash.com/photos/timelapse-photography-of-vehicles-at-night-GAVSpEx6ooc",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1517953377824-516f2dca803b": {
-"u": "https://unsplash.com/photos/time-lapse-photography-of-lighted-road-at-night-YTk8tO3PGdA",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1642132721290-0821e1c17523": {
-"u": "https://unsplash.com/photos/a-city-street-at-night-with-traffic-lights-QR0StiWiIgY",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
 "u1529569050735-8cf56d90a609": {
 "u": "https://unsplash.com/photos/man-and-girl-crossing-on-pedestrian-lane-GdRI9Bh2nJo",
 "l": "Unsplash License",
@@ -2083,11 +1687,6 @@
 },
 "u1553981066-7afef6d62a35": {
 "u": "https://unsplash.com/photos/vehicle-wheel-with-chain-M-Wd6TK9Kek",
-"l": "Unsplash License",
-"d": "2026-12-06"
-},
-"u1761823931802-f7e94c1189e7": {
-"u": "https://unsplash.com/photos/woman-riding-an-electric-scooter-down-a-sunny-street-zeQfj24Tr60",
 "l": "Unsplash License",
 "d": "2026-12-06"
 },
