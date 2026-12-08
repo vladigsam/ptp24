@@ -8,9 +8,9 @@
  <url><loc>https://ptp24.eu/poveritelnost</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
  <url><loc>https://ptp24.eu/oblast/blagoevgrad</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/burgas</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/varna</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/varna</loc><lastmod>2026-12-08</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/veliko-tarnovo</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
- <url><loc>https://ptp24.eu/oblast/vidin</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/vidin</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/vratsa</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/gabrovo</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/dobrich</loc><lastmod>2026-10-17</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -73,9 +73,12 @@
  <url><loc>https://ptp24.eu/n/2026-12-08-605058da</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-08-b8fd8596</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-08-e81ba014</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-08-2861abbe</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-07-55dbee4d</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-5b09be2f</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-6327cc5a</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-329edca1</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-07-9ffc0a5f</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-c45e94fb</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-a6837fc1</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-9d2dea69</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
