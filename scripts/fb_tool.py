@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""ПТП 24 – ръчни действия във Facebook страницата (пуска се от fb-tool.yml):
+  about  – публикува поста „За нас“ (scripts/fb_about.txt) със заглавната картинка og.png;
+  videos – планира трите видеа от /video/ – по едно на 3 дни в 19:00 (Europe/Sofia);
+  plan   – само показва кои публикации на новини ще се пуснат отново (без промени);
+  fix    – изтрива публикациите на новини и ги пуска отново с текущата (прегледана) снимка."""
+import glob, json, os, re, sys, time, urllib.request, urllib.parse, urllib.error
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import facebook as fb
+
+ROOT = fb.ROOT
+VIDEOS = [  # дата (UTC 17:00 = 19:00 в София), файл, заглавие, текст
+    ('2026-12-09T17:00:00Z', 'ogled-na-ptp', 'Оглед на пътнотранспортно местопроизшествие',
+     'Как се прави оглед на ПТП – основни понятия, следи, ориентир и мерна линия, измерване и описване в протокола за оглед. Видеото е част от поредицата „Експертите разясняват“ на ПТП 24.\n\n👉 https://ptp24.eu/#eksperti\n\n#ПТП24 #ОгледНаПТП #Катастрофи'),
+    ('2026-12-12T17:00:00Z', 'opasna-zona', 'Опасна зона за спиране',
+     'Какво е опасна зона за спиране и кога водачът е имал техническа възможност да предотврати ПТП – пълен спирачен път и варианти по предварителното движение.\n\n👉 https://ptp24.eu/#eksperti\n\n#ПТП24 #ОпаснаЗона #Катастрофи'),
+    ('2026-12-15T17:00:00Z', 'ogled-na-gumi', 'Оглед на гуми',
+     'Какво казва гумата: маркировка, размер, индекс на товароносимост и скорост, DOT, дълбочина на протектора, зимни гуми.\n\n👉 https://ptp24.eu/#eksperti\n\n#ПТП24 #Гуми #Безопасност'),
+]
+
+def g(path, **q):
+    q['access_token'] = fb.TOKEN
+    with urllib.request.urlopen(f'https://graph.facebook.com/{fb.VER}/{path}?' + urllib.parse.urlencode(q), timeout=60) as r:
+        return json.load(r)
+
+def call(url, fields, method='POST'):
+    data = urllib.parse.urlencode(dict(fields, access_token=fb.TOKEN)).encode()
+    req = urllib.request.Request(url, data=data, method=method)
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return json.load(r)
+
+def items_all():
+    d = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, 'novini', 'arhiv', '20*.json'))):
+        for i in json.load(open(f, encoding='utf-8')): d[i['id']] = i
+    for i in json.load(open(os.path.join(ROOT, 'novini', 'news.json'), encoding='utf-8'))['items']: d[i['id']] = i
+    return d
+
+def posts():
+    out, res = [], g(f'{fb.PAGE}/posts', fields='id,message,created_time', limit=100)
+    while True:
+        out += res.get('data', [])
+        nxt = res.get('paging', {}).get('next')
+        if not nxt: break
+        with urllib.request.urlopen(nxt, timeout=60) as r: res = json.load(r)
+    return out
+
+def news_posts():
+    its = items_all(); todo = []
+    for p in posts():
+        m = re.search(r'ptp24\.eu/n/([\w-]+)', p.get('message') or '')
+        if m and m[1] in its: todo.append((p, its[m[1]]))
+    return sorted(todo, key=lambda x: x[0]['created_time'])
+
+def main():
+    mode = (sys.argv[1] if len(sys.argv) > 1 else '').strip()
+    if not (fb.PAGE and fb.TOKEN): sys.exit('няма FB_PAGE_ID / FB_PAGE_TOKEN')
+    if mode == 'about':
+        msg = open(os.path.join(ROOT, 'scripts', 'fb_about.txt'), encoding='utf-8').read().strip()
+        print('За нас:', fb._api('photos', {'url': f'{fb.SITE}/og.png', 'caption': msg}))
+    elif mode == 'videos':
+        for when, f, title, desc in VIDEOS:
+            ts = int(time.mktime(time.strptime(when, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone)
+            if ts < time.time() + 900: print('пропуснато (минало време):', f); continue
+            r = call(f'https://graph-video.facebook.com/{fb.VER}/{fb.PAGE}/videos',
+                     {'file_url': f'{fb.SITE}/video/{f}.mp4', 'title': title, 'description': desc,
+                      'published': 'false', 'scheduled_publish_time': ts})
+            print('планирано видео:', f, when, r)
+    elif mode in ('plan', 'fix'):
+        todo = news_posts()
+        print('публикации на новини:', len(todo))
+        for p, i in todo: print(p['created_time'], p['id'], i['id'], 'снимка:', i.get('img'), '|', i['title'][:60])
+        if mode == 'fix':
+            import ilu
+            n = 0
+            for p, i in todo:
+                try:
+                    if not ilu.live(i.get('img')): i['img'] = ilu.pick(i)   # същата снимка като на сайта; изтритите – нова от запаса
+                    i['cr'] = ilu.credit(i['img']) if str(i.get('img') or '').startswith('c') else ''
+                    call(f'https://graph.facebook.com/{fb.VER}/{p["id"]}', {}, method='DELETE')
+                    print('изтрит', p['id'], '→ нов', fb.post(i)); n += 1; time.sleep(6)
+                except urllib.error.HTTPError as e:
+                    print('грешка', p['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
+            print('пуснати отново:', n, 'от', len(todo))
+    else:
+        sys.exit('режим: about | videos | plan | fix')
+
+if __name__ == '__main__':
+    main()
