@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
- <url><loc>https://ptp24.eu/</loc><lastmod>2026-12-07</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>
- <url><loc>https://ptp24.eu/arhiv</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
- <url><loc>https://ptp24.eu/karta</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+ <url><loc>https://ptp24.eu/</loc><lastmod>2026-12-08</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>
+ <url><loc>https://ptp24.eu/arhiv</loc><lastmod>2026-12-08</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+ <url><loc>https://ptp24.eu/karta</loc><lastmod>2026-12-08</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
  <url><loc>https://ptp24.eu/za-nas</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
  <url><loc>https://ptp24.eu/pravila</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
  <url><loc>https://ptp24.eu/poveritelnost</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
- <url><loc>https://ptp24.eu/oblast/blagoevgrad</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/blagoevgrad</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/burgas</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/varna</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/veliko-tarnovo</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -70,6 +70,7 @@
  <url><loc>https://ptp24.eu/mesec/2024-03</loc><lastmod>2024-03-28</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2024-02</loc><lastmod>2024-02-26</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2024-01</loc><lastmod>2024-01-30</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-07-5b09be2f</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-9d2dea69</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-44749d38</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-07-caf94c60</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
