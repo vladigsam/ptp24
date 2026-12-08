@@ -9,11 +9,6 @@
 "38485140": [
 "rescue"
 ],
-"7857799": [
-"brand",
-"damage",
-"whole"
-],
 "15534813": [
 "rescue",
 "rollover"
@@ -52,11 +47,6 @@
 "rescue",
 "whole"
 ],
-"797570": [
-"crash_side",
-"damage",
-"detail"
-],
 "38339706": [
 "brand",
 "city",
@@ -73,17 +63,9 @@
 "rescue",
 "rain"
 ],
-"7324075": [
-"brand",
-"fire"
-],
 "2265634": [
 "damage",
 "detail"
-],
-"7324073": [
-"brand",
-"fire"
 ],
 "10410202": [
 "night",
@@ -126,10 +108,6 @@
 "20186719": [
 "night",
 "fire"
-],
-"5763184": [
-"night",
-"city"
 ],
 "10802569": [
 "highway"
@@ -317,10 +295,6 @@
 "brand"
 ],
 "4164378": [
-"ambulance",
-"brand"
-],
-"5038984": [
 "ambulance",
 "brand"
 ],
@@ -1363,16 +1337,6 @@
 "bg",
 "emergency"
 ],
-"c148355344": [
-"bg",
-"emergency",
-"police"
-],
-"c148355345": [
-"bg",
-"emergency",
-"police"
-],
 "c2306559": [
 "bg",
 "emergency",
@@ -1398,12 +1362,6 @@
 "bg",
 "emergency",
 "police"
-],
-"c15293379": [
-"bg",
-"emergency",
-"firetruck",
-"rescue"
 ],
 "c23203802": [
 "bg",

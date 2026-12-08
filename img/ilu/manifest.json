@@ -3,7 +3,6 @@
 "ptp_den": [
 "22880409",
 "38485140",
-"7857799",
 "15534813",
 "15534817",
 "32437427",
@@ -12,13 +11,10 @@
 "17273706",
 "15545778",
 "17273711",
-"797570",
 "38339706",
 "31306158",
 "35162427",
-"7324075",
-"2265634",
-"7324073"
+"2265634"
 ],
 "ptp_nosht": [
 "10410202",
@@ -29,8 +25,7 @@
 "10466266",
 "36425214",
 "35784044",
-"20186719",
-"5763184"
+"20186719"
 ],
 "magistrala": [
 "10802569",
@@ -103,7 +98,6 @@
 "5087040",
 "28123708",
 "4164378",
-"5038984",
 "6753480"
 ],
 "pojarna": [
@@ -364,14 +358,11 @@
 "commons": [
 "c4535123",
 "c9095593",
-"c148355344",
-"c148355345",
 "c2306559",
 "c4514784",
 "c16413807",
 "c54704410",
 "c195300294",
-"c15293379",
 "c23203802",
 "c27229423",
 "c64402062",
@@ -405,11 +396,6 @@
 },
 "38485140": {
 "u": "https://www.pexels.com/photo/38485140/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"7857799": {
-"u": "https://www.pexels.com/photo/7857799/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -453,11 +439,6 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"797570": {
-"u": "https://www.pexels.com/photo/797570/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "38339706": {
 "u": "https://www.pexels.com/photo/38339706/",
 "l": "Pexels License",
@@ -473,18 +454,8 @@
 "l": "Pexels License",
 "d": "2026-12-06"
 },
-"7324075": {
-"u": "https://www.pexels.com/photo/7324075/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
 "2265634": {
 "u": "https://www.pexels.com/photo/2265634/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"7324073": {
-"u": "https://www.pexels.com/photo/7324073/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -530,11 +501,6 @@
 },
 "20186719": {
 "u": "https://www.pexels.com/photo/20186719/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5763184": {
-"u": "https://www.pexels.com/photo/5763184/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -835,11 +801,6 @@
 },
 "4164378": {
 "u": "https://www.pexels.com/photo/4164378/",
-"l": "Pexels License",
-"d": "2026-12-06"
-},
-"5038984": {
-"u": "https://www.pexels.com/photo/5038984/",
 "l": "Pexels License",
 "d": "2026-12-06"
 },
@@ -2032,20 +1993,6 @@
 "lu": "https://creativecommons.org/licenses/by-sa/3.0",
 "d": "2026-12-07"
 },
-"c148355344": {
-"u": "https://commons.wikimedia.org/wiki/File:Border_police_-_Sofia_Airport,_may_2024.jpg",
-"a": "Kyah117",
-"l": "CC BY 4.0",
-"lu": "https://creativecommons.org/licenses/by/4.0",
-"d": "2026-12-07"
-},
-"c148355345": {
-"u": "https://commons.wikimedia.org/wiki/File:Border_police_and_Gendarmerie_-_Sofia_Airport,_may_2024.jpg",
-"a": "Kyah117",
-"l": "CC BY 4.0",
-"lu": "https://creativecommons.org/licenses/by/4.0",
-"d": "2026-12-07"
-},
 "c2306559": {
 "u": "https://commons.wikimedia.org/wiki/File:Bulgarian_Mercedes_police_car.jpg",
 "a": "apoltix",
@@ -2079,13 +2026,6 @@
 "a": "Rfeijor0930932dcn",
 "l": "CC0",
 "lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"d": "2026-12-07"
-},
-"c15293379": {
-"u": "https://commons.wikimedia.org/wiki/File:Flug_Frankfurt_Sofia_244.JPG",
-"a": "Bin im Garten",
-"l": "CC BY-SA 3.0",
-"lu": "https://creativecommons.org/licenses/by-sa/3.0",
 "d": "2026-12-07"
 },
 "c23203802": {
