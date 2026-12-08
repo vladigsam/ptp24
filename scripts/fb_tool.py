@@ -18,6 +18,12 @@ VIDEOS = [  # дата (UTC 17:00 = 19:00 в София), файл, заглав
      'Какво казва гумата: маркировка, размер, индекс на товароносимост и скорост, DOT, дълбочина на протектора, зимни гуми.\n\n👉 https://ptp24.eu/#eksperti\n\n#ПТП24 #Гуми #Безопасност'),
 ]
 
+REELS = [  # кратки вертикални откъси (Reels) – ден след всяко видео, 19:00 в София
+    ('2026-12-10T17:00:00Z', 'reel_ptp', 'Следите от гуми разказват какво се е случило. Как се прави оглед на ПТП – откъс от поредицата „Експертите разясняват“.\n\n👉 Цялото видео – на страницата и на https://ptp24.eu/#eksperti\n\n#ПТП24 #ОгледНаПТП #Катастрофи'),
+    ('2026-12-13T17:00:00Z', 'reel_opasna', 'Кога водачът е могъл да спре и кога ПТП е било неизбежно? Опасна зона за спиране – откъс от „Експертите разясняват“.\n\n👉 Цялото видео – на страницата и на https://ptp24.eu/#eksperti\n\n#ПТП24 #ОпаснаЗона #Катастрофи'),
+    ('2026-12-16T17:00:00Z', 'reel_gumi', 'DOT, износване, дълбочина на протектора и зимна маркировка – какво казва гумата. Откъс от „Експертите разясняват“.\n\n👉 Цялото видео – на страницата и на https://ptp24.eu/#eksperti\n\n#ПТП24 #Гуми #ЗимниГуми'),
+]
+
 def g(path, **q):
     q['access_token'] = fb.TOKEN
     with urllib.request.urlopen(f'https://graph.facebook.com/{fb.VER}/{path}?' + urllib.parse.urlencode(q), timeout=60) as r:
@@ -66,6 +72,19 @@ def main():
                      {'file_url': f'{fb.SITE}/video/{f}.mp4', 'title': title, 'description': desc,
                       'published': 'false', 'scheduled_publish_time': ts})
             print('планирано видео:', f, when, r)
+    elif mode == 'reels':
+        for when, f, desc in REELS:
+            ts = int(time.mktime(time.strptime(when, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone)
+            if ts < time.time() + 900: print('пропуснат (минало време):', f); continue
+            st = call(f'https://graph.facebook.com/{fb.VER}/{fb.PAGE}/video_reels', {'upload_phase': 'start'})
+            vid = st['video_id']
+            req = urllib.request.Request(f'https://rupload.facebook.com/video-upload/{fb.VER}/{vid}', method='POST',
+                headers={'Authorization': f'OAuth {fb.TOKEN}', 'file_url': f'{fb.SITE}/video/reels/{f}.mp4'})
+            with urllib.request.urlopen(req, timeout=300) as r: print('качен', f, json.load(r))
+            time.sleep(20)
+            fin = call(f'https://graph.facebook.com/{fb.VER}/{fb.PAGE}/video_reels',
+                {'upload_phase': 'finish', 'video_id': vid, 'video_state': 'SCHEDULED', 'scheduled_publish_time': ts, 'description': desc})
+            print('планиран Reel:', f, when, fin)
     elif mode in ('plan', 'fix'):
         todo = news_posts()
         print('публикации на новини:', len(todo))
@@ -87,7 +106,7 @@ def main():
                     print('грешка', p['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
             print('пуснати отново:', n, 'от', len(todo))
     else:
-        sys.exit('режим: about | videos | plan | fix')
+        sys.exit('режим: about | videos | reels | plan | fix')
 
 if __name__ == '__main__':
     main()
