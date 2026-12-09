@@ -13,6 +13,22 @@ PAGE = (os.environ.get('FB_PAGE_ID') or '').strip()
 TOKEN = (os.environ.get('FB_PAGE_TOKEN') or '').strip()
 VER = (os.environ.get('FB_API_VERSION') or 'v26.0').strip()
 NEW = '/tmp/ptp24_new.json'
+
+def _page_token(tok):
+    """Ако в тайната е сложен ключ на потребител (а не на страницата), взема от него ключа на страницата ПТП 24."""
+    if not (PAGE and tok): return tok
+    try:
+        q = urllib.parse.urlencode({'fields': 'access_token', 'access_token': tok})
+        with urllib.request.urlopen(f'https://graph.facebook.com/{VER}/{PAGE}?{q}', timeout=30) as r:
+            pt = json.load(r).get('access_token')
+        if pt and pt != tok:
+            print('FB: ползва се ключът на страницата, получен от ключа на потребителя', file=sys.stderr)
+        return pt or tok
+    except Exception as e:
+        print('FB: ключът на страницата не можа да се провери:', e, file=sys.stderr)
+        return tok
+
+TOKEN = _page_token(TOKEN)
 MAX_POSTS = 15          # таван за един обход – да не се „залива“ страницата
 
 TAG = {'ПТП': '🔴 ГОРЕЩО', 'Съдебна хроника': '⚖️ СЪДЕБНА ХРОНИКА', 'Анализ': '📊 АНАЛИЗ', 'Пътна обстановка': '⚠️ ПЪТНА ОБСТАНОВКА'}
