@@ -81,8 +81,9 @@ def main():
             if ts < time.time() + 900: print('пропуснат (минало време):', f); continue
             st = call(f'https://graph.facebook.com/{fb.VER}/{fb.PAGE}/video_reels', {'upload_phase': 'start'})
             vid = st['video_id']
-            req = urllib.request.Request(f'https://rupload.facebook.com/video-upload/{fb.VER}/{vid}', data=b'', method='POST',
-                headers={'Authorization': f'OAuth {fb.TOKEN}', 'file_url': f'{fb.SITE}/video/reels/{f}.mp4'})
+            raw = open(os.path.join(ROOT, 'video', 'reels', f + '.mp4'), 'rb').read()   # качване на самия файл (Cloudflare не пуска ботовете на Meta)
+            req = urllib.request.Request(f'https://rupload.facebook.com/video-upload/{fb.VER}/{vid}', data=raw, method='POST',
+                headers={'Authorization': f'OAuth {fb.TOKEN}', 'offset': '0', 'file_size': str(len(raw)), 'Content-Type': 'application/octet-stream'})
             try:
                 with urllib.request.urlopen(req, timeout=300) as r: print('качен', f, json.load(r))
             except urllib.error.HTTPError as e:
