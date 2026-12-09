@@ -75,8 +75,10 @@ def main():
                      {'file_url': f'{fb.SITE}/video/{f}.mp4', 'title': title, 'description': desc,
                       'published': 'false', 'scheduled_publish_time': ts})
             print('планирано видео:', f, when, r)
-    elif mode == 'reels':
+    elif mode.startswith('reels'):
+        only = set(mode.split(':', 1)[1].split(',')) if ':' in mode else None   # напр. reels:reel_opasna,reel_gumi
         for when, f, desc in REELS:
+            if only and f not in only: continue
             ts = int(time.mktime(time.strptime(when, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone)
             if ts < time.time() + 900: print('пропуснат (минало време):', f); continue
             st = call(f'https://graph.facebook.com/{fb.VER}/{fb.PAGE}/video_reels', {'upload_phase': 'start'})
@@ -89,8 +91,14 @@ def main():
             except urllib.error.HTTPError as e:
                 print('rupload грешка:', e.code, e.read().decode('utf-8', 'ignore')[:500]); raise
             time.sleep(20)
-            fin = call(f'https://graph.facebook.com/{fb.VER}/{fb.PAGE}/video_reels',
-                {'upload_phase': 'finish', 'video_id': vid, 'video_state': 'SCHEDULED', 'scheduled_publish_time': ts, 'description': desc})
+            for opit in range(4):              # Facebook понякога връща временна грешка 500 – нов опит
+                try:
+                    fin = call(f'https://graph.facebook.com/{fb.VER}/{fb.PAGE}/video_reels',
+                        {'upload_phase': 'finish', 'video_id': vid, 'video_state': 'SCHEDULED', 'scheduled_publish_time': ts, 'description': desc})
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code < 500 or opit == 3: raise
+                    time.sleep(30)
             print('планиран Reel:', f, when, fin)
     elif mode in ('plan', 'fix'):
         todo = news_posts()
