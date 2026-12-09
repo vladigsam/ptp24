@@ -6,7 +6,7 @@
  <url><loc>https://ptp24.eu/za-nas</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
  <url><loc>https://ptp24.eu/pravila</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
  <url><loc>https://ptp24.eu/poveritelnost</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
- <url><loc>https://ptp24.eu/oblast/blagoevgrad</loc><lastmod>2026-12-07</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+ <url><loc>https://ptp24.eu/oblast/blagoevgrad</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/burgas</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/varna</loc><lastmod>2026-12-08</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
  <url><loc>https://ptp24.eu/oblast/veliko-tarnovo</loc><lastmod>2026-12-08</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -70,6 +70,7 @@
  <url><loc>https://ptp24.eu/mesec/2024-03</loc><lastmod>2024-03-28</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2024-02</loc><lastmod>2024-02-26</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
  <url><loc>https://ptp24.eu/mesec/2024-01</loc><lastmod>2024-01-30</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+ <url><loc>https://ptp24.eu/n/2026-12-09-a018e38c</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-09-8d57d26f</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-09-47c65c92</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
  <url><loc>https://ptp24.eu/n/2026-12-09-115462f2</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
