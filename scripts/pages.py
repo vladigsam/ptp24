@@ -496,7 +496,8 @@ def build():
     import static_pages as SP
     for k, (t, d, b) in SP.PAGES.items(): write(f'{k}.html', page(t, d, f'/{k}', b), changed)
     now = dt.datetime.now(TZ).strftime('%Y-%m-%d')
-    urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2')]
+    urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2'),
+            ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-10', None, '0.6')]   # мнение (статична страница)
     urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG.items()]
     urls += [(f'/mesec/{m}', by_m[m][0]['date'], 'weekly', '0.5') for m in months]
     urls += [(f'/n/{i["id"]}', i['date'], None, '0.6') for i in items]
