@@ -129,11 +129,19 @@ def iso_bg(i):
     except Exception:
         return i['date'] + 'T12:00:00+02:00'
 
+MNENIA = [('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-10T23:00:00+02:00', 'Независимостта на вещото лице – химера в България?')]
+
 def news_sitemap(items, changed):
     """news-sitemap.xml за Google News – само новините от последните 2 дни (до 1000), по правилата на Google."""
     lim = dt.datetime.now(TZ) - dt.timedelta(days=2)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">']
+    for path, when, title in MNENIA:   # мнения (статични страници) – първите 2 дни след публикуването
+        pub = dt.datetime.fromisoformat(when)
+        if pub >= lim:
+            sm.append(f' <url><loc>{SITE}{path}</loc><news:news><news:publication><news:name>ПТП 24</news:name>'
+                      f'<news:language>bg</news:language></news:publication><news:publication_date>{pub.isoformat()}</news:publication_date>'
+                      f'<news:title>{e(title)}</news:title></news:news></url>')
     for i in items:
         try:
             pub = dt.datetime.fromisoformat(iso_bg(i))   # датата на събитието, не на добавянето (архивът се попълва и със стари новини)
