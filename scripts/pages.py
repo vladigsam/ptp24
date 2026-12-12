@@ -176,7 +176,7 @@ def news_page(i):
             f'<p class="fbf"><a href="{FB}" target="_blank" rel="noopener">👍 Следвайте ПТП 24 във Facebook – горещите новини първи</a></p>' +
             ('<p class="etk">' + ' '.join(f'<a href="/?q={urllib.parse.quote(q)}">{e(w)}</a>' for w, q in kw.tags(i)) + '</p>') +
             (f'<p class="izt">По информация на: ' + ', '.join(f'<a href="{e(s["url"])}" rel="nofollow noopener" target="_blank">{e(s["name"])}</a>' for s in i.get('sources', [])[:3]) + '</p>' if i.get('sources') else '') +
-            '</article><script>(()=>{const L=document.getElementById("kl");if(!L)return;const es=s=>String(s??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;","\'":"&#39;"}[c]));const dt=d=>{try{return new Date(d).toLocaleString("bg-BG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(x){return ""}};fetch("/api/komentari?id="+encodeURIComponent(L.dataset.id)).then(r=>r.json()).then(l=>{if(!Array.isArray(l)||!l.length)return;L.innerHTML=l.map(c=>\'<div class="kom"><b>\'+es(c.n)+\'</b>\'+(c.r?\' <span title="Регистриран потребител" style="color:#0a7a3d">✔</span>\':"")+\' <span style="color:var(--mut);font-size:13px">\'+dt(c.d)+\'</span><p>\'+es(c.t).replace(/\\n/g,"<br>")+\'</p></div>\').join("")}).catch(()=>{})})()</script><style>.ilu{margin:16px 0}.ilu img{width:100%;height:auto;border-radius:12px;display:block;aspect-ratio:3/2;object-fit:cover}.ilu figcaption{font-size:9px;line-height:1.2;color:#c3c7cb;margin-top:2px}.ilu figcaption a{color:inherit;text-decoration:none}'
+            '</article><script>(()=>{const L=document.getElementById("kl");if(!L)return;const es=s=>String(s??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;","\'":"&#39;"}[c]));const dt=d=>{try{return new Date(d).toLocaleString("bg-BG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(x){return ""}};fetch("/api/komentari?id="+encodeURIComponent(L.dataset.id)).then(r=>r.json()).then(l=>{if(!Array.isArray(l)||!l.length)return;L.innerHTML=l.map(c=>\'<div class="kom"><b>\'+es(c.n)+\'</b>\'+\' <span style="color:var(--mut);font-size:13px">\'+dt(c.d)+\'</span><p>\'+es(c.t).replace(/\\n/g,"<br>")+\'</p></div>\').join("")}).catch(()=>{})})()</script><style>.ilu{margin:16px 0}.ilu img{width:100%;height:auto;border-radius:12px;display:block;aspect-ratio:3/2;object-fit:cover}.ilu figcaption{font-size:9px;line-height:1.2;color:#c3c7cb;margin-top:2px}.ilu figcaption a{color:inherit;text-decoration:none}'
             '.fbf a{display:inline-block;background:#1877f2;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;text-decoration:none;margin-top:6px}.etk{margin-top:18px}.etk a{display:inline-block;font-size:12px;color:#5f6368;border:1px solid #e3e5e8;border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;text-decoration:none}.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
@@ -486,6 +486,7 @@ LOGO_IDX = [   # логата на ПТП 24 в началната страни�
     ('<span class="tag">МНЕНИЕ</span>', '<img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span>'),
     ('ME={ime:r.j.ime,email:o.email,mc:r.j.mc};meUI();', "ME={ime:r.j.ime,email:o.email,mc:r.j.mc};try{const z=await api('az');if(z.j&&z.j.ime)ME=z.j}catch(_){};meUI();"),   # след вход – админ флагът от /api/az (връзката „Служебни профили“)
     ('${ME.admin?\'<a class="lnk" href="/api/admin" target="_blank">Служебни профили</a>\':\'\'}', '${ME.admin?\'<a class="lnk" href="/api/admin" target="_blank">Администрация</a>\':\'\'}${ME.staff?\'<a class="lnk" href="/api/chernovi" target="_blank">Моите чернови</a>\':\'\'}'),   # връзки в менюто на профила: администрация и черновите на служителите
+    ("""${c.r?'<span class="rg" title="Регистриран потребител">✔</span>':''}""", ''),   # без отметка ✔ до името в коментарите
 ]
 
 def logo_index(changed):
@@ -493,7 +494,7 @@ def logo_index(changed):
     if not os.path.exists(p): return
     t = open(p, encoding='utf-8').read(); t2 = t
     for a, b in LOGO_IDX:
-        if b not in t2: t2 = t2.replace(a, b)
+        if a in t2 and (not b or b not in t2): t2 = t2.replace(a, b)
     if t2 != t: open(p, 'w', encoding='utf-8').write(t2); changed.append('index.html')
 
 def build():
