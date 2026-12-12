@@ -505,14 +505,26 @@ def build():
     for k, (t, d, b) in SP.PAGES.items(): write(f'{k}.html', page(t, d, f'/{k}', b), changed)
     now = dt.datetime.now(TZ).strftime('%Y-%m-%d')
     urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2'),
-            ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-10', None, '0.6')]   # мнение (статична страница)
+            ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-11', None, '0.8')]   # мнение (статична страница)
     urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG.items()]
     urls += [(f'/mesec/{m}', by_m[m][0]['date'], 'weekly', '0.5') for m in months]
-    urls += [(f'/n/{i["id"]}', i['date'], None, '0.6') for i in items]
-    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for u, lm, cf, pr in urls:
-        sm.append(f' <url><loc>{SITE}{u}</loc>' + (f'<lastmod>{lm}</lastmod>' if lm else '') + (f'<changefreq>{cf}</changefreq>' if cf else '') + f'<priority>{pr}</priority></url>')
-    write('sitemap.xml', '\n'.join(sm + ['</urlset>']) + '\n', changed)
+    # sitemap.xml е индекс: основните страници и новините по години са в отделни, по-малки файлове
+    def urlset(rows):
+        sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for u, lm, cf, pr in rows:
+            sm.append(f' <url><loc>{SITE}{u}</loc>' + (f'<lastmod>{lm}</lastmod>' if lm else '') + (f'<changefreq>{cf}</changefreq>' if cf else '') + f'<priority>{pr}</priority></url>')
+        return '\n'.join(sm + ['</urlset>']) + '\n'
+    parts = [('sitemap-osnovni.xml', urls)]
+    by_y = {}
+    for i in items: by_y.setdefault(i['date'][:4], []).append(i)
+    for y in sorted(by_y, reverse=True):
+        parts.append((f'sitemap-novini-{y}.xml', [(f'/n/{i["id"]}', i['date'], None, '0.6') for i in by_y[y]]))
+    idx = ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for fn, rows in parts:
+        write(fn, urlset(rows), changed)
+        lm = max((r[1] for r in rows if r[1]), default=now)
+        idx.append(f' <sitemap><loc>{SITE}/{fn}</loc><lastmod>{lm}</lastmod></sitemap>')
+    write('sitemap.xml', '\n'.join(idx + ['</sitemapindex>']) + '\n', changed)
     news_sitemap(items, changed)
     return changed
 
