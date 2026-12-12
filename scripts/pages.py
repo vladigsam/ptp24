@@ -46,7 +46,7 @@ CSS = ''':root{color-scheme:light dark;--bg:light-dark(#fff,#0f1113);--ink:light
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Golos Text",system-ui,"Segoe UI",Arial,sans-serif}
 a{color:var(--blue)}.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
 h1,h2,h3{font-family:"PT Serif",Georgia,serif;line-height:1.15;text-wrap:balance}h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .4em}h2{font-size:24px;margin:1.4em 0 .5em}h3{font-size:19px;margin:0 0 .25em}
-.logo{text-decoration:none;color:var(--ink)}.logo b{font:700 32px/1 "PT Serif",Georgia,serif}.logo i{font-style:normal;color:var(--red)}
+.logo{text-decoration:none;color:var(--ink);display:flex;align-items:center}.logo img{display:block;height:40px;width:auto;border-radius:6px}.ci{height:34px;width:auto;vertical-align:middle;border-radius:5px;margin-right:4px}.logo b{font:700 32px/1 "PT Serif",Georgia,serif}.logo i{font-style:normal;color:var(--red)}
 .kick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}.tag{background:var(--red);color:#fff;font-weight:700;font-size:12.5px;padding:3px 8px;border-radius:5px}.tag.g{background:var(--ink);color:var(--bg)}
 .lead{font-size:18.5px}.box{background:var(--soft);border-left:4px solid var(--red);padding:12px 16px;border-radius:8px;margin:18px 0}.box b{display:block;margin-bottom:4px}
 .toll{color:var(--red);font-weight:700}.ochev{border-left:4px solid var(--red);background:light-dark(#fff5f4,#1d1514);border-radius:8px;padding:12px 16px;margin:14px 0}.ochev b{color:var(--red);font-size:15px}.ochev p{margin:.3em 0 .6em}.ochev .pill{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px}.kom{border:1px solid var(--ln);border-radius:10px;padding:12px 16px;margin:10px 0}.kom b{font-size:14.5px}.kom p{margin:.3em 0 0}.crumb{font-size:14px;color:var(--mut);margin-top:16px}.crumb a{color:var(--mut)}
@@ -72,7 +72,7 @@ footer{border-top:3px solid var(--ink);margin-top:40px;padding-block:22px;font-s
 .mast .sx{display:none}
 @media(max-width:600px){.mast .lx{display:none}.mast .sx{display:inline}}
 '''
-NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><b>ПТП<i>24</i></b></a>'
+NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="119" height="40"></a>'
        '<div class="mact"><a class="pill" href="/#pishete">Пишете ни</a></div>'
        '<nav class="mnav" aria-label="Разделите на сайта"><a href="/#emisia">Новини</a><a href="/#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="/#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav></div></header>')
 FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>'
@@ -90,7 +90,7 @@ def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots='
             f'<meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{SITE}{path}">'
             f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
-            f'{FONTS}<link rel="stylesheet" href="/p.css?v=2">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
+            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=3">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
 
 def write(rel, text, changed):
     p = os.path.join(ROOT, rel)
@@ -156,11 +156,13 @@ def news_sitemap(items, changed):
             break
     write('news-sitemap.xml', '\n'.join(sm + ['</urlset>']) + '\n', changed)
 
+CI = {'ПТП': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Пътна обстановка': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Съдебна хроника': '<img class="ci" src="/img/ptp24-sad.png" alt="" width="30" height="34">'}
+
 def news_page(i):
     sl = PSLUG[i['region']]; m = i['date'][:7]
     pid = i.get('img') if ilu.live(i.get('img')) else ilu.pick(i)   # махната снимка → нова от запаса
     body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/oblast/{sl}">{e(i["region"])}</a> › <a href="/mesec/{m}">{e(mes_bg(m))}</a></div>'
-            f'<article><div class="kick" style="margin-top:14px"><span class="tag{"" if i["type"] == "ПТП" else " g"}">{e(i["type"])}</span>'
+            f'<article><div class="kick" style="margin-top:14px">{CI.get(i["type"], "")}<span class="tag{"" if i["type"] == "ПТП" else " g"}">{e(i["type"])}</span>'
             f'<span>{e(i["region"])} · {e(date_bg(i["date"]))} {e(i.get("time", ""))}</span>{toll(i)}</div>'
             f'<h1>{e(i["title"])}</h1>' + (f'<p class="kick">{e(i["place"])}</p>' if i.get('place') else '') +
             (f'<figure class="ilu"><img src="{ilu.src(pid)}" alt="" width="1200" height="800" loading="eager"><figcaption>{ilu.credit_html(pid)}</figcaption></figure>' if pid else '') +
@@ -473,8 +475,22 @@ sdraw();
 })();
 '''.replace('__SLUG__', json.dumps(PSLUG, ensure_ascii=False))
 
+LOGO_IDX = [   # логата на ПТП 24 в началната страница (index.html се обновява и от crawl.py)
+    ('<a class="logo" href="/"><b>ПТП<i>24</i></b><span>', '<a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="125" height="42" style="display:block;height:42px;width:auto;border-radius:6px"><span>'),
+    ('<h2 class="emh">Емисия</h2>', '<h2 class="emh"><img src="/img/ptp24-ptp.png" alt="" width="40" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Емисия</h2>'),
+    ('<div class="feedhd"><div><h2>Съдебна хроника</h2>', '<div class="feedhd"><div><h2><img src="/img/ptp24-sad.png" alt="" width="41" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Съдебна хроника</h2>'),
+    ('"logo":{"@type":"ImageObject","url":"https://ptp24.eu/logo.png","width":720,"height":720}', '"logo":{"@type":"ImageObject","url":"https://ptp24.eu/logo.png","width":205,"height":205}'),
+]
+
+def logo_index(changed):
+    p = os.path.join(ROOT, 'index.html')
+    if not os.path.exists(p): return
+    t = open(p, encoding='utf-8').read(); t2 = t
+    for a, b in LOGO_IDX: t2 = t2.replace(a, b)
+    if t2 != t: open(p, 'w', encoding='utf-8').write(t2); changed.append('index.html')
+
 def build():
-    changed = []; write('p.css', CSS, changed)
+    changed = []; write('p.css', CSS, changed); logo_index(changed)
     items = load_items()
     by_r, by_m = {}, {}
     for i in items:
