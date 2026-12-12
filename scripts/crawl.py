@@ -741,6 +741,38 @@ def archive(items):
     months = sorted((f[:-5] for f in os.listdir(ARCH_DIR) if re.fullmatch(r'20\d\d-\d\d\.json', f)), reverse=True)
     json.dump({'months': months}, open(os.path.join(ARCH_DIR, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 
+# ---------- Чернови за коментари (админ панела → „Чернови“; публикуват се само след одобрение) ----------
+CH_SYS = """Подготвяш чернови за кратки коментари под новини за пътнотранспортни произшествия в сайта ПТП 24.
+Черновите се преглеждат от редакцията и от служител, който ги публикува със своето име само ако е съгласен с тях.
+За всяка новина напиши 2 различни чернови на български език:
+– разговорни и кратки: 1–2 изречения, до 200 знака; естествен тон, както пише обикновен човек, без канцеларски изрази;
+– различни по съдържание: напр. съчувствие или облекчение, практичен съвет за безопасност, въпрос към читателите (очевидци, опасен участък);
+– без измислени лични преживявания (без „минавах“, „видях“, „познавам“) и без факти, които ги няма в новината;
+– без изводи за вина, без обвинения към участници, без имена, без подигравки, без емоджи и хаштагове;
+– при загинали – само кратко и уважително (напр. съболезнования, призив за внимание), без въпроси за подробности;
+– при съдебни дела – без мнение за вината и присъдата;
+– различни начала, не започвай всички с „Добре че“.
+Отговори САМО с JSON масив: [{"id":"<id на новината>","d":["<чернова 1>","<чернова 2>"]}]."""
+
+def chernovi(items):
+    try: ids = json.load(open('/tmp/ptp24_new.json', encoding='utf-8'))
+    except Exception: return 0
+    by = {i['id']: i for i in items}
+    new = [by[x] for x in ids if x in by][:12]
+    if not new: return 0
+    txt = ask_text(CH_SYS, '\n\n'.join(f'[{i["id"]}] {i["type"]} · {i["region"]} · загинали: {i.get("killed") or 0}, ранени: {i.get("injured") or 0}\n{i["title"]}\n{i["summary"]}' for i in new), 3000)
+    m = re.search(r'\[.*\]', txt, re.S)
+    out = json.loads(m.group(0)) if m else []
+    res = []
+    for o in out:
+        iid = str(o.get('id', ''))
+        d = [str(x).strip() for x in (o.get('d') or []) if 5 < len(str(x).strip()) <= 300][:2]
+        if iid in by and d: res.append({'id': iid, 'title': by[iid]['title'][:160], 'd': d})
+    if res:
+        json.dump({'items': res}, open('/tmp/ptp24_chernovi.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    log('чернови', len(res))
+    return len(res)
+
 def main():
     data = json.load(open(NEWS, encoding='utf-8'))
     items = [i for i in data.get('items', []) if i['id'] not in DROP]
@@ -903,6 +935,11 @@ def main():
             expert_replies(data, items)
         except Exception as e:
             log('експерт', e)
+    if TOKEN and added:
+        try:
+            chernovi(items)
+        except Exception as e:
+            log('чернови', e)
     data['updated'] = NOW.isoformat(timespec='seconds')
     if DNEVNO:   # обобщения от бюлетините на ОДМВР по области и дни (без Claude API)
         dp = os.path.join(ROOT, 'novini', 'odmvr_dnevno.json')
