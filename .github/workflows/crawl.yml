@@ -80,6 +80,16 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python scripts/facebook.py
+      - name: Чернови за коментари – към админ панела (проверка с токен на GitHub, без ключове)
+        continue-on-error: true
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs'); const f = '/tmp/ptp24_chernovi.json';
+            if (!fs.existsSync(f)) { core.info('няма чернови'); return; }
+            const t = await core.getIDToken('https://ptp24.eu/api/chernovi-in');
+            const r = await fetch('https://ptp24.eu/api/chernovi-in', {method: 'POST', headers: {authorization: 'Bearer ' + t, 'content-type': 'application/json'}, body: fs.readFileSync(f, 'utf8')});
+            core.info('чернови: ' + r.status + ' ' + (await r.text()).slice(0, 200));
       - name: IndexNow (Bing, Yandex, Seznam и др.)
         continue-on-error: true
         run: python scripts/indexnow.py
