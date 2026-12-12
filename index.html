@@ -390,7 +390,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
    <li>Каква скорост е технически безопасна при мъгла и заледена настилка, предвид видимостта и опасната зона?</li>
    <li>Как се определя увредата на превозното средство и кой следва да я заплати?</li>
   </ul>
-  <a href="/mnenie/nezavisimostta-na-veshtoto-lice" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/mnenie/mnenie-glavna.jpg" alt="" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><span class="tag">МНЕНИЕ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Независимостта на вещото лице – химера в България?</b><span style="display:block;opacity:.85;font-size:15.5px">инж. Владислав Самоходов, вещо лице по автотехнически експертизи – за натиска върху експертите, мълчанието на държавата и ролята на медиите.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете мнението →</span></span></a>
+  <a href="/mnenie/nezavisimostta-na-veshtoto-lice" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/mnenie/mnenie-glavna.jpg" alt="" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Независимостта на вещото лице – химера в България?</b><span style="display:block;opacity:.85;font-size:15.5px">инж. Владислав Самоходов, вещо лице по автотехнически експертизи – за натиска върху експертите, мълчанието на държавата и ролята на медиите.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете мнението →</span></span></a>
  </div>
  <div class="mic">
   <h3>Вие сте вещо лице или автоексперт?</h3>
@@ -841,7 +841,7 @@ af.addEventListener('submit',async e=>{e.preventDefault();const m=af.dataset.m,s
  b.disabled=true;st.className='kst';st.textContent='Момент…';
  const ep={vhod:'vhod',reg:'reg',zab:'zabravena',akaunt:'parola'}[m];
  try{const r=await api(ep,o);if(!r.ok)throw r.j.error||0;
-  if(m==='vhod'){ME={ime:r.j.ime,email:o.email,mc:r.j.mc};meUI();if(ME.mc)openA('akaunt');else dlg.close()}
+  if(m==='vhod'){ME={ime:r.j.ime,email:o.email,mc:r.j.mc};try{const z=await api('az');if(z.j&&z.j.ime)ME=z.j}catch(_){};meUI();if(ME.mc)openA('akaunt');else dlg.close()}
   else if(m==='reg'){st.className='kst ok';st.textContent='Изпратихме ви писмо – натиснете „Потвърждавам профила“ в него (вижте и „Спам“).'}
   else if(m==='zab'){st.className='kst ok';st.textContent='Ако има профил с този имейл, изпратихме линк за нова парола.'}
   else{ME.mc=0;st.className='kst ok';st.textContent='Паролата е сменена.';af.querySelectorAll('input').forEach(i=>i.value='')}}
