@@ -484,6 +484,7 @@ LOGO_IDX = [   # логата на ПТП 24 в началната страни�
     ('<h2>Експертите разясняват</h2>', '<h2><img src="/img/ptp24-eksperti.png" alt="" width="44" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Експертите разясняват</h2>'),
     ('<span class="tag g">Мнение</span>', '<img src="/img/ptp24-mnenie.png" alt="" width="34" height="34" style="height:34px;width:auto;vertical-align:middle">&nbsp;<span class="tag g">Мнение</span>'),
     ('<span class="tag">МНЕНИЕ</span>', '<img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span>'),
+    ('ME={ime:r.j.ime,email:o.email,mc:r.j.mc};meUI();', "ME={ime:r.j.ime,email:o.email,mc:r.j.mc};try{const z=await api('az');if(z.j&&z.j.ime)ME=z.j}catch(_){};meUI();"),   # след вход – админ флагът от /api/az (връзката „Служебни профили“)
 ]
 
 def logo_index(changed):
