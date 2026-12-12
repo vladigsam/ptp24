@@ -483,6 +483,7 @@ LOGO_IDX = [   # логата на ПТП 24 в началната страни�
     ('alt="ПТП 24" width="125" height="42"', 'alt="ПТП 24" width="119" height="42"'),
     ('<h2>Експертите разясняват</h2>', '<h2><img src="/img/ptp24-eksperti.png" alt="" width="44" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Експертите разясняват</h2>'),
     ('<span class="tag g">Мнение</span>', '<img src="/img/ptp24-mnenie.png" alt="" width="34" height="34" style="height:34px;width:auto;vertical-align:middle">&nbsp;<span class="tag g">Мнение</span>'),
+    ('<span class="tag">МНЕНИЕ</span>', '<img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span>'),
 ]
 
 def logo_index(changed):
