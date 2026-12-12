@@ -132,15 +132,12 @@
 "14529205"
 ],
 "obst_rain": [
-"7488740",
 "10165464",
-"11636485",
-"17679501",
-"c89148133",
 "c148917194",
-"c153299024",
-"c158870302",
-"c9709440"
+"c33822275",
+"c71414764",
+"c171933287",
+"9501442"
 ],
 "sledi": [
 "9807331",
@@ -154,12 +151,7 @@
 "c42056667",
 "c58932403",
 "c63364605",
-"c179193184",
-"c196105528",
-"c196178339",
-"c196178344",
-"c196178346",
-"c157712593"
+"c179193184"
 ],
 "obst_works": [
 "29244130",
@@ -2078,31 +2070,9 @@
 "lu": "https://creativecommons.org/licenses/by-sa/4.0",
 "d": "2026-12-07"
 },
-"7488740": {
-"u": "https://www.pexels.com/photo/7488740/",
-"l": "Pexels License",
-"d": "2026-12-12"
-},
 "10165464": {
 "u": "https://www.pexels.com/photo/10165464/",
 "l": "Pexels License",
-"d": "2026-12-12"
-},
-"11636485": {
-"u": "https://www.pexels.com/photo/11636485/",
-"l": "Pexels License",
-"d": "2026-12-12"
-},
-"17679501": {
-"u": "https://www.pexels.com/photo/17679501/",
-"l": "Pexels License",
-"d": "2026-12-12"
-},
-"c89148133": {
-"u": "https://commons.wikimedia.org/wiki/File:Myrtle_Av_Park_Lane_S_td_(2019-07-31)_06.jpg",
-"a": "Tdorante10",
-"l": "CC BY-SA 4.0",
-"lu": "https://creativecommons.org/licenses/by-sa/4.0",
 "d": "2026-12-12"
 },
 "c148917194": {
@@ -2110,27 +2080,6 @@
 "a": "PantheraLeo1359531",
 "l": "CC BY 4.0",
 "lu": "https://creativecommons.org/licenses/by/4.0",
-"d": "2026-12-12"
-},
-"c153299024": {
-"u": "https://commons.wikimedia.org/wiki/File:Making_a_Splash_on_Water_Street_-_geograph.org.uk_-_6780028.jpg",
-"a": "David Dixon",
-"l": "CC BY-SA 2.0",
-"lu": "https://creativecommons.org/licenses/by-sa/2.0",
-"d": "2026-12-12"
-},
-"c158870302": {
-"u": "https://commons.wikimedia.org/wiki/File:193-365_Splash!.jpg",
-"a": "dickinsonjohn02",
-"l": "Public domain",
-"lu": "",
-"d": "2026-12-12"
-},
-"c9709440": {
-"u": "https://commons.wikimedia.org/wiki/File:Two_vehicles_aquaplaning.jpg",
-"a": "Bidgee",
-"l": "CC BY-SA 3.0",
-"lu": "https://creativecommons.org/licenses/by-sa/3.0",
 "d": "2026-12-12"
 },
 "9807331": {
@@ -2211,39 +2160,30 @@
 "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
 "d": "2026-12-12"
 },
-"c196105528": {
-"u": "https://commons.wikimedia.org/wiki/File:2026-07-24_06_29_19_Skid_marks_and_damaged_guard_rail_at_the_southwest_end_of_Mountain_View_Road_at_New_Jersey_State_Route_29_(River_Road)_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
-"a": "Famartin",
-"l": "CC BY-SA 4.0",
-"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"c33822275": {
+"u": "https://commons.wikimedia.org/wiki/File:A3_Richtung_Köln_hinter_Montabaur_-_im_Regen.jpg",
+"a": "Manfred & Barbara Aulbach",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
 "d": "2026-12-12"
 },
-"c196178339": {
-"u": "https://commons.wikimedia.org/wiki/File:2026-07-25_06_23_25_Skid_marks_and_damaged_guard_rail_at_the_southwest_end_of_Mountain_View_Road_at_New_Jersey_State_Route_29_(River_Road)_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
-"a": "Famartin",
-"l": "CC BY-SA 4.0",
-"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"c71414764": {
+"u": "https://commons.wikimedia.org/wiki/File:Wasser_Gefahr_Auf_Autobahn_(214467807).jpeg",
+"a": "Andreas Bunen",
+"l": "CC BY-SA 3.0",
+"lu": "https://creativecommons.org/licenses/by-sa/3.0",
 "d": "2026-12-12"
 },
-"c196178344": {
-"u": "https://commons.wikimedia.org/wiki/File:2026-07-25_06_24_22_Skid_marks_at_the_southwest_end_of_Mountain_View_Road_at_New_Jersey_State_Route_29_(River_Road)_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
-"a": "Famartin",
-"l": "CC BY-SA 4.0",
-"lu": "https://creativecommons.org/licenses/by-sa/4.0",
+"c171933287": {
+"u": "https://commons.wikimedia.org/wiki/File:Freiburg-_Mitte,_Autobahn_im_Regen_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._055501a.jpg",
+"a": "Willy Pragher",
+"l": "CC BY 4.0",
+"lu": "https://creativecommons.org/licenses/by/4.0",
 "d": "2026-12-12"
 },
-"c196178346": {
-"u": "https://commons.wikimedia.org/wiki/File:2026-07-25_06_24_48_Skid_marks_at_the_southwest_end_of_Mountain_View_Road_at_New_Jersey_State_Route_29_(River_Road)_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
-"a": "Famartin",
-"l": "CC BY-SA 4.0",
-"lu": "https://creativecommons.org/licenses/by-sa/4.0",
-"d": "2026-12-12"
-},
-"c157712593": {
-"u": "https://commons.wikimedia.org/wiki/File:Muddy_tyre_marks_on_Pillmawr_Road,_Malpas,_Newport_-_geograph.org.uk_-_7194804.jpg",
-"a": "Jaggery",
-"l": "CC BY-SA 2.0",
-"lu": "https://creativecommons.org/licenses/by-sa/2.0",
+"9501442": {
+"u": "https://www.pexels.com/photo/9501442/",
+"l": "Pexels License",
 "d": "2026-12-12"
 }
 }
