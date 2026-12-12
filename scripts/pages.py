@@ -72,7 +72,7 @@ footer{border-top:3px solid var(--ink);margin-top:40px;padding-block:22px;font-s
 .mast .sx{display:none}
 @media(max-width:600px){.mast .lx{display:none}.mast .sx{display:inline}}
 '''
-NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="119" height="40"></a>'
+NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="114" height="40"></a>'
        '<div class="mact"><a class="pill" href="/#pishete">Пишете ни</a></div>'
        '<nav class="mnav" aria-label="Разделите на сайта"><a href="/#emisia">Новини</a><a href="/#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="/#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav></div></header>')
 FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>'
@@ -90,7 +90,7 @@ def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots='
             f'<meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{SITE}{path}">'
             f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
-            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=3">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
+            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=4">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
 
 def write(rel, text, changed):
     p = os.path.join(ROOT, rel)
@@ -170,7 +170,7 @@ def news_page(i):
             (f'<div class="box"><b>Етап на делото</b>{e(i["case"])}</div>' if i.get('case') else '') +
             '<h2>Коментари</h2>' +
             ('<div class="ochev"><b>Търсят се очевидци</b><p>Ако сте очевидец на това ПТП или разполагате със снимки, видеозапис или други данни за него, пишете на ПТП 24. Изпратените материали могат да бъдат публикувани след преценка и обработка от редакцията (например заличаване на лица и регистрационни номера).</p><a class="pill" href="/#pishete">Пишете ни</a></div>' if i.get('type') == 'ПТП' else '') +
-            (f'<div class="kom"><b>Експертът обяснява</b><p>{e(i["expert"])}</p></div>' if i.get('expert') and (int(i.get('killed') or 0) > 0 or int(i.get('injured') or 0) >= 3) else '') +
+            (f'<div class="kom"><b><img class="ci" src="/img/ptp24-eksperti.png" alt="" width="33" height="34">Експертът обяснява</b><p>{e(i["expert"])}</p></div>' if i.get('expert') and (int(i.get('killed') or 0) > 0 or int(i.get('injured') or 0) >= 3) else '') +
             f'<p><a class="btn" href="/#{e(i["id"])}">Коментирайте или изпратете становище →</a></p>'
             f'<p class="crumb">Още новини: <a href="/oblast/{sl}">{e(i["region"])}</a> · <a href="/mesec/{m}">{e(mes_bg(m))}</a></p>' +
             f'<p class="fbf"><a href="{FB}" target="_blank" rel="noopener">👍 Следвайте ПТП 24 във Facebook – горещите новини първи</a></p>' +
@@ -476,17 +476,21 @@ sdraw();
 '''.replace('__SLUG__', json.dumps(PSLUG, ensure_ascii=False))
 
 LOGO_IDX = [   # логата на ПТП 24 в началната страница (index.html се обновява и от crawl.py)
-    ('<a class="logo" href="/"><b>ПТП<i>24</i></b><span>', '<a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="125" height="42" style="display:block;height:42px;width:auto;border-radius:6px"><span>'),
+    ('<a class="logo" href="/"><b>ПТП<i>24</i></b><span>', '<a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="119" height="42" style="display:block;height:42px;width:auto;border-radius:6px"><span>'),
     ('<h2 class="emh">Емисия</h2>', '<h2 class="emh"><img src="/img/ptp24-ptp.png" alt="" width="40" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Емисия</h2>'),
     ('<div class="feedhd"><div><h2>Съдебна хроника</h2>', '<div class="feedhd"><div><h2><img src="/img/ptp24-sad.png" alt="" width="41" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Съдебна хроника</h2>'),
-    ('"logo":{"@type":"ImageObject","url":"https://ptp24.eu/logo.png","width":720,"height":720}', '"logo":{"@type":"ImageObject","url":"https://ptp24.eu/logo.png","width":205,"height":205}'),
+    ('"logo":{"@type":"ImageObject","url":"https://ptp24.eu/logo.png","width":205,"height":205}', '"logo":{"@type":"ImageObject","url":"https://ptp24.eu/logo.png","width":720,"height":720}'),
+    ('alt="ПТП 24" width="125" height="42"', 'alt="ПТП 24" width="119" height="42"'),
+    ('<h2>Експертите разясняват</h2>', '<h2><img src="/img/ptp24-eksperti.png" alt="" width="44" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Експертите разясняват</h2>'),
+    ('<span class="tag g">Мнение</span>', '<img src="/img/ptp24-mnenie.png" alt="" width="34" height="34" style="height:34px;width:auto;vertical-align:middle">&nbsp;<span class="tag g">Мнение</span>'),
 ]
 
 def logo_index(changed):
     p = os.path.join(ROOT, 'index.html')
     if not os.path.exists(p): return
     t = open(p, encoding='utf-8').read(); t2 = t
-    for a, b in LOGO_IDX: t2 = t2.replace(a, b)
+    for a, b in LOGO_IDX:
+        if b not in t2: t2 = t2.replace(a, b)
     if t2 != t: open(p, 'w', encoding='utf-8').write(t2); changed.append('index.html')
 
 def build():
