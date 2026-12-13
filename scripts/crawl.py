@@ -771,6 +771,45 @@ CH_SYS = """Подготвяш чернови за кратки коментар
 – повторени или сходни чернови се отхвърлят автоматично.
 Отговори САМО с JSON масив: [{"id":"<id на новината>","d":["<чернова 1>","<чернова 2>"]}]."""
 
+EM_SYS = """Подбираш материали за рубриката „Експертите в медиите“ на сайта ПТП 24 (пътни произшествия и съдебна практика).
+От дадените новини избери САМО тези, в които конкретен, назован по име експерт – вещо лице, автоексперт, пътен експерт, преподавател по автомобилна техника, пътен полицай или юрист по пътни дела – изказва собствена позиция, дава интервю, обяснение или коментар.
+НЕ избирай новини, в които експертът само е споменат (напр. назначено вещо лице, експертиза без изказване на автора ѝ), нито анонимни „експерти“.
+За всяка избрана новина върни:
+– "ime": име и научно звание/титла, както са в новината (напр. „проф. Иван Иванов“);
+– "kach": качеството му с 2–6 думи (напр. „автоексперт, вещо лице“);
+– "rez": 2–3 изречения на български, до 450 знака, с наши думи – САМО позицията и доводите на експерта по новината; неутрално, без оценка, без нови факти, без дословни цитати, без изводи за вина.
+Отговори САМО с JSON масив: [{"id":"<id>","ime":"...","kach":"...","rez":"..."}] или [] ако няма подходящи."""
+EM_RX = re.compile(r'вещо лице|вещото лице|вещи лица|вещите лица|автоексперт|автотехническ|пътен експерт|експерт|проф\.|доц\.|адвокат|юрист|интервю', re.I)
+
+def eksperti_media(items):
+    """Предложения за „Експертите в медиите“ – отиват в админ панела за одобрение (заедно с черновите)."""
+    cut = (NOW - dt.timedelta(days=7)).strftime('%Y-%m-%d')
+    rec = [i for i in items if not i.get('em') and (i.get('date') or '') >= cut]
+    cand = [i for i in rec if EM_RX.search(' '.join(str(i.get(k) or '') for k in ('title', 'summary', 'text')))][:10]
+    for i in rec:
+        if i not in cand: i['em'] = 1
+    if not cand: return 0
+    txt = ask_text(EM_SYS, '\n\n'.join(f'[{i["id"]}] {i["date"]} · {i["type"]}\n{i["title"]}\n{(i.get("text") or i.get("summary") or "")[:3000]}' for i in cand), 3000)
+    m = re.search(r'\[.*\]', txt, re.S)
+    out = json.loads(m.group(0)) if m else []
+    by = {i['id']: i for i in cand}
+    res = []
+    for o in out:
+        i = by.get(str(o.get('id', '')))
+        ime, kach, rez = (str(o.get(k) or '').strip() for k in ('ime', 'kach', 'rez'))
+        if i and ime and 40 <= len(rez) <= 700:
+            res.append({'id': i['id'], 'title': i['title'][:200], 'ime': ime[:120], 'kach': kach[:160], 'rez': rez,
+                        'dt': i['date'], 'src': [s for s in (i.get('sources') or []) if isinstance(s, dict) and s.get('url')][:4]})
+    for i in cand: i['em'] = 1
+    if res:
+        f = '/tmp/ptp24_chernovi.json'
+        try: d = json.load(open(f, encoding='utf-8'))
+        except Exception: d = {'items': []}
+        d['em'] = res
+        json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+    log('експертите в медиите', len(res))
+    return len(res)
+
 def chernovi(items):
     try: ids = json.load(open('/tmp/ptp24_new.json', encoding='utf-8'))
     except Exception: return 0
@@ -959,6 +998,11 @@ def main():
             chernovi(items)
         except Exception as e:
             log('чернови', e)
+    if TOKEN and not ONLY_OD:
+        try:
+            eksperti_media(items)
+        except Exception as e:
+            log('експертите в медиите', e)
     data['updated'] = NOW.isoformat(timespec='seconds')
     if DNEVNO:   # обобщения от бюлетините на ОДМВР по области и дни (без Claude API)
         dp = os.path.join(ROOT, 'novini', 'odmvr_dnevno.json')
