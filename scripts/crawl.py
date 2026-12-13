@@ -52,9 +52,7 @@ OD_BUDGET = float(os.environ.get('OD_BUDGET') or 4.0)   # таван в $ за �
 if RESCAN: MAX_OD, PER_OD = 1500, 12 * OD_DAYS
 SPENT = [0.0]
 
-# ---------- щадящ режим към mvr.bg: всяка ОДМВР най-много веднъж на час, в различно време ----------
-# Областите (28 + ГДПБЗН и ГДНП) се разпределят по пусканията: през деня (4 пускания в час) – до 8 на пускане,
-# така всяка се проверява веднъж на час, но в различна минута; нощем (1 пускане в час) – по 8 на час, на ред.
+# ---------- щадящ режим към mvr.bg: всяка ОДМВР – по графика на нейния бюлетин (виж _gap), до 8 на пускане ----------
 import threading, time, atexit
 MVR_STAMP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'novini', 'mvr_last.json')
 MVR_GAP = int(os.environ.get('MVR_GAP_MIN') or 58)        # минути между две проверки на една и съща ОДМВР (и на картата)
@@ -65,8 +63,31 @@ def _due(iso):
     try: return (NOW - dt.datetime.fromisoformat(iso)).total_seconds() >= MVR_GAP * 60
     except Exception: return True
 _UNITS = REGIONS + list(EXTRA)
-_CAP = int(os.environ.get('MVR_CAP') or 8)                # до 8 ОДМВР на пускане (през деня 4 пускания в час → всяка веднъж на час)
-SEL = sorted([u for u in _UNITS if _due(_ST['reg'].get(u, ''))], key=lambda u: _ST['reg'].get(u, ''))[:_CAP]
+_CAP = int(os.environ.get('MVR_CAP') or 8)                # до 8 ОДМВР на пускане
+# График по обичайния час на бюлетина на всяка ОДМВР (медиана на първото виждане от novini/odmvr_vreme.json, последните 30):
+#   от 30 мин преди до 2 ч след обичайния час – на всеки 30 мин; иначе 07:00–20:00 – на 3 ч; нощем – на 6 ч.
+def _usual():
+    try: v = json.load(open(VREME, encoding='utf-8'))
+    except Exception: v = {}
+    by = {}
+    for x in sorted((x for x in v.values() if isinstance(x, dict) and x.get('b') == 1 and x.get('t')), key=lambda x: x['t']):
+        by.setdefault(x.get('r'), []).append(int(x['t'][11:13]) * 60 + int(x['t'][14:16]))
+    out = {}
+    for r, a in by.items():
+        a = sorted(a[-30:]); out[r] = a[len(a) // 2]
+    return out
+USUAL = _usual()
+def _gap(u):
+    m = NOW.hour * 60 + NOW.minute
+    c = USUAL.get(u, 600)                                  # без данни – 10:00
+    if c - 30 <= m <= c + 120: return 25, 0              # около обичайния час – първи по ред
+    return (180, 1) if 7 * 60 <= m < 20 * 60 else (360, 1)
+def _late(u):
+    g, pr = _gap(u)
+    try: age = (NOW - dt.datetime.fromisoformat(_ST['reg'].get(u, ''))).total_seconds() / 60
+    except Exception: age = 1e9
+    return age >= g, pr, -age
+SEL = [u for u in sorted(_UNITS, key=lambda u: _late(u)[1:]) if _late(u)[0]][:_CAP]
 KARTA_DUE = _due(_ST.get('karta', ''))
 MVR_OK = bool(SEL)
 MVR_USED, KARTA_DONE = [False], [False]
