@@ -24,6 +24,38 @@ REELS = [  # кратки вертикални откъси (Reels) – ден �
     ('2026-12-16T17:00:00Z', 'reel_gumi', 'DOT, износване, дълбочина на протектора и зимна маркировка – какво казва гумата. Откъс от „Експертите разясняват“.\n\n👉 Цялото видео – на страницата и на https://ptp24.eu/#eksperti\n\n#ПТП24 #Гуми #ЗимниГуми'),
 ]
 
+VIDEO1 = {  # видео с директно качване на файла (без file_url – Cloudflare спира ботовете на Meta)
+    'vidimost-prez-noshta': ('Видимост през нощта',
+        'Видимост през нощта – какво вижда водачът при къси и дълги светлини, как облеклото и положението на пешеходеца '
+        'променят разстоянието за разпознаване, светлоотразители, контраст, заслепяване и вид на фаровете. '
+        'Видеото е част от поредицата „Експертите разясняват“ на ПТП 24.\n\n'
+        'Едно правилно решение спасява живот. Пътят не прощава грешки. Карайте внимателно!\n\n'
+        '👉 https://ptp24.eu/#video\n\n#ПТП24 #ВидимостПрезНощта #Пешеходци #Безопасност'),
+}
+
+
+def upload_video(f, when):
+    """video1:<файл>@<UTC ISO време или now>"""
+    title, desc = VIDEO1[f]
+    fields = {'title': title, 'description': desc, 'access_token': fb.TOKEN}
+    if when != 'now':
+        ts = int(time.mktime(time.strptime(when, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone)
+        if ts < time.time() + 900: sys.exit('времето е минало или е след по-малко от 15 мин.')
+        fields.update(published='false', scheduled_publish_time=str(ts))
+    raw = open(os.path.join(ROOT, 'video', f + '.mp4'), 'rb').read()
+    bd = '----ptp24' + str(int(time.time()))
+    body = b''
+    for k, v in fields.items():
+        body += f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    body += f'--{bd}\r\nContent-Disposition: form-data; name="source"; filename="{f}.mp4"\r\nContent-Type: video/mp4\r\n\r\n'.encode() + raw + f'\r\n--{bd}--\r\n'.encode()
+    req = urllib.request.Request(f'https://graph-video.facebook.com/{fb.VER}/{fb.PAGE}/videos', data=body, method='POST',
+                                 headers={'Content-Type': f'multipart/form-data; boundary={bd}'})
+    try:
+        with urllib.request.urlopen(req, timeout=900) as r: print('видео:', f, when, json.load(r))
+    except urllib.error.HTTPError as e:
+        print('Facebook грешка:', e.code, e.read().decode('utf-8', 'ignore')[:500]); raise
+
+
 def g(path, **q):
     q['access_token'] = fb.TOKEN
     with urllib.request.urlopen(f'https://graph.facebook.com/{fb.VER}/{path}?' + urllib.parse.urlencode(q), timeout=60) as r:
@@ -75,6 +107,9 @@ def main():
                      {'file_url': f'{fb.SITE}/video/{f}.mp4', 'title': title, 'description': desc,
                       'published': 'false', 'scheduled_publish_time': ts})
             print('планирано видео:', f, when, r)
+    elif mode.startswith('video1:'):
+        f, when = mode.split(':', 1)[1].split('@')
+        upload_video(f, when)
     elif mode.startswith('reels'):
         only = set(mode.split(':', 1)[1].split(',')) if ':' in mode else None   # напр. reels:reel_opasna,reel_gumi
         for when, f, desc in REELS:
