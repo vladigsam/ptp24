@@ -64,7 +64,7 @@ def fetch(where):
     return rows
 
 def compact(a, strs):
-    """[id, минути от 01.01.2024 (местно време), lat·1e5, lon·1e5, код вид, загинали, ранени, участници, извън н.м. 0/1, път, място, област, община, нас. място]"""
+    """[id, минути от 01.01.2024 (местно време), lat·1e5, lon·1e5, код вид, загинали, ранени, участници, извън н.м. 0/1, път, място, област, община, нас. място(, 1 – приблизително място)]"""
     t = dt.datetime.fromtimestamp((a.get('crashdate') or 0) / 1000, TZ)
     def s(x):
         x = (x or '').strip()
@@ -80,7 +80,7 @@ def load(y):
     if not os.path.exists(p): return {}
     d = json.load(open(p, encoding='utf-8'))
     S = d['s']
-    return {r[0]: [*r[:11], S[r[11]], S[r[12]], S[r[13]]] for r in d['r']}
+    return {r[0]: [*r[:11], S[r[11]], S[r[12]], S[r[13]], *r[14:15]] for r in d['r']}
 
 def save(y, recs):
     strs, rows = {}, []
@@ -88,9 +88,65 @@ def save(y, recs):
         def s(x):
             if x not in strs: strs[x] = len(strs)
             return strs[x]
-        rows.append([*r[:11], s(r[11]), s(r[12]), s(r[13])])
+        rows.append([*r[:11], s(r[11]), s(r[12]), s(r[13]), *r[14:15]])
     os.makedirs(OUT, exist_ok=True)
     json.dump({'y': y, 's': list(strs), 'r': rows}, open(os.path.join(OUT, f'{y}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+# ---------- проверка на координатите: точка извън посочената от МВР област (в морето, в Турция, в друга област) ----------
+GEO = None
+def _geo():
+    global GEO
+    if GEO is None:
+        o = json.load(open(os.path.join(ROOT, 'scripts', 'oblasti.json'), encoding='utf-8'))['o']
+        GEO = {k: [(p, min(x for x, y in p[0]), max(x for x, y in p[0]), min(y for x, y in p[0]), max(y for x, y in p[0])) for p in v] for k, v in o.items()}
+    return GEO
+
+def _inside(x, y, polys):
+    for p, x0, x1, y0, y1 in polys:
+        if not (x0 <= x <= x1 and y0 <= y <= y1): continue
+        ins = False
+        for ring in p:
+            j = len(ring) - 1
+            for i in range(len(ring)):
+                xi, yi = ring[i]; xj, yj = ring[j]
+                if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi: ins = not ins
+                j = i
+        if ins: return True
+    return False
+
+def _km(x, y, polys):
+    """разстояние (km) от точката до границата на областта"""
+    best = 1e9
+    for p, *_ in polys:
+        for ring in p:
+            for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+                ax, bx, px = ax * 81, bx * 81, x * 81; ay, by, py = ay * 111, by * 111, y * 111
+                dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
+                u = 0 if L == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L))
+                best = min(best, ((ax + u * dx - px) ** 2 + (ay + u * dy - py) ** 2) ** .5)
+    return best
+
+TOL_KM = 3   # граничните участъци – допуск за опростените граници
+
+def fix_coords(recs):
+    """Точка с координати на повече от TOL_KM km извън посочената от МВР област се премества в центъра на общината
+    (медианата на останалите ПТП в нея; ако няма – на областта) и се отбелязва с 1 (приблизително място)."""
+    import statistics as st
+    G = _geo(); bad, M, R = [], {}, {}
+    for r in recs.values():
+        if not (r[2] > 4_000_000 and r[3] > 2_100_000) or (len(r) > 14 and r[14]): continue
+        polys = G.get(r[11])
+        if not polys: continue
+        x, y = r[3] / 1e5, r[2] / 1e5
+        if _inside(x, y, polys) or _km(x, y, polys) <= TOL_KM:
+            M.setdefault((r[11], r[12]), []).append((r[2], r[3])); R.setdefault(r[11], []).append((r[2], r[3]))
+        else: bad.append(r)
+    for r in bad:
+        pts = M.get((r[11], r[12])) or R.get(r[11])
+        if not pts: continue
+        r[2], r[3] = round(st.median(a for a, b in pts)), round(st.median(b for a, b in pts))
+        r[14:] = [1]
+    return len(bad)
 
 def update(full=False, days=None):
     now = dt.datetime.now(TZ)
@@ -109,7 +165,7 @@ def update(full=False, days=None):
         if y in by:
             r[11:14] = [(a.get('region') or '').strip(), (a.get('municipality') or '').strip(), (a.get('location') or '').strip()]
             by[y][r[0]] = r
-    for y in years: save(y, by[y])
+    for y in years: log('МВР', y, 'точки извън областта – преместени в центъра на общината:', fix_coords(by[y])); save(y, by[y])
     meta = {'updated': now.isoformat(timespec='minutes'), 'years': years, 'n': {y: len(by[y]) for y in years},
             'type': TYPE, 'cat': CAT, 'road': ROAD, 'spot': SPOT,
             'source': 'МВР – Интерактивна карта на ПТП (отворени данни)', 'url': 'https://www.mvr.bg/map/apps/dashboards/0b7065b1f1d34d7d8ad530c51434a9f0'}

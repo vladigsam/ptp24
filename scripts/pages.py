@@ -326,7 +326,7 @@ const pad=n=>String(n).padStart(2,'0'),fdt=m=>{const d=wall(m);return `${d.getUT
 const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s.\-(])(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/^(Гр|С|Кв|Ж\.к|Вз|Ман)\.\s*/,(a,b)=>b.toLowerCase()+'. ');
 let META,ROWS=[],LOADED={};
 async function loadYear(y){if(LOADED[y])return;LOADED[y]=1;const d=await fetch('/novini/mvr/'+y+'.json').then(r=>r.json());
- d.r.forEach(r=>ROWS.push({id:r[0],m:r[1],la:r[2]/1e5,lo:r[3]/1e5,t:r[4],d:r[5],i:r[6],n:r[7],out:r[8],road:r[9],spot:r[10],reg:d.s[r[11]],mun:d.s[r[12]],loc:d.s[r[13]]}))}
+ d.r.forEach(r=>ROWS.push({id:r[0],m:r[1],la:r[2]/1e5,lo:r[3]/1e5,t:r[4],d:r[5],i:r[6],n:r[7],out:r[8],road:r[9],spot:r[10],reg:d.s[r[11]],mun:d.s[r[12]],loc:d.s[r[13]],ap:r[14]||0}))}
 const cat=r=>r.d>0?'d':(META.cat[r.t]||'x');
 const map=L.map('kmap',{preferCanvas:true,scrollWheelZoom:false,zoomControl:true}).setView([42.75,25.3],7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap · данни: МВР'}).addTo(map);
@@ -334,7 +334,7 @@ const R=L.canvas({padding:.3});let lay=L.layerGroup().addTo(map);
 function pop(r){const sp=META.spot[r.spot],rd=META.road[r.road];
  return `<div class="kpop"><b>${esc(META.type[r.t]||'ПТП')}</b><br>${fdt(r.m)}<br>${esc(tc(r.loc))}${r.mun?', общ. '+esc(tc(r.mun)):''}, обл. ${esc(tc(r.reg))}<br>`+
  (r.d?`<b style="color:#6d3b1f">загинали: ${r.d}</b> `:'')+(r.i?`<b style="color:#e10600">ранени: ${r.i}</b> `:'')+(r.d||r.i?'<br>':'')+
- `участници: ${r.n||'–'} · ${r.out?'извън':'в'} населено място${rd?' · '+esc(rd):''}${sp?' · '+esc(sp):''}<br><span style="color:#8a8f98">Източник: МВР</span></div>`}
+ `участници: ${r.n||'–'} · ${r.out?'извън':'в'} населено място${rd?' · '+esc(rd):''}${sp?' · '+esc(sp):''}${r.ap?'<br><span style="color:#b45309">Мястото е приблизително – център на общината (координатите в данните на МВР са извън посочената област).</span>':''}<br><span style="color:#8a8f98">Източник: МВР</span></div>`}
 function filt(){const per=$('kper').value,reg=$('kreg').value,road=$('kroad').value,sev=$('ksev').checked;
  let a,b=1e12;if(/^y/.test(per)){const y=+per.slice(1);a=(Date.UTC(y,0,1)-E0)/6e4;b=(Date.UTC(y+1,0,1)-E0)/6e4}else if(per==='all')a=0;else{const now=(Date.now()+2*36e5-E0)/6e4;a=now-(+per)*1440}
  return ROWS.filter(r=>r.m>=a&&r.m<b&&(!reg||r.reg===reg)&&(!road||(road==='out'?r.out:road==='in'?!r.out:String(r.road)===road))&&(!sev||r.d||r.i))}
@@ -362,7 +362,7 @@ async function go(){const per=$('kper').value,y=new Date().getFullYear();
  $('kper').insertAdjacentHTML('beforeend',[...META.years].reverse().map(y=>`<option value="y${y}">цялата ${y} г.</option>`).join('')+'<option value="all">всички години</option>');
  await loadYear(new Date().getFullYear());
  $('kreg').insertAdjacentHTML('beforeend',[...new Set(ROWS.map(r=>r.reg))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bg')).map(r=>`<option value="${esc(r)}">${esc(tc(r))}</option>`).join(''));
- $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР; ПТП 24 не ги променя.`;
+ $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР. Когато координатите в данните на МВР са извън посочената област (напр. в морето или извън страната), точката е поставена в центъра на общината и е отбелязана като приблизителна.`;
  go()})();
 '''
 
