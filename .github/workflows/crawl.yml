@@ -25,7 +25,7 @@ env:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (inputs.od_days != '' && inputs.od_days != '1') && 60 || 15 }}
+    timeout-minutes: ${{ (inputs.od_days != '' && inputs.od_days != '1') && 60 || 25 }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
