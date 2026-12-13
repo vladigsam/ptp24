@@ -25,6 +25,7 @@ PSLUG = {'Благоевград':'blagoevgrad','Бургас':'burgas','Вар�
          'Монтана':'montana','Пазарджик':'pazardzhik','Перник':'pernik','Плевен':'pleven','Пловдив':'plovdiv','Разград':'razgrad',
          'Русе':'ruse','Силистра':'silistra','Сливен':'sliven','Смолян':'smolyan','София област':'sofia-oblast','Стара Загора':'stara-zagora',
          'Търговище':'targovishte','Хасково':'haskovo','Шумен':'shumen','Ямбол':'yambol','София (столица)':'sofia-grad'}
+PSLUG_X = {**PSLUG, 'Чужбина': 'chuzhbina'}   # новини за ПТП в чужбина с българи – без карта и статистика
 # приблизителни центрове на областите (за картата)
 GEO = {'Благоевград':(41.80,23.30),'Бургас':(42.58,27.25),'Варна':(43.20,27.70),'Велико Търново':(43.10,25.65),'Видин':(43.85,22.75),
        'Враца':(43.40,23.65),'Габрово':(42.88,25.25),'Добрич':(43.60,27.90),'Кърджали':(41.60,25.40),'Кюстендил':(42.30,22.75),
@@ -122,7 +123,7 @@ def load_items():
     try:
         for i in json.load(open(os.path.join(ROOT, 'novini', 'news.json'), encoding='utf-8')).get('items', []): by[i['id']] = i
     except Exception: pass
-    items = [i for i in by.values() if i.get('region') in PSLUG and re.fullmatch(r'20\d\d-\d\d-\d\d', i.get('date', ''))]
+    items = [i for i in by.values() if i.get('region') in PSLUG_X and re.fullmatch(r'20\d\d-\d\d-\d\d', i.get('date', ''))]
     return sorted(items, key=lambda i: (i['date'], i.get('time', '')), reverse=True)
 
 def iso_bg(i):
@@ -200,7 +201,7 @@ def news_sitemap(items, changed):
 CI = {'ПТП': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Пътна обстановка': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Съдебна хроника': '<img class="ci" src="/img/ptp24-sad.png" alt="" width="30" height="34">'}
 
 def news_page(i):
-    sl = PSLUG[i['region']]; m = i['date'][:7]
+    sl = PSLUG_X[i['region']]; m = i['date'][:7]
     pid = i.get('img') if ilu.live(i.get('img')) else ilu.pick(i)   # махната снимка → нова от запаса
     body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/oblast/{sl}">{e(i["region"])}</a> › <a href="/mesec/{m}">{e(mes_bg(m))}</a></div>'
             f'<article><div class="kick" style="margin-top:14px">{CI.get(i["type"], "")}<span class="tag{"" if i["type"] == "ПТП" else " g"}">{e(i["type"])}</span>'
@@ -223,7 +224,7 @@ def news_page(i):
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
           'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [{'@type': 'ImageObject', 'url': f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png', 'width': 1200, 'height': 630}], 'inLanguage': 'bg',
           'keywords': ', '.join(kw.words(i)),
-          'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ', България'},
+          'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ('' if i['region'] == 'Чужбина' else ', България')},
           'author': {'@type': 'Organization', 'name': 'Редакция ПТП 24', 'url': SITE + '/za-nas'},
           'publisher': ORG}
     return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, extra_head=f'<meta name="keywords" content="{e(", ".join(kw.words(i)))}">', og=f'{SITE}/img/ilu/{pid}.jpg' if pid else None)
@@ -239,6 +240,7 @@ def rss(title, link, items):
 def karta(items, months):
     agg = {}
     for i in items:
+        if i['region'] not in PSLUG: continue   # „Чужбина“ не влиза в картата
         a = agg.setdefault(i['date'][:7], {}).setdefault(i['region'], [0, 0, 0])
         a[0] += 1
         if i['type'] == 'ПТП': a[1] += int(i.get('killed') or 0); a[2] += int(i.get('injured') or 0)
@@ -428,7 +430,7 @@ def arhiv(by_r, by_m, months, ytd):
     mopt = ''.join(f'<option value="{i:02d}">{MES[i].capitalize()}</option>' for i in range(1, 13))
     sopt = ''.join(f'<option value="{y}">{y}</option>' for y in years)
     links = ('<details class="links"><summary>Всички страници по области и по месеци</summary><h3 style="margin-top:12px">По области</h3><ul class="grid">' +
-             ''.join(f'<li><a href="/oblast/{sl}">{e(r)}</a> ({len(by_r.get(r, []))})</li>' for r, sl in sorted(PSLUG.items())) +
+             ''.join(f'<li><a href="/oblast/{sl}">{e(r)}</a> ({len(by_r.get(r, []))})</li>' for r, sl in sorted(PSLUG_X.items())) +
              '</ul><h3>По месеци</h3><ul class="grid">' + ''.join(f'<li><a href="/mesec/{m}">{e(mes_bg(m))}</a> ({len(by_m[m])})</li>' for m in months) + '</ul></details>')
     body = (
      '<h1 style="margin-top:18px">Архив на новините</h1><p class="note">Търсене във всички публикувани новини и съдебни дела. Картата на всички ПТП и официалната статистика по области са в <a href="/karta">Карта и статистика</a>.</p>'
@@ -545,12 +547,12 @@ def build():
     for i in items:
         by_r.setdefault(i['region'], []).append(i); by_m.setdefault(i['date'][:7], []).append(i)
     for i in items: write(f'n/{i["id"]}.html', news_page(i), changed)
-    for r, sl in PSLUG.items():
+    for r, sl in PSLUG_X.items():
         lst = by_r.get(r, [])
         k = sum(int(i.get('killed') or 0) for i in lst if i['type'] == 'ПТП')
         body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/arhiv">Архив</a> › {e(r)}</div><h1>Катастрофи и ПТП – {e(r)}</h1>'
-                f'<p>{len(lst)} новини за ПТП и съдебни дела в област {e(r)} от архива на ПТП 24' + (f', {k} загинали' if k else '') +
-                f'. <a href="/rss/{sl}.xml">RSS за областта</a></p><ul class="list">{"".join(li(i) for i in lst)}</ul>')
+                f'<p>{len(lst)} новини за ПТП и съдебни дела ' + ('в чужбина с пострадали българи' if r == 'Чужбина' else f'в област {e(r)}') + ' от архива на ПТП 24' + (f', {k} загинали' if k else '') +
+                f'. <a href="/rss/{sl}.xml">RSS</a></p><ul class="list">{"".join(li(i) for i in lst)}</ul>')
         write(f'oblast/{sl}.html', page(f'Катастрофи {r} – ПТП и пътни новини | ПТП 24', f'Всички катастрофи, ПТП и съдебни дела в област {r}: последни новини и архив.', f'/oblast/{sl}', body), changed)
         write(f'rss/{sl}.xml', rss(f'ПТП 24 – {r}', f'{SITE}/oblast/{sl}', lst), changed)
     months = sorted(by_m, reverse=True)
@@ -572,7 +574,7 @@ def build():
     now = dt.datetime.now(TZ).strftime('%Y-%m-%d')
     urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2'),
             ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-11', None, '0.8'), (AVTOR_PATH, None, 'monthly', '0.5')]   # мнение (статична страница)
-    urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG.items()]
+    urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG_X.items()]
     urls += [(f'/mesec/{m}', by_m[m][0]['date'], 'weekly', '0.5') for m in months]
     # sitemap.xml е индекс: основните страници и новините по години са в отделни, по-малки файлове
     def urlset(rows):
