@@ -82,15 +82,19 @@ FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни н
 def cur_nav(path):
     return NAV.replace('<a href="' + path + '">', '<a href="' + path + '" aria-current="page">')
 
+ROBOTS = '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">'
+
+
 def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots='', og=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ''
     return (f'<!DOCTYPE html>\n<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc[:300])}"><link rel="canonical" href="{SITE}{path}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="ПТП 24"><meta property="og:title" content="{e(title)}">'
             f'<meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{SITE}{path}">'
-            f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
+            f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta name="twitter:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
-            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=4">{robots}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
+            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=4">{robots or ROBOTS}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
 
 def write(rel, text, changed):
     p = os.path.join(ROOT, rel)
@@ -217,7 +221,7 @@ def news_page(i):
             '.fbf a{display:inline-block;background:#1877f2;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;text-decoration:none;margin-top:6px}.etk{margin-top:18px}.etk a{display:inline-block;font-size:12px;color:#5f6368;border:1px solid #e3e5e8;border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;text-decoration:none}.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
-          'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png'], 'inLanguage': 'bg',
+          'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [{'@type': 'ImageObject', 'url': f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png', 'width': 1200, 'height': 630}], 'inLanguage': 'bg',
           'keywords': ', '.join(kw.words(i)),
           'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ', България'},
           'author': {'@type': 'Organization', 'name': 'Редакция ПТП 24', 'url': SITE + '/za-nas'},
