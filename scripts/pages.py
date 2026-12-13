@@ -366,13 +366,42 @@ async function go(){const per=$('kper').value,y=new Date().getFullYear();
  go()})();
 '''
 
+
+def stat_years():
+    """Официалните годишни данни (statistika.py) + текущата година – предварително, по отворените данни на МВР (novini/mvr/<година>.json)."""
+    import statistika as ST
+    Y, T, S = dict(ST.YEARS), dict(ST.TOTAL), dict(ST.SRC)
+    pre = {}
+    try:
+        meta = json.load(open(os.path.join(ROOT, 'novini', 'mvr', 'meta.json'), encoding='utf-8'))
+        yr = str(max(int(x) for x in meta['years']))
+        if yr not in Y:
+            d = json.load(open(os.path.join(ROOT, 'novini', 'mvr', yr + '.json'), encoding='utf-8'))
+            names = {k.upper(): k for k in PSLUG}; names.update({'СОФИЯ': 'София (столица)', 'СОФИЙСКА': 'София област'})
+            agg = {k: [0, 0, 0] for k in PSLUG}; last = 0
+            for r in d['r']:
+                reg = names.get(str(d['s'][r[11]]).upper())
+                if not reg: continue
+                a = agg[reg]
+                if r[5] > 0 or r[6] > 0: a[0] += 1
+                a[1] += r[5]; a[2] += r[6]; last = max(last, r[1])
+            if last:
+                import datetime as _dt
+                to = (_dt.datetime(2024, 1, 1) + _dt.timedelta(minutes=last)).strftime('%d.%m.%Y')
+                Y[yr] = agg; T[yr] = [sum(v[i] for v in agg.values()) for i in range(3)]; S[yr] = meta.get('url', '')
+                pre[yr] = {'to': to, 'src': meta.get('source', 'МВР – отворени данни')}
+    except Exception as ex:
+        print('stat_years:', ex)
+    return Y, T, S, pre
+
 def karta_mvr(ytd=None):
     import statistika as ST
     years = sorted(ST.YEARS, reverse=True)
-    data = {'Y': ST.YEARS, 'T': ST.TOTAL, 'S': ST.SRC, 'P': ST.POP, 'PS': ST.POP_SRC, 'tiles': TILES, 'short': SHORT, 'ytd': ytd, 'regions': sorted(PSLUG)}
-    sopt = ''.join(f'<option value="{y}">{y}</option>' for y in years)
+    SY_, ST_, SS_, PRE_ = stat_years()
+    data = {'Y': SY_, 'T': ST_, 'S': SS_, 'PRE': PRE_, 'P': ST.POP, 'PS': ST.POP_SRC, 'tiles': TILES, 'short': SHORT, 'ytd': ytd, 'regions': sorted(PSLUG)}
+    sopt = ''.join(f'<option value="{y}">{y}' + (f' (до {PRE_[y]["to"]})' if y in PRE_ else '') + '</option>' for y in sorted(SY_, reverse=True))
     stats = ('<section id="statistika"><h2>Статистика на ПТП по области</h2>'
-     '<p class="note">Официални годишни данни на МВР и НСИ – „Пътнотранспортни произшествия в Република България“. '
+     '<p class="note">Официални годишни данни на МВР и НСИ – „Пътнотранспортни произшествия в Република България“; за текущата година – предварителни данни по отворените данни на МВР. '
      'Тежки ПТП са произшествията с ранени или загинали. Изберете година и показател; натиснете област за подробности.</p>'
      f'<div class="ctl"><label>Година <select id="sy">{sopt}</select></label>'
      '<span class="seg" role="group" aria-label="Показател" id="sm"><button type="button" data-m="0" aria-pressed="true">Тежки ПТП</button><button type="button" data-m="1" aria-pressed="false">Загинали</button>'
@@ -423,12 +452,13 @@ details.links{margin:26px 0;border:1px solid var(--ln);border-radius:12px;paddin
 def arhiv(by_r, by_m, months, ytd):
     import statistika as ST
     years = sorted(ST.YEARS, reverse=True)
-    data = {'Y': ST.YEARS, 'T': ST.TOTAL, 'S': ST.SRC, 'P': ST.POP, 'PS': ST.POP_SRC, 'tiles': TILES, 'short': SHORT, 'ytd': ytd,
+    SY_, ST_, SS_, PRE_ = stat_years()
+    data = {'Y': SY_, 'T': ST_, 'S': SS_, 'PRE': PRE_, 'P': ST.POP, 'PS': ST.POP_SRC, 'tiles': TILES, 'short': SHORT, 'ytd': ytd,
             'months': months, 'regions': sorted(PSLUG)}
     yopt = ''.join(f'<option value="{y}">{y}</option>' for y in sorted({m[:4] for m in months}, reverse=True))
     ropt = ''.join(f'<option>{e(r)}</option>' for r in sorted(PSLUG))
     mopt = ''.join(f'<option value="{i:02d}">{MES[i].capitalize()}</option>' for i in range(1, 13))
-    sopt = ''.join(f'<option value="{y}">{y}</option>' for y in years)
+    sopt = ''.join(f'<option value="{y}">{y}' + (f' (до {PRE_[y]["to"]})' if y in PRE_ else '') + '</option>' for y in sorted(SY_, reverse=True))
     links = ('<details class="links"><summary>Всички страници по области и по месеци</summary><h3 style="margin-top:12px">По области</h3><ul class="grid">' +
              ''.join(f'<li><a href="/oblast/{sl}">{e(r)}</a> ({len(by_r.get(r, []))})</li>' for r, sl in sorted(PSLUG_X.items())) +
              '</ul><h3>По месеци</h3><ul class="grid">' + ''.join(f'<li><a href="/mesec/{m}">{e(mes_bg(m))}</a> ({len(by_m[m])})</li>' for m in months) + '</ul></details>')
@@ -499,15 +529,16 @@ function sdraw(){const rs=D.regions,vals=rs.map(r=>val(SY,r,SM)),b=brk(vals),pre
  $('slg').innerHTML=[1,2,3,4,5].map(k=>`<span><i style="background:${COL[k]}"></i>${k===1?'до '+fm(b[0],SM):k===5?'над '+fm(b[3],SM):(SM<3?fm(b[k-2]+1,SM):'над '+fm(b[k-2],SM))+' – '+fm(b[k-1],SM)}</span>`).join('');
  document.querySelectorAll('#sm button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.m===SM)));
  const T=D.T[SY],pop=Object.values(D.P).reduce((a,b)=>a+b,0);
- $('snat').innerHTML=`<div><b>${nf(T[0])}</b><span>тежки ПТП през ${SY} г.</span></div><div><b>${nf(T[1])}</b><span>загинали</span></div><div><b>${nf(T[2])}</b><span>ранени</span></div>`;
- const rows=rs.map(r=>{const v=D.Y[SY][r],p=D.Y[prev]&&D.Y[prev][r];return {r,a:[v[0],v[1],v[2],val(SY,r,3),p?v[1]-p[1]:null]}});
+ $('snat').innerHTML=`<div><b>${nf(T[0])}</b><span>тежки ПТП през ${SY} г.${(D.PRE||{})[SY]?' (до '+D.PRE[SY].to+')':''}</span></div><div><b>${nf(T[1])}</b><span>загинали</span></div><div><b>${nf(T[2])}</b><span>ранени</span></div>`;
+ const PR=(D.PRE||{})[SY];const rows=rs.map(r=>{const v=D.Y[SY][r],p=!PR&&D.Y[prev]&&D.Y[prev][r];return {r,a:[v[0],v[1],v[2],val(SY,r,3),p?v[1]-p[1]:null]}});
  rows.sort((x,y)=>SK==='r'?x.r.localeCompare(y.r,'bg'):(y.a[+SK]??-1e9)-(x.a[+SK]??-1e9));
  $('stb').querySelector('tbody').innerHTML=rows.map(o=>`<tr${o.r===SR?' class="sel"':''}><td>${esc(o.r)}</td><td>${nf(o.a[0])}</td><td>${nf(o.a[1])}</td><td>${nf(o.a[2])}</td><td>${fm(o.a[3],3)}</td><td>${o.a[4]==null?'–':`<span class="${o.a[4]>0?'up':o.a[4]<0?'dn':''}">${o.a[4]>0?'+':''}${o.a[4]}</span>`}</td></tr>`).join('');
  $('stb').querySelectorAll('th').forEach(th=>th.toggleAttribute('aria-sort',th.dataset.k===SK));
  if(SR){const v=D.Y[SY][SR],rk=[...rs].sort((x,y)=>val(SY,y,SM)-val(SY,x,SM)).indexOf(SR)+1;
   $('sinfo').innerHTML=`<b>${esc(SR)}, ${SY} г.:</b> ${nf(v[0])} тежки ПТП, ${nf(v[1])} загинали, ${nf(v[2])} ранени; ${fm(val(SY,SR,3),3)} загинали на 100 000 жители. ${rk}-о място сред 28-те области по показателя „${NAMES[SM]}“. <a href="/oblast/${esc(SL[SR]||'')}">Новини за областта →</a>`}
  else $('sinfo').textContent='Натиснете област за подробности. Цветовете разделят областите на пет равни по брой групи.';
- const y=D.ytd;$('sytd').innerHTML=y?`<h3 style="margin-top:22px">${esc(y.year)} г. – от началото на годината (цялата страна)</h3><div class="sum3"><div><b>${nf(y.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(y.killed)}</b><span>загинали</span></div><div><b>${nf(y.injured)}</b><span>ранени</span></div></div><p class="note">Към ${fdt(y.to_date)} по данни на МВР${y.source&&y.source.url?` (<a href="${esc(y.source.url)}" target="_blank" rel="noopener">${esc(y.source.name)}</a>)`:''}. Разбивка по области за ${esc(y.year)} г. ще бъде добавена след официалната годишна публикация на МВР и НСИ.</p>`:'';
+ const y=(D.PRE||{})[SY]?null:D.ytd;$('sytd').innerHTML=y?`<h3 style="margin-top:22px">${esc(y.year)} г. – от началото на годината (цялата страна)</h3><div class="sum3"><div><b>${nf(y.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(y.killed)}</b><span>загинали</span></div><div><b>${nf(y.injured)}</b><span>ранени</span></div></div><p class="note">Към ${fdt(y.to_date)} по данни на МВР${y.source&&y.source.url?` (<a href="${esc(y.source.url)}" target="_blank" rel="noopener">${esc(y.source.name)}</a>)`:''}. Разбивка по области за ${esc(y.year)} г. ще бъде добавена след официалната годишна публикация на МВР и НСИ.</p>`:'';
+ if((D.PRE||{})[SY]){$('ssrc').innerHTML=`<b>${SY} г. – предварителни данни</b> към ${esc(D.PRE[SY].to)}: всички регистрирани ПТП по <a href="${esc(D.S[SY])}" target="_blank" rel="noopener">${esc(D.PRE[SY].src)}</a>. Окончателните данни по области излизат в годишната публикация на МВР и НСИ. Промяната спрямо предходната година не се показва, защото годината не е завършила.`}else
  $('ssrc').innerHTML=`Източници: <a href="${esc(D.S[SY])}" target="_blank" rel="noopener">МВР и НСИ – „Пътнотранспортни произшествия в Република България ${SY}“</a>; население по области към 31.12.2024 г. – <a href="${esc(D.PS)}" target="_blank" rel="noopener">НСИ</a> (използва се и за другите години, затова показателят на 100 000 жители е приблизителен).`}
 const SL=__SLUG__;
 $('sy').value=SY;$('sy').onchange=()=>{SY=$('sy').value;sdraw()};
