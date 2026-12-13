@@ -810,6 +810,72 @@ def eksperti_media(items):
     log('експертите в медиите', len(res))
     return len(res)
 
+EM2_SYS = """Подбираш материали за рубриката „Експертите в медиите“ на сайта ПТП 24.
+Получаваш заглавия от български медии от последните дни. Избери САМО статии или интервюта, в които конкретен, назован по име експерт – автоексперт, вещо лице, експерт по пътна безопасност, преподавател по автомобилна техника, пътен полицай или юрист по пътни дела – изказва собствена позиция по пътна безопасност, разследване на ПТП, автотехнически експертизи, техническо състояние на ППС или правила за движение в България.
+Пропусни: реклами, продажби на автомобили, политика, чужбина, анонимни „експерти“, новини, в които експертът само е споменат.
+За всеки избран материал отвори статията с web_search, провери кой е експертът и какво казва, и вземи точния адрес на статията. Ако не можеш да го потвърдиш – пропусни го. Най-много 3 материала.
+Върни за всеки:
+– "ime": име и звание/титла (напр. „доц. Иван Иванов“);
+– "kach": качеството му с 2–6 думи (напр. „експерт по пътна безопасност“);
+– "zag": кратко заглавие с наши думи, до 90 знака;
+– "rez": 2–3 изречения на български, до 450 знака, с наши думи – само позицията и доводите на експерта; неутрално, без оценка, без дословни цитати;
+– "medija": името на медията; "url": точният адрес на статията; "date": датата на публикуване (YYYY-MM-DD).
+Отговори САМО с JSON масив или [] ако няма подходящи."""
+EM2_Q = ['автоексперт', '"вещо лице" интервю', '"автотехническа експертиза"', '"пътен експерт"', '"пътна безопасност" експерт', 'експерт катастрофи интервю']
+EM2_STATE = os.path.join(ROOT, 'novini', 'em_state.json')
+
+def eksperti_search():
+    """Веднъж дневно: статии и интервюта на експерти в българските медии (Google Новини + проверка с web_search)."""
+    try: st = json.load(open(EM2_STATE, encoding='utf-8'))
+    except Exception: st = {}
+    today = NOW.strftime('%Y-%m-%d')
+    if st.get('last') == today or NOW.hour < 7: return 0
+    seen = set(st.get('seen') or [])
+    out, keys = [], set()
+    for q in EM2_Q:
+        url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': q + ' when:3d', 'hl': 'bg', 'gl': 'BG', 'ceid': 'BG:bg'})
+        try: root = ET.fromstring(get(url))
+        except Exception as e:
+            log('експерти RSS', q, e); continue
+        for it in root.iter('item'):
+            t = (it.findtext('title') or '').strip(); src = (it.findtext('source') or '').strip()
+            if src and t.endswith(' - ' + src): t = t[: -len(src) - 3]
+            k = norm(t)
+            if not t or k in keys or k in seen: continue
+            keys.add(k); out.append(f'- {t} ({src}, {it.findtext("pubDate") or ""})')
+    st['last'] = today
+    res = []
+    if out:
+        body = {'model': MODEL, 'max_tokens': 4000, 'system': EM2_SYS,
+                'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 4}],
+                'messages': [{'role': 'user', 'content': f'Днес е {today}.\n\nЗаглавия:\n' + '\n'.join(out[:40])}]}
+        req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
+            headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'), 'content-type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            rr = json.load(r)
+        us = rr.get('usage') or {}
+        SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)
+        txt = ''.join(b.get('text', '') for b in rr.get('content', []) if b.get('type') == 'text')
+        m = re.search(r'\[.*\]', txt, re.S)
+        for o in (json.loads(m.group(0)) if m else [])[:3]:
+            u = str(o.get('url') or '').strip(); ime = str(o.get('ime') or '').strip(); rez = str(o.get('rez') or '').strip()
+            d = str(o.get('date') or today)[:10]
+            if not re.match(r'^20\d\d-\d\d-\d\d$', d): d = today
+            if not (u.startswith('http') and ime and 40 <= len(rez) <= 700): continue
+            res.append({'id': f'{d}-em-{hashlib.sha1(u.encode()).hexdigest()[:8]}', 'title': str(o.get('zag') or '')[:200], 'ime': ime[:120],
+                        'kach': str(o.get('kach') or '')[:160], 'rez': rez, 'dt': d, 'ext': 1,
+                        'src': [{'name': str(o.get('medija') or '')[:60] or 'медия', 'url': u}]})
+    st['seen'] = (list(keys) + [x for x in (st.get('seen') or []) if x not in keys])[:600]
+    json.dump(st, open(EM2_STATE, 'w', encoding='utf-8'), ensure_ascii=False)
+    if res:
+        f = '/tmp/ptp24_chernovi.json'
+        try: d = json.load(open(f, encoding='utf-8'))
+        except Exception: d = {'items': []}
+        d['em'] = (d.get('em') or []) + res
+        json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+    log('експертите в медиите – търсене', len(out), '→', len(res))
+    return len(res)
+
 def chernovi(items):
     try: ids = json.load(open('/tmp/ptp24_new.json', encoding='utf-8'))
     except Exception: return 0
@@ -1003,6 +1069,10 @@ def main():
             eksperti_media(items)
         except Exception as e:
             log('експертите в медиите', e)
+        try:
+            eksperti_search()
+        except Exception as e:
+            log('експертите в медиите – търсене', e)
     data['updated'] = NOW.isoformat(timespec='seconds')
     if DNEVNO:   # обобщения от бюлетините на ОДМВР по области и дни (без Claude API)
         dp = os.path.join(ROOT, 'novini', 'odmvr_dnevno.json')
