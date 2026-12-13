@@ -531,10 +531,16 @@ def keep_expert(i):
     return (i.get('type') != 'Съдебна хроника' and str(i.get('added') or '') >= EXP_FROM
             and int(hashlib.md5(str(i.get('id')).encode()).hexdigest(), 16) % 10 == 0)
 
+def ovr_expert_ids():
+    """Новини с ръчно зададена от редакцията бележка (novini/ovr.json, поле „expert“) – тя винаги остава."""
+    try: o = json.load(open(OVR, encoding='utf-8'))
+    except Exception: return set()
+    return {k for k, v in o.items() if isinstance(v, dict) and (v.get('expert') or '').strip()}
+
 def prune_expert(items):
-    n = 0
+    n = 0; man = ovr_expert_ids()
     for i in items:
-        if i.get('expert') and not keep_expert(i):
+        if i.get('expert') and i.get('id') not in man and not keep_expert(i):
             i['expert'] = ''; n += 1
     if n: log('бележки на експерта: премахнати', n)
     return n
