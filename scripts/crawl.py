@@ -32,7 +32,7 @@ QUERIES = ['катастрофа', 'ПТП загинал', 'блъсна пеш
            'гонка шофьор съд', 'конфискация автомобил пиян шофьор', 'дрифт глоба съд',
            'българи катастрофа чужбина', 'загинали българи катастрофа', 'български шофьор катастрофа Германия OR Италия OR Гърция OR Турция OR Румъния',
            # сайтове, които не допускат автоматичен достъп – новините им идват чрез Google News
-           *[f'(катастрофа OR ПТП OR блъсна OR загина) site:{d}' for d in ('blitz.bg', 'btvnovinite.bg', 'marica.bg', 'trud.bg', 'novinite.bg', 'plevenzapleven.bg', 'bta.bg', 'bntnews.bg')],
+           *[f'(катастрофа OR ПТП OR блъсна OR загина) site:{d}' for d in ('blitz.bg', 'btvnovinite.bg', 'marica.bg', 'trud.bg', 'novinite.bg', 'plevenzapleven.bg', 'bta.bg', 'bntnews.bg', 'trafficnews.bg')],
            '(вещо лице OR автоексперт OR "пътна безопасност") site:bntnews.bg',
            # съдебна хроника за ПТП от bTV и БНТ
            *[f'(съд OR присъда OR обвинение OR "вещо лице" OR експертиза OR прокуратура) (катастрофа OR ПТП OR блъснал) site:{d}' for d in ('btvnovinite.bg', 'bntnews.bg')]]
@@ -234,7 +234,7 @@ MEDIA_RSS = ['https://plevenzapleven.bg/feed/', 'https://nova.bg/rss/latest', 'h
              'https://www.24chasa.bg/rss', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
              'https://www.plovdiv24.bg/rss.php', 'https://www.burgas24.bg/rss.php', 'https://www.varna24.bg/rss.php', 'https://www.ruse24.bg/rss.php']
 # сайтове без работещ RSS – заглавията се взимат направо от началната страница
-MEDIA_HTML = ['https://trafficnews.bg/', 'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
+MEDIA_HTML = ['https://trafficnews.bg/', 'https://trafficnews.bg/trafik/', 'https://trafficnews.bg/krimi/', 'https://novini.bg/', 'https://www.flagman.bg/', 'https://www.moreto.net/', 'https://www.bgonair.bg/', 'https://bntnews.bg/',
               'https://www.monitor.bg/', 'https://www.standartnews.com/',
               # регионални
               'https://www.podtepeto.com/', 'https://www.novinata.bg/', 'https://www.burgasnews.com/', 'https://www.haskovo.net/',
