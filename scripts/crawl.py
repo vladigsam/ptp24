@@ -506,6 +506,22 @@ def restyle(items, n=8):
 
 NO_EXPERT = re.compile(r'споразумени|(?<!не е )(?<!не са )окончателн|влязл\w* в сила|регресен иск|обезщетени|мярк\w* за неотклонение|оставен\w* в ареста|постоянен арест', re.I)
 
+OVR = os.path.join(ROOT, 'novini', 'ovr.json')
+
+def apply_ovr(items):
+    """Ръчни поправки от редакцията (novini/ovr.json: {"<id>": {"expert": "...", ...}}) – прилагат се при всеки обход."""
+    try:
+        o = json.load(open(OVR, encoding='utf-8'))
+    except Exception:
+        return 0
+    n = 0
+    for i in items:
+        for k, v in (o.get(i.get('id')) or {}).items():
+            if i.get(k) != v:
+                i[k] = v; n += 1
+    if n: log('ръчни поправки', n)
+    return n
+
 def drop_expert(items):
     """Бележка на експерта няма смисъл при приключени дела (споразумение, окончателна присъда) и процесуални новини – премахва се."""
     n = 0
@@ -834,10 +850,11 @@ def main():
         odc += bo; od_done += bd; log('БТА официални', len(bo))
     log('нови първи виждания', save_vreme())
     if ONLY_OD and not odc and not cands:
-        old = {i['id']: i.get('img') for i in items}
+        old = {i['id']: (i.get('img'), i.get('expert')) for i in items}
         try: ilu.assign(items)            # сменени правила или библиотека със снимки – обновява и без нови новини
         except Exception as e: log('снимки', e)
-        if any(old.get(i['id']) != i.get('img') for i in items):
+        apply_ovr(items)
+        if any(old.get(i['id']) != (i.get('img'), i.get('expert')) for i in items):
             data['items'] = items
             try: archive(items)
             except Exception as e: log('архив', e)
@@ -920,6 +937,7 @@ def main():
         ilu.assign(items)             # по признаците на новината (img/ilu/tags.json); съседните не повтарят снимка
     except Exception as e:
         log('снимки', e)
+    apply_ovr(items)
     items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
     try:                                  # в архива влизат всички новини, преди да се орежат за началната страница
         archive(items)

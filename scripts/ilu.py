@@ -17,6 +17,7 @@ def _load(fn):
 
 M = _load('manifest.json')
 TAGS = (_load('tags.json') or {}).get('tags') or {}
+PIN = _load('pin.json') or {}          # ръчно избрана снимка за конкретна новина: {"<id на новината>": "<id на снимката>"}
 
 # признаци в новината: (признак, регулярен израз)
 NEWS_RX = [
@@ -87,6 +88,8 @@ def features(item):
         f -= {'court', 'arrest'}       # „досъдебно производство“, „прокуратура“ в новина за ПТП не са повод за снимка от съд
     if _night(item.get('time')) or re.search(r'през нощта|нощем|в тъмната част|вечерта|след полунощ|призори', txt, re.I):
         f.add('night')
+    if re.search(r'(?:като|в качеството на) свидетел', txt, re.I) and not re.search(r'задържан\w* (?:за|като|по обвинение)|обвинен\w* в', txt, re.I):
+        f.discard('arrest')            # свидетел – без снимка с белезници
     if 'crashbike' not in f and 'bicycle' in f:
         f.add('crashbike')
     # пробите за алкохол/наркотици, които са отрицателни, не са повод за снимка с алкохол
@@ -133,6 +136,9 @@ def pick(item, used=None):
     ids = _all_ids()
     if not ids:
         return None
+    pin = PIN.get(item.get('id') or '')
+    if pin and pin in ids:
+        return pin
     f = features(item)
     key = item.get('id') or item.get('title') or ''
     sc = {p: score(p, f, item) for p in ids}
