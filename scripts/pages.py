@@ -76,7 +76,7 @@ NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><img src
        '<div class="mact"><a class="pill" href="/#pishete">Пишете ни</a></div>'
        '<nav class="mnav" aria-label="Разделите на сайта"><a href="/#emisia">Новини</a><a href="/#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="/#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav></div></header>')
 FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>'
-        '<a href="/za-nas">За нас</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · '
+        '<a href="/za-nas">За нас</a> · <a href="/avtor/vladislav-samohodov">Автор</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · '
         '<a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer>')
 
 def cur_nav(path):
@@ -128,6 +128,35 @@ def iso_bg(i):
         return d.isoformat()
     except Exception:
         return i['date'] + 'T12:00:00+02:00'
+
+YT = 'https://www.youtube.com/@ptp24eu'   # канал „ПТП 24“
+AVTOR_PATH = '/avtor/vladislav-samohodov'
+AVTOR = {'@type': 'Person', '@id': SITE + AVTOR_PATH + '#person', 'name': 'инж. Владислав Самоходов',
+         'jobTitle': 'вещо лице по автотехнически експертизи', 'url': SITE + AVTOR_PATH,
+         'knowsAbout': ['автотехническа експертиза', 'механизъм на ПТП', 'реконструкция на ПТП', 'пътна безопасност']}
+ORG = {'@type': 'NewsMediaOrganization', '@id': SITE + '/#org', 'name': 'ПТП 24', 'url': SITE + '/',
+       'logo': {'@type': 'ImageObject', 'url': f'{SITE}/logo.png', 'width': 720, 'height': 720}, 'sameAs': [FB, YT],
+       'publishingPrinciples': SITE + '/za-nas#politika', 'correctionsPolicy': SITE + '/za-nas#korekcii', 'ethicsPolicy': SITE + '/za-nas#politika'}
+
+def avtor_page():
+    mn = ''.join(f'<li><a href="{e(pth)}">{e(t)}</a> <span style="color:var(--mut)">· мнение, {e(date_bg(w[:10]))}</span></li>' for pth, w, t in MNENIA)
+    body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/#eksperti">Експертите разясняват</a> › Автор</div>'
+            '<h1>инж. Владислав Самоходов</h1>'
+            '<p class="lead"><b>Вещо лице по автотехнически експертизи</b> с дългогодишна практика. Изготвя съдебни автотехнически експертизи '
+            'за съдилищата и за органите на досъдебното производство в цялата страна – механизъм на ПТП, скорости, техническа възможност '
+            'за предотвратяване на произшествието, щети по МПС и пазарна стойност на МПС.</p>'
+            '<h2>В ПТП 24</h2><p>Автор е на мненията и анализите в рубриката „Експертите разясняват“ и на видео наръчниците на ПТП 24 '
+            '– как се прави оглед на ПТП, видимост през нощта, опасна зона за спиране, оглед на гуми.</p>'
+            f'<ul class="list">{mn}<li><a href="/#video">Видео наръчници на ПТП 24</a></li><li><a href="{YT}" target="_blank" rel="noopener">Канал „ПТП 24“ в YouTube</a></li></ul>'
+            '<h2>Принципи</h2><p>Автотехническата експертиза следва да е обективна и независима – да почива единствено на материалите по делото '
+            'и на техническите методики, без да се влияе от външен натиск, политически, медийни или материални интереси.</p>'
+            '<p>Мненията на автора в ПТП 24 са лични, не са експертиза по конкретно дело и не съдържат изводи за вина.</p>'
+            '<p>Връзка: <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a> · <a href="/#pishete">Пишете ни</a></p>')
+    ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': SITE + AVTOR_PATH, 'name': 'инж. Владислав Самоходов – автор в ПТП 24',
+          'inLanguage': 'bg', 'mainEntity': dict(AVTOR, worksFor={'@id': SITE + '/#org'}), 'isPartOf': {'@type': 'WebSite', 'url': SITE + '/', 'name': 'ПТП 24'}}
+    return page('инж. Владислав Самоходов – вещо лице по автотехнически експертизи | ПТП 24',
+                'инж. Владислав Самоходов – вещо лице по автотехнически експертизи, автор на мненията, анализите и видео наръчниците в ПТП 24.',
+                AVTOR_PATH, body, ld)
 
 MNENIA = [('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-10T23:00:00+02:00', 'Независимостта на вещото лице – химера в България?')]
 
@@ -183,8 +212,8 @@ def news_page(i):
           'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png'], 'inLanguage': 'bg',
           'keywords': ', '.join(kw.words(i)),
           'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ', България'},
-          'author': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE},
-          'publisher': {'@type': 'Organization', 'name': 'ПТП 24', 'logo': {'@type': 'ImageObject', 'url': f'{SITE}/logo.png'}}}
+          'author': {'@type': 'Organization', 'name': 'Редакция ПТП 24', 'url': SITE + '/za-nas'},
+          'publisher': ORG}
     return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, extra_head=f'<meta name="keywords" content="{e(", ".join(kw.words(i)))}">', og=f'{SITE}/img/ilu/{pid}.jpg' if pid else None)
 
 def rss(title, link, items):
@@ -525,11 +554,12 @@ def build():
     write('arhiv.html', arhiv(by_r, by_m, months, ytd), changed)
     if os.path.exists(os.path.join(ROOT, 'novini', 'mvr', 'meta.json')):   # карта на ПТП по отворените данни на МВР
         write('karta.html', karta_mvr(ytd), changed)
+    write('avtor/vladislav-samohodov.html', avtor_page(), changed)
     import static_pages as SP
     for k, (t, d, b) in SP.PAGES.items(): write(f'{k}.html', page(t, d, f'/{k}', b), changed)
     now = dt.datetime.now(TZ).strftime('%Y-%m-%d')
     urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2'),
-            ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-11', None, '0.8')]   # мнение (статична страница)
+            ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-11', None, '0.8'), (AVTOR_PATH, None, 'monthly', '0.5')]   # мнение (статична страница)
     urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG.items()]
     urls += [(f'/mesec/{m}', by_m[m][0]['date'], 'weekly', '0.5') for m in months]
     # sitemap.xml е индекс: основните страници и новините по години са в отделни, по-малки файлове
