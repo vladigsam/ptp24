@@ -54,7 +54,7 @@ SPENT = [0.0]
 
 # ---------- щадящ режим към mvr.bg: всяка ОДМВР най-много веднъж на час, в различно време ----------
 # Областите (28 + ГДПБЗН и ГДНП) се разпределят по пусканията: през деня (4 пускания в час) – до 8 на пускане,
-# така всяка се проверява веднъж на час, но в различна минута; нощем (1 пускане в час) – всички, на които им е дошло времето.
+# така всяка се проверява веднъж на час, но в различна минута; нощем (1 пускане в час) – по 8 на час, на ред.
 import threading, time, atexit
 MVR_STAMP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'novini', 'mvr_last.json')
 MVR_GAP = int(os.environ.get('MVR_GAP_MIN') or 58)        # минути между две проверки на една и съща ОДМВР (и на картата)
@@ -65,13 +65,15 @@ def _due(iso):
     try: return (NOW - dt.datetime.fromisoformat(iso)).total_seconds() >= MVR_GAP * 60
     except Exception: return True
 _UNITS = REGIONS + list(EXTRA)
-_CAP = 8 if 5 <= dt.datetime.now(dt.timezone.utc).hour <= 19 else len(_UNITS)
+_CAP = int(os.environ.get('MVR_CAP') or 8)                # до 8 ОДМВР на пускане (през деня 4 пускания в час → всяка веднъж на час)
 SEL = sorted([u for u in _UNITS if _due(_ST['reg'].get(u, ''))], key=lambda u: _ST['reg'].get(u, ''))[:_CAP]
 KARTA_DUE = _due(_ST.get('karta', ''))
 MVR_OK = bool(SEL)
 MVR_USED, KARTA_DONE = [False], [False]
 _MVR_LOCK, _MVR_T = threading.Lock(), [0.0]
-MVR_PAUSE = float(os.environ.get('MVR_PAUSE') or 1.5)   # секунди между две заявки към mvr.bg
+MVR_PAUSE = float(os.environ.get('MVR_PAUSE') or 10)    # секунди между две заявки към mvr.bg
+MVR_BUDGET = float(os.environ.get('MVR_BUDGET') or 600)  # най-много 10 мин заявки към mvr.bg в едно пускане (таван на времето)
+_MVR_T0 = [0.0]
 
 @atexit.register
 def _mvr_stamp():                                         # записва кога е проверена всяка ОДМВР (и картата)
@@ -84,6 +86,8 @@ def _mvr_stamp():                                         # записва ко�
 def get(url, timeout=25):
     if 'mvr.bg' in url:
         with _MVR_LOCK:                                   # една по една, с пауза
+            if not _MVR_T0[0]: _MVR_T0[0] = time.time()
+            if time.time() - _MVR_T0[0] > MVR_BUDGET: raise RuntimeError('mvr.bg – изчерпан таван на времето за това пускане')
             w = MVR_PAUSE - (time.time() - _MVR_T[0])
             if w > 0: time.sleep(w)
             _MVR_T[0] = time.time(); MVR_USED[0] = True
