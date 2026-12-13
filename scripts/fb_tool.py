@@ -135,6 +135,15 @@ def main():
                     if e.code < 500 or opit == 3: raise
                     time.sleep(30)
             print('планиран Reel:', f, when, fin)
+    elif mode.startswith('post1:'):
+        # еднократна публикация на една новина (с ръчните поправки от novini/ovr.json)
+        iid = mode.split(':', 1)[1].strip()
+        i = items_all()[iid]
+        try: i.update(json.load(open(os.path.join(ROOT, 'novini', 'ovr.json'), encoding='utf-8')).get(iid) or {})
+        except Exception as e: print('ovr', e)
+        if str(i.get('img') or '').startswith('c'):
+            import ilu; i['cr'] = ilu.credit(i['img'])
+        print('публикувано:', iid, fb.post(i))
     elif mode in ('plan', 'fix'):
         todo = news_posts()
         print('публикации на новини:', len(todo))
@@ -156,7 +165,7 @@ def main():
                     print('грешка', p['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
             print('пуснати отново:', n, 'от', len(todo))
     else:
-        sys.exit('режим: about | videos | reels | plan | fix')
+        sys.exit('режим: about | videos | reels | plan | fix | post1:<id>')
 
 if __name__ == '__main__':
     main()
