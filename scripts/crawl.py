@@ -52,7 +52,30 @@ OD_BUDGET = float(os.environ.get('OD_BUDGET') or 4.0)   # таван в $ за �
 if RESCAN: MAX_OD, PER_OD = 1500, 12 * OD_DAYS
 SPENT = [0.0]
 
+# ---------- щадящ режим към mvr.bg: заявки най-много веднъж на 30 мин и пауза между тях ----------
+import threading, time
+MVR_STAMP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'novini', 'mvr_last.json')
+MVR_GAP = int(os.environ.get('MVR_GAP_MIN') or 28)        # минути (пусканията са през 15 мин → на практика на 30 мин)
+def _mvr_ok():
+    try: last = dt.datetime.fromisoformat(json.load(open(MVR_STAMP, encoding='utf-8'))['t'])
+    except Exception: return True
+    return (NOW - last).total_seconds() >= MVR_GAP * 60
+MVR_OK = _mvr_ok()
+MVR_USED = [False]
+_MVR_LOCK, _MVR_T = threading.Lock(), [0.0]
+MVR_PAUSE = float(os.environ.get('MVR_PAUSE') or 1.5)   # секунди между две заявки към mvr.bg
+import atexit
+@atexit.register
+def _mvr_stamp():                                         # отбелязва времето на проверката при всеки изход от скрипта
+    if MVR_USED[0]: json.dump({'t': NOW.isoformat(timespec='seconds')}, open(MVR_STAMP, 'w', encoding='utf-8'))
+
 def get(url, timeout=25):
+    if 'mvr.bg' in url:
+        if not MVR_OK: raise RuntimeError('mvr.bg – пропуснато (най-много веднъж на 30 мин)')
+        with _MVR_LOCK:                                   # една по една, с пауза
+            w = MVR_PAUSE - (time.time() - _MVR_T[0])
+            if w > 0: time.sleep(w)
+            _MVR_T[0] = time.time(); MVR_USED[0] = True
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode('utf-8', 'replace')
@@ -940,23 +963,25 @@ def chernovi(items):
 def main():
     data = json.load(open(NEWS, encoding='utf-8'))
     items = [i for i in data.get('items', []) if i['id'] not in DROP]
-    log('режим', 'само ОДМВР (бърза проверка)' if ONLY_OD else 'пълно обхождане')
+    log('режим', 'само ОДМВР (бърза проверка)' if ONLY_OD else 'пълно обхождане', '· mvr.bg:', 'да' if MVR_OK else 'не (по-малко от 30 мин от последната проверка)')
+    if ONLY_OD and not MVR_OK:
+        log('бърза проверка на ОДМВР – пропусната (заявки към МВР най-много веднъж на 30 мин)'); return
     if ONLY_OD:
         for reg, slug in SLUGS.items():   # началните страници на областите – нужни за od_region
             try: HOMES[reg] = get(f'https://www.mvr.bg/{slug}')
             except Exception as e: log('ОДМВР', reg, e)
-    for reg, slug in EXTRA.items():       # пожарна и Национална полиция
+    for reg, slug in (EXTRA.items() if MVR_OK else ()):       # пожарна и Национална полиция
         try: HOMES[reg] = get(f'https://www.mvr.bg/{slug}')
         except Exception as e: log('МВР', reg, e)
     spent = month_spent(); extra_ok = spent < LIMIT
     log('разход за месеца ≈$', round(spent, 2), 'допълнителни източници', 'да' if extra_ok else 'НЕ (таван ' + str(LIMIT) + ')')
-    od = data.get('odmvr', {}) if ONLY_OD else odmvr()
+    od = data.get('odmvr', {}) if (ONLY_OD or not MVR_OK) else odmvr()
     old = data.get('odmvr', {})
     for k, v in od.items():          # при грешка пазим старите данни
         if v.pop('_err', False) and k in old:
             od[k] = old[k]
     data['odmvr'] = od
-    if not ONLY_OD: data['odmvr_checked'] = NOW.isoformat(timespec='seconds')
+    if not ONLY_OD and MVR_OK: data['odmvr_checked'] = NOW.isoformat(timespec='seconds')
 
     if TOKEN and not ONLY_OD:
         prev = data.get('ytd')
@@ -1132,7 +1157,7 @@ def main():
     except Exception as e:
         log('statics', e)
     try:                                  # отворените данни на МВР за всички ПТП – за картата /karta
-        if not ONLY_OD: import mvr; mvr.update()
+        if not ONLY_OD and MVR_OK: import mvr; MVR_USED[0] = True; mvr.update()
     except Exception as e:
         log('МВР карта', e)
     try:                                  # отделни страници за новините, областите, месеците, картата и sitemap.xml
