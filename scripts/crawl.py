@@ -524,6 +524,21 @@ def apply_ovr(items):
     if n: log('ръчни поправки', n)
     return n
 
+EXP_FROM = '2026-12-13T14:30'   # по решение на редакцията (13.12.2026): старите бележки са премахнати, новите – само за 10 %
+
+def keep_expert(i):
+    """Бележка на експерта: без съдебна хроника; само за новини след EXP_FROM и само за 1 от 10 (по id – равномерно)."""
+    return (i.get('type') != 'Съдебна хроника' and str(i.get('added') or '') >= EXP_FROM
+            and int(hashlib.md5(str(i.get('id')).encode()).hexdigest(), 16) % 10 == 0)
+
+def prune_expert(items):
+    n = 0
+    for i in items:
+        if i.get('expert') and not keep_expert(i):
+            i['expert'] = ''; n += 1
+    if n: log('бележки на експерта: премахнати', n)
+    return n
+
 def drop_expert(items):
     """Бележка на експерта няма смисъл при приключени дела (споразумение, окончателна присъда) и процесуални новини – премахва се."""
     n = 0
@@ -756,6 +771,11 @@ def archive(items):
             d[x['id']] = y
         out = sorted(d.values(), key=lambda i: (i['date'], i.get('time', '')), reverse=True)
         json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    for f in os.listdir(ARCH_DIR):          # бележките на експерта по старите месеци – по keep_expert
+        if not re.fullmatch(r'20\d\d-\d\d\.json', f): continue
+        p = os.path.join(ARCH_DIR, f); lst = json.load(open(p, encoding='utf-8'))
+        if prune_expert(lst):
+            json.dump(lst, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     months = sorted((f[:-5] for f in os.listdir(ARCH_DIR) if re.fullmatch(r'20\d\d-\d\d\.json', f)), reverse=True)
     json.dump({'months': months}, open(os.path.join(ARCH_DIR, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 
@@ -969,7 +989,7 @@ def main():
         old = {i['id']: (i.get('img'), i.get('expert')) for i in items}
         try: ilu.assign(items)            # сменени правила или библиотека със снимки – обновява и без нови новини
         except Exception as e: log('снимки', e)
-        apply_ovr(items)
+        apply_ovr(items); prune_expert(items)
         if any(old.get(i['id']) != (i.get('img'), i.get('expert')) for i in items):
             data['items'] = items
             try: archive(items)
@@ -1054,6 +1074,7 @@ def main():
     except Exception as e:
         log('снимки', e)
     apply_ovr(items)
+    prune_expert(items)
     items.sort(key=lambda i: (i['date'], i.get('time', '')), reverse=True)
     try:                                  # в архива влизат всички новини, преди да се орежат за началната страница
         archive(items)
