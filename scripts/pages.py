@@ -277,7 +277,8 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 .kpop .kw{margin-top:4px;padding-top:4px;border-top:1px solid #e5e7eb;color:#334155}
 #kmap{height:min(72vh,680px);border-radius:14px;border:1px solid var(--ln);margin:12px 0;background:light-dark(#e9ebed,#1b1e22)}
 .kctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0 6px}.kctl label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-.kctl select{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.kctl select,.kctl input[type=datetime-local],.ctl input[type=datetime-local]{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.kctl .kcus{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.kctl .kcus[hidden],.ctl [hidden]{display:none}
 .kctl .chk{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink);padding-bottom:8px}
 .klg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.klg button{font:inherit;font-size:13.5px;display:flex;gap:6px;align-items:center;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer}
 .klg button[aria-pressed=false]{opacity:.4;text-decoration:line-through}.klg i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -301,6 +302,7 @@ KARTA_BODY = '''<h1 style="margin-top:18px">Карта и статистика �
 <p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.</p>
 <div class="kctl">
  <label>Период<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
+ <span class="kcus" id="kcus" hidden><label>от (дата и час)<input type="datetime-local" id="kfrom"></label><label>до (дата и час)<input type="datetime-local" id="kto"></label></span>
  <label>Област<select id="kreg"><option value="">цялата страна</option></select></label>
  <label>Път<select id="kroad"><option value="">всички</option><option value="1121">автомагистрала</option><option value="1122">път I клас</option><option value="1123">път II клас</option><option value="1124">път III клас</option><option value="out">извън населено място</option><option value="in">в населено място</option></select></label>
  <span class="chk"><input type="checkbox" id="ksev"><label for="ksev" style="display:inline;color:var(--ink);font-size:15px">само с пострадали</label></span>
@@ -345,8 +347,12 @@ function pop(r){const sp=META.spot[r.spot],rd=META.road[r.road];
 const WCODE={0:'ясно',1:'предимно ясно',2:'разкъсана облачност',3:'облачно',45:'мъгла',48:'мъгла със скреж',51:'слаб ръмеж',53:'ръмеж',55:'силен ръмеж',56:'заледяващ ръмеж',57:'заледяващ ръмеж',61:'слаб дъжд',63:'дъжд',65:'силен дъжд',66:'леден дъжд',67:'силен леден дъжд',71:'слаб сняг',73:'сняг',75:'силен сняг',77:'снежни зърна',80:'слаби превалявания',81:'превалявания',82:'силни превалявания',85:'снеговалеж',86:'силен снеговалеж',95:'гръмотевична буря',96:'буря с градушка',99:'буря със силна градушка'};
 function wx(id){const w=WX[id];if(!w)return'<div class="kw" style="color:#8a8f98;font-size:13px">Време: данните за това ПТП още се попълват (първо последните дни, после назад).</div>';const [t,p,s,c,v,g,d]=w,f=x=>String(x).replace('.',',');
  return `<div class="kw"><b>Време при ПТП</b> ≈ ${WCODE[c]||'—'}, ${f(t)} °C`+(p>0?`, валеж ${f(p)} mm/ч`:'')+(s>0?`, сняг ${f(s)} cm/ч`:'')+`, вятър ${v} km/h`+(g>v+15?` (пориви ${g})`:'')+`, ${d?'светла част на денонощието':'тъмна част на денонощието'}<br><span style="color:#8a8f98;font-size:12px">по метеорологичен модел за района</span></div>`}
+const dtm=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');return m?(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-E0)/6e4:null};
+const mdt=m=>{const d=wall(m);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
+function kab(){let a=dtm($('kfrom').value),b=dtm($('kto').value);if(a==null)a=0;b=b==null?1e12:b+1;if(b<a)[a,b]=[b-1,a+1];return [a,b]}
+function klbl(){const [a,b]=kab(),f=m=>{const d=wall(m);return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};return `${a?f(a):'началото'} – ${b<1e11?f(b-1):'днес'}`}
 function filt(){const per=$('kper').value,reg=$('kreg').value,road=$('kroad').value,sev=$('ksev').checked;
- let a,b=1e12;if(/^y/.test(per)){const y=+per.slice(1);a=(Date.UTC(y,0,1)-E0)/6e4;b=(Date.UTC(y+1,0,1)-E0)/6e4}else if(per==='all')a=0;else{const now=(Date.now()+2*36e5-E0)/6e4;a=now-(+per)*1440}
+ let a,b=1e12;if(per==='c'){[a,b]=kab()}else if(/^y/.test(per)){const y=+per.slice(1);a=(Date.UTC(y,0,1)-E0)/6e4;b=(Date.UTC(y+1,0,1)-E0)/6e4}else if(per==='all')a=0;else{const now=(Date.now()+2*36e5-E0)/6e4;a=now-(+per)*1440}
  return ROWS.filter(r=>r.m>=a&&r.m<b&&(!reg||r.reg===reg)&&(!road||(road==='out'?r.out:road==='in'?!r.out:String(r.road)===road))&&(!sev||r.d||r.i))}
 function bars(el,arr,color){const mx=Math.max(1,...arr.map(x=>x[1]));el.innerHTML=arr.map(([l,v,c])=>`<div class="bar"><span>${l}</span><s style="width:${Math.max(1,v/mx*100)}%;background:${c||color}"></s><u>${nf(v)}</u></div>`).join('')||'<p class="knote">няма данни</p>'}
 function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt[k]||0)+1});
@@ -357,7 +363,7 @@ function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt
   ML.push(L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:3.6,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85}).on('click',e=>L.popup().setLatLng(e.latlng).setContent(pop(r)).openOn(map)))});lay.addLayers(ML);
  const D=vis.reduce((s,r)=>s+r.d,0),I=vis.reduce((s,r)=>s+r.i,0),S=vis.filter(r=>r.d||r.i).length;
  $('kst').innerHTML=`<div><b>${nf(vis.length)}</b><span>ПТП</span></div><div><b>${nf(S)}</b><span>с пострадали (тежки)</span></div><div class="d"><b>${nf(D)}</b><span>загинали</span></div><div class="i"><b>${nf(I)}</b><span>ранени</span></div>`;
- $('kinfo').textContent=(big?`На картата са само ПТП с пострадали (${nf(shown.length)}) – за всички точки изберете по-кратък период или област. `:'')+(pts.length<vis.length?`${nf(vis.length-pts.length)} ПТП са без координати и са само в статистиката. `:'')+`Данните на МВР са обновени на ${META.updated.slice(8,10)}.${META.updated.slice(5,7)}.${META.updated.slice(0,4)} в ${META.updated.slice(11,16)} ч.`;
+ $('kinfo').textContent=($('kper').value==='c'?`Период: ${klbl()} ч. `:'')+(big?`На картата са само ПТП с пострадали (${nf(shown.length)}) – за всички точки изберете по-кратък период или област. `:'')+(pts.length<vis.length?`${nf(vis.length-pts.length)} ПТП са без координати и са само в статистиката. `:'')+`Данните на МВР са обновени на ${META.updated.slice(8,10)}.${META.updated.slice(5,7)}.${META.updated.slice(0,4)} в ${META.updated.slice(11,16)} ч.`;
  const bt={};vis.forEach(r=>{const n=META.type[r.t]||'друг вид';bt[n]=bt[n]||[n,0,CATS[cat({d:0,t:r.t})][1]];bt[n][1]++});bars($('ktype'),Object.values(bt).sort((a,b)=>b[1]-a[1]).slice(0,12));
  const br={};vis.forEach(r=>{const n=r.road?META.road[r.road]||'друг':(r.out?'извън н.м., без вид път':'в населено място');br[n]=(br[n]||0)+1});bars($('kroadst'),Object.entries(br).sort((a,b)=>b[1]-a[1]).slice(0,8),'#1f6feb');
  const h=Array(24).fill(0);vis.forEach(r=>h[wall(r.m).getUTCHours()]++);const hm=Math.max(1,...h);$('khrs').innerHTML=h.map((v,i)=>`<s style="height:${v/hm*100}%" title="${pad(i)}:00 – ${nf(v)} ПТП"></s>`).join('');
@@ -365,11 +371,12 @@ function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt
  const tp={};vis.forEach(r=>{const n=tc(r.loc)+(r.reg&&tc(r.loc).toLowerCase().indexOf(r.reg.toLowerCase())<0?' ('+tc(r.reg)+')':'');tp[n]=(tp[n]||0)+1});bars($('ktop'),Object.entries(tp).sort((a,b)=>b[1]-a[1]).slice(0,10),'#8e44ad')}
 $('klg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ON[b.dataset.k]=!ON[b.dataset.k];draw()};
 async function go(){const per=$('kper').value,y=new Date().getFullYear();
- const need=per==='all'?META.years:/^y/.test(per)?[+per.slice(1)]:(+per>new Date().getMonth()*31+new Date().getDate()-3?[y-1,y]:[y]);
+ $('kcus').hidden=per!=='c';if(per==='c'&&!$('kfrom').value){const now=Math.floor((Date.now()+2*36e5-E0)/6e4);$('kfrom').value=mdt(now-now%1440);$('kto').value=mdt(now)}
+ const need=per==='c'?(()=>{const [a,b]=kab(),y0=wall(a).getUTCFullYear(),y1=wall(Math.min(b,(Date.now()+2*36e5-E0)/6e4)).getUTCFullYear(),o=[];for(let q=y0;q<=y1;q++)o.push(q);return o})():per==='all'?META.years:/^y/.test(per)?[+per.slice(1)]:(+per>new Date().getMonth()*31+new Date().getDate()-3?[y-1,y]:[y]);
  $('kinfo').textContent='Зареждане на данните…';for(const yy of need)if(META.years.includes(yy))await loadYear(yy);draw()}
-['kper','kreg','kroad','ksev'].forEach(i=>$(i).onchange=go);
+['kper','kreg','kroad','ksev','kfrom','kto'].forEach(i=>$(i).onchange=go);
 (async()=>{META=await fetch('/novini/mvr/meta.json').then(r=>r.json());
- $('kper').insertAdjacentHTML('beforeend',[...META.years].reverse().map(y=>`<option value="y${y}">цялата ${y} г.</option>`).join('')+'<option value="all">всички години</option>');
+ $('kper').insertAdjacentHTML('beforeend',[...META.years].reverse().map(y=>`<option value="y${y}">цялата ${y} г.</option>`).join('')+'<option value="all">всички години</option><option value="c">по избор – дата и час…</option>');
  await loadYear(new Date().getFullYear());
  $('kreg').insertAdjacentHTML('beforeend',[...new Set(ROWS.map(r=>r.reg))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bg')).map(r=>`<option value="${esc(r)}">${esc(tc(r))}</option>`).join(''));
  $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР. Времето (където е посочено) е ориентировъчно – по метеорологичен модел на <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (CC BY 4.0). При отдалечаване близките ПТП се групират – приближете картата или натиснете групата. Когато координатите в данните на МВР са извън посочената област (напр. в морето или извън страната), точката е поставена в центъра на общината и е отбелязана като приблизителна.`;
@@ -409,11 +416,12 @@ def karta_mvr(ytd=None):
     years = sorted(ST.YEARS, reverse=True)
     SY_, ST_, SS_, PRE_ = stat_years()
     data = {'Y': SY_, 'T': ST_, 'S': SS_, 'PRE': PRE_, 'P': ST.POP, 'PS': ST.POP_SRC, 'tiles': TILES, 'short': SHORT, 'ytd': ytd, 'regions': sorted(PSLUG)}
-    sopt = ''.join(f'<option value="{y}">{y}' + (f' (до {PRE_[y]["to"]})' if y in PRE_ else '') + '</option>' for y in sorted(SY_, reverse=True))
+    sopt = ''.join(f'<option value="{y}">{y}' + (f' (до {PRE_[y]["to"]})' if y in PRE_ else '') + '</option>' for y in sorted(SY_, reverse=True)) + '<option value="P">по избор – дата и час…</option>'
     stats = ('<section id="statistika"><h2>Статистика на ПТП по области</h2>'
      '<p class="note">Официални годишни данни на МВР и НСИ – „Пътнотранспортни произшествия в Република България“; за текущата година – предварителни данни по отворените данни на МВР. '
-     'Тежки ПТП са произшествията с ранени или загинали. Изберете година и показател; натиснете област за подробности.</p>'
+     'Тежки ПТП са произшествията с ранени или загинали. Изберете година или период по избор (дата и час) и показател; натиснете област за подробности.</p>'
      f'<div class="ctl"><label>Година <select id="sy">{sopt}</select></label>'
+     '<span id="scus" hidden><label>от <input type="datetime-local" id="sfrom"></label> <label>до <input type="datetime-local" id="sto"></label></span>'
      '<span class="seg" role="group" aria-label="Показател" id="sm"><button type="button" data-m="0" aria-pressed="true">Тежки ПТП</button><button type="button" data-m="1" aria-pressed="false">Загинали</button>'
      '<button type="button" data-m="2" aria-pressed="false">Ранени</button><button type="button" data-m="3" aria-pressed="false">Загинали на 100 000 жители</button></span></div>'
      '<div class="sum3" id="snat"></div>'
@@ -534,24 +542,37 @@ const val=(y,r,m)=>{const v=D.Y[y]&&D.Y[y][r];if(!v)return null;return m<3?v[m]:
 function brk(vals){const s=[...vals].sort((a,b)=>a-b),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))];return [q(.2),q(.4),q(.6),q(.8)]}
 const cls=(v,b)=>v==null?0:v<=b[0]?1:v<=b[1]?2:v<=b[2]?3:v<=b[3]?4:5;
 const fm=(v,m)=>v==null?'–':m===3?String(v).replace('.',','):nf(v);
+const yl=()=>SY==='P'?((D.PRE||{}).P||{}).lbl||'избрания период':SY+' г.';
 function sdraw(){const rs=D.regions,vals=rs.map(r=>val(SY,r,SM)),b=brk(vals),prev=String(+SY-1);
- $('stl').innerHTML=D.tiles.map(([r,x,y])=>{const v=val(SY,r,SM),k=cls(v,b);return `<button type="button" style="grid-column:${x+1};grid-row:${y+1};background:${COL[k]};color:${k>=4?'#fff':'#111'}" data-r="${esc(r)}" aria-pressed="${SR===r}" title="${esc(r)}: ${fm(v,SM)} ${NAMES[SM]} (${SY} г.)">${esc(D.short[r]||r)}<b>${fm(v,SM)}</b></button>`}).join('');
+ $('stl').innerHTML=D.tiles.map(([r,x,y])=>{const v=val(SY,r,SM),k=cls(v,b);return `<button type="button" style="grid-column:${x+1};grid-row:${y+1};background:${COL[k]};color:${k>=4?'#fff':'#111'}" data-r="${esc(r)}" aria-pressed="${SR===r}" title="${esc(r)}: ${fm(v,SM)} ${NAMES[SM]} (${esc(yl())})">${esc(D.short[r]||r)}<b>${fm(v,SM)}</b></button>`}).join('');
  $('slg').innerHTML=[1,2,3,4,5].map(k=>`<span><i style="background:${COL[k]}"></i>${k===1?'до '+fm(b[0],SM):k===5?'над '+fm(b[3],SM):(SM<3?fm(b[k-2]+1,SM):'над '+fm(b[k-2],SM))+' – '+fm(b[k-1],SM)}</span>`).join('');
  document.querySelectorAll('#sm button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.m===SM)));
  const T=D.T[SY],pop=Object.values(D.P).reduce((a,b)=>a+b,0);
- $('snat').innerHTML=`<div><b>${nf(T[0])}</b><span>тежки ПТП през ${SY} г.${(D.PRE||{})[SY]?' (до '+D.PRE[SY].to+')':''}</span></div><div><b>${nf(T[1])}</b><span>загинали</span></div><div><b>${nf(T[2])}</b><span>ранени</span></div>`;
+ $('snat').innerHTML=`<div><b>${nf(T[0])}</b><span>${SY==='P'?'тежки ПТП за '+esc(yl()):'тежки ПТП през '+SY+' г.'+((D.PRE||{})[SY]?' (до '+D.PRE[SY].to+')':'')}</span></div><div><b>${nf(T[1])}</b><span>загинали</span></div><div><b>${nf(T[2])}</b><span>ранени</span></div>`;
  const PR=(D.PRE||{})[SY];const rows=rs.map(r=>{const v=D.Y[SY][r],p=!PR&&D.Y[prev]&&D.Y[prev][r];return {r,a:[v[0],v[1],v[2],val(SY,r,3),p?v[1]-p[1]:null]}});
  rows.sort((x,y)=>SK==='r'?x.r.localeCompare(y.r,'bg'):(y.a[+SK]??-1e9)-(x.a[+SK]??-1e9));
  $('stb').querySelector('tbody').innerHTML=rows.map(o=>`<tr${o.r===SR?' class="sel"':''}><td>${esc(o.r)}</td><td>${nf(o.a[0])}</td><td>${nf(o.a[1])}</td><td>${nf(o.a[2])}</td><td>${fm(o.a[3],3)}</td><td>${o.a[4]==null?'–':`<span class="${o.a[4]>0?'up':o.a[4]<0?'dn':''}">${o.a[4]>0?'+':''}${o.a[4]}</span>`}</td></tr>`).join('');
  $('stb').querySelectorAll('th').forEach(th=>th.toggleAttribute('aria-sort',th.dataset.k===SK));
  if(SR){const v=D.Y[SY][SR],rk=[...rs].sort((x,y)=>val(SY,y,SM)-val(SY,x,SM)).indexOf(SR)+1;
-  $('sinfo').innerHTML=`<b>${esc(SR)}, ${SY} г.:</b> ${nf(v[0])} тежки ПТП, ${nf(v[1])} загинали, ${nf(v[2])} ранени; ${fm(val(SY,SR,3),3)} загинали на 100 000 жители. ${rk}-о място сред 28-те области по показателя „${NAMES[SM]}“. <a href="/oblast/${esc(SL[SR]||'')}">Новини за областта →</a>`}
+  $('sinfo').innerHTML=`<b>${esc(SR)}, ${esc(yl())}:</b> ${nf(v[0])} тежки ПТП, ${nf(v[1])} загинали, ${nf(v[2])} ранени; ${fm(val(SY,SR,3),3)} загинали на 100 000 жители. ${rk}-о място сред 28-те области по показателя „${NAMES[SM]}“. <a href="/oblast/${esc(SL[SR]||'')}">Новини за областта →</a>`}
  else $('sinfo').textContent='Натиснете област за подробности. Цветовете разделят областите на пет равни по брой групи.';
  const y=(D.PRE||{})[SY]?null:D.ytd;$('sytd').innerHTML=y?`<h3 style="margin-top:22px">${esc(y.year)} г. – от началото на годината (цялата страна)</h3><div class="sum3"><div><b>${nf(y.crashes)}</b><span>тежки ПТП</span></div><div><b>${nf(y.killed)}</b><span>загинали</span></div><div><b>${nf(y.injured)}</b><span>ранени</span></div></div><p class="note">Към ${fdt(y.to_date)} по данни на МВР${y.source&&y.source.url?` (<a href="${esc(y.source.url)}" target="_blank" rel="noopener">${esc(y.source.name)}</a>)`:''}. Разбивка по области за ${esc(y.year)} г. ще бъде добавена след официалната годишна публикация на МВР и НСИ.</p>`:'';
+ if(SY==='P'){$('ssrc').innerHTML=`<b>Период по избор</b> (${esc(yl())}): изчислено от всички регистрирани ПТП по <a href="${esc(D.S.P)}" target="_blank" rel="noopener">${esc(D.PRE.P.src)}</a>. Данните на МВР се обновяват и за последните 1–2 дни може да са непълни; не са официална статистика по области.`}else
  if((D.PRE||{})[SY]){$('ssrc').innerHTML=`<b>${SY} г. – предварителни данни</b> към ${esc(D.PRE[SY].to)}: всички регистрирани ПТП по <a href="${esc(D.S[SY])}" target="_blank" rel="noopener">${esc(D.PRE[SY].src)}</a>. Окончателните данни по области излизат в годишната публикация на МВР и НСИ. Промяната спрямо предходната година не се показва, защото годината не е завършила.`}else
  $('ssrc').innerHTML=`Източници: <a href="${esc(D.S[SY])}" target="_blank" rel="noopener">МВР и НСИ – „Пътнотранспортни произшествия в Република България ${SY}“</a>; население по области към 31.12.2024 г. – <a href="${esc(D.PS)}" target="_blank" rel="noopener">НСИ</a> (използва се и за другите години, затова показателят на 100 000 жители е приблизителен).`}
 const SL=__SLUG__;
-$('sy').value=SY;$('sy').onchange=()=>{SY=$('sy').value;sdraw()};
+async function sper(){while(typeof META==='undefined'||!META)await new Promise(r=>setTimeout(r,200));
+ const dt=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');return m?(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-Date.UTC(2024,0,1))/6e4:null};
+ const now=Math.floor((Date.now()+2*36e5-Date.UTC(2024,0,1))/6e4),w=m=>new Date(Date.UTC(2024,0,1)+m*6e4),p2=n=>String(n).padStart(2,'0'),iso=m=>{const d=w(m);return `${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}T${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`};
+ if(!$('sfrom').value){$('sfrom').value=iso(now-now%1440);$('sto').value=iso(now)}
+ let a=dt($('sfrom').value),b=dt($('sto').value);if(a==null)a=0;b=b==null?now+1:b+1;if(b<a)[a,b]=[b-1,a+1];
+ for(let y=w(a).getUTCFullYear();y<=w(Math.min(b,now)).getUTCFullYear();y++)if(META.years.includes(y))await loadYear(y);
+ const NM={};D.regions.forEach(r=>NM[r.toUpperCase()]=r);NM['СОФИЯ']='София (столица)';NM['СОФИЙСКА']='София област';
+ const ag={};D.regions.forEach(r=>ag[r]=[0,0,0]);ROWS.forEach(x=>{if(x.m<a||x.m>=b)return;const r=NM[String(x.reg||'').toUpperCase()];if(!r)return;const v=ag[r];if(x.d>0||x.i>0)v[0]++;v[1]+=x.d;v[2]+=x.i});
+ const f=m=>{const d=w(m);return `${d.getUTCDate()}.${p2(d.getUTCMonth()+1)}.${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`};
+ D.Y.P=ag;D.T.P=[0,1,2].map(i=>Object.values(ag).reduce((s,v)=>s+v[i],0));D.S.P=META.url;D.PRE=D.PRE||{};D.PRE.P={to:'',src:META.source,lbl:`${f(a)} – ${f(Math.min(b,now+1)-1)} ч.`};SY='P';sdraw()}
+$('sy').value=SY;$('sy').onchange=()=>{SY=$('sy').value;const c=$('scus');if(c)c.hidden=SY!=='P';if(SY==='P'){$('snat').innerHTML='<div><b>…</b><span>изчисляване</span></div>';sper()}else sdraw()};
+['sfrom','sto'].forEach(i=>{const el=$(i);if(el)el.onchange=()=>{if($('sy').value==='P')sper()}});
 $('sm').onclick=e=>{const b=e.target.closest('button');if(b){SM=+b.dataset.m;SK=String(SM);sdraw()}};
 $('stl').onclick=e=>{const b=e.target.closest('button');if(b){SR=SR===b.dataset.r?'':b.dataset.r;sdraw()}};
 $('stb').querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(th){SK=th.dataset.k;sdraw()}};
