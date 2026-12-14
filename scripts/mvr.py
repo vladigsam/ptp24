@@ -229,8 +229,42 @@ def fix_coords(recs):
     return len(bad)
 
 def update(full=False, days=None):
+    """Основен източник – картата на mvr.bg (последните дни се заменят изцяло); резервен – наборът на МВР в data.egov.bg (целият период)."""
     now = dt.datetime.now(TZ)
     years = list(range(2024, now.year + 1))
+    try:
+        return _update_mvr(now, years, full, days)
+    except Exception as e:
+        log('МВР карта: mvr.bg не отговаря – резервен източник data.egov.bg:', e)
+    return _update_egov(now, years)
+
+def _save_all(now, years, by, source, url):
+    for y in years: log('МВР', y, 'точки извън областта – преместени в центъра на общината:', fix_coords(by[y])); save(y, by[y])
+    meta = {'updated': now.isoformat(timespec='minutes'), 'years': years, 'n': {y: len(by[y]) for y in years},
+            'type': TYPE, 'cat': CAT, 'road': ROAD, 'spot': SPOT, 'source': source, 'url': url}
+    json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    log('МВР по години', meta['n'], '·', source)
+    return meta['n']
+
+def _update_mvr(now, years, full, days):
+    full = full or any(not os.path.exists(os.path.join(OUT, f'{y}.json')) for y in years)
+    days = days or int(os.environ.get('MVR_DAYS') or 14)
+    since = '2024-01-01' if full else (now - dt.timedelta(days=days)).strftime('%Y-%m-%d')
+    raw = fetch(f"crashdate >= timestamp '{since} 00:00:00'")
+    log('МВР записи', len(raw), 'от', since)
+    by = {y: ({} if full else load(y)) for y in years}
+    if not full:   # записите от периода се заменят изцяло (поправени или изтрити в МВР)
+        cut = int((dt.datetime.strptime(since, '%Y-%m-%d') - EPOCH).total_seconds() // 60) + 1440   # цял ден запас (заявката е по UTC)
+        for y in years: by[y] = {k: v for k, v in by[y].items() if v[1] < cut}
+    for a in raw:
+        y, r = compact(a, {})
+        if y in by:
+            r[11:14] = [(a.get('region') or '').strip(), (a.get('municipality') or '').strip(), (a.get('location') or '').strip()]
+            by[y][r[0]] = r
+    return _save_all(now, years, by, 'МВР – Интерактивна карта на ПТП (отворени данни)',
+                     'https://www.mvr.bg/map/apps/dashboards/0b7065b1f1d34d7d8ad530c51434a9f0')
+
+def _update_egov(now, years):
     old = [r for y in years for r in load(y).values()]
     recs = egov_records(old)             # целият набор от 01.01.2024 – записите се заменят изцяло (поправени или изтрити в МВР)
     by = {y: {} for y in years}
@@ -238,13 +272,7 @@ def update(full=False, days=None):
         if y in by: by[y][r[0]] = r
     if sum(len(v) for v in by.values()) < 0.9 * max(1, len(old)):
         raise RuntimeError(f'data.egov.bg върна твърде малко записи ({len(recs)} при {len(old)} досега) – данните не се презаписват')
-    for y in years: log('МВР', y, 'точки извън областта – преместени в центъра на общината:', fix_coords(by[y])); save(y, by[y])
-    meta = {'updated': now.isoformat(timespec='minutes'), 'years': years, 'n': {y: len(by[y]) for y in years},
-            'type': TYPE, 'cat': CAT, 'road': ROAD, 'spot': SPOT,
-            'source': 'МВР – „Актуални данни за ПТП“, Портал за отворени данни (data.egov.bg), CC0', 'url': EGOV_PAGE}
-    json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    log('МВР по години', meta['n'])
-    return meta['n']
+    return _save_all(now, years, by, 'МВР – „Актуални данни за ПТП“, Портал за отворени данни (data.egov.bg), CC0', EGOV_PAGE)
 
 if __name__ == '__main__':
     update(full='--full' in sys.argv)
