@@ -84,9 +84,20 @@ def _code(txt, exact, part, default):
     if t not in _UNK: _UNK.add(t); log('data.egov.bg: непозната стойност', repr(t))
     return default
 
+def _egov_res():
+    """Ресурсът в набора получава нов идентификатор при всяко обновяване – взема се текущият от страницата на набора."""
+    import re
+    try:
+        with urllib.request.urlopen(urllib.request.Request(EGOV_PAGE, headers={'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'}), timeout=60) as r:
+            m = re.search(r'resourceView/([0-9a-f-]{36})', r.read().decode('utf-8', 'replace'))
+        if m: return m.group(1)
+    except Exception as e:
+        log('data.egov.bg: страницата на набора', e)
+    return EGOV_RES
+
 def fetch_egov():
     import gzip
-    body = json.dumps({'resource_uri': EGOV_RES}).encode()
+    body = json.dumps({'resource_uri': _egov_res()}).encode()
     hd = {'Content-Type': 'application/json', 'Accept': 'application/json', 'Accept-Encoding': 'gzip',
           'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'}
     for k in range(3):
