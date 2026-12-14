@@ -4,8 +4,8 @@
 https://open-meteo.com – CC BY 4.0. Данните са по модел (клетка ~2–11 km), а не от станция на мястото – само ориентировъчно.
 
 Записва novini/mvr/vreme-ГГГГ.json: {"d": {objectid: [t °C, валеж mm/ч, сняг cm/ч, код WMO, вятър km/h, пориви km/h, ден 1/0]}}.
-Ред: първо последните 7 дни (най-новите първи), после постепенно назад. Таван на заявките на пускане – VREME_BUDGET (места).
-  python scripts/vreme.py            – едно допълване (по подразбиране до 300 места-дни)
+Ред: първо последните 7 дни (най-новите първи), после постепенно назад. Таван: 416 места на пускане (VREME_BUDGET) и 9 999 на ден (VREME_DAY_CAP).
+  python scripts/vreme.py            – едно допълване (по подразбиране до 416 места-дни)
   python scripts/vreme.py 2000       – по-голям таван (напр. еднократно)"""
 import json, os, sys, time, urllib.request, urllib.parse, datetime as dt
 from zoneinfo import ZoneInfo
@@ -45,8 +45,22 @@ def load(y):
 def save(y, w):
     json.dump(w, open(os.path.join(OUT, f'vreme-{y}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
+DAY_CAP = int(os.environ.get('VREME_DAY_CAP') or 9999)     # безплатният лимит на Open-Meteo е 10 000 заявки (места) на ден
+LIM = os.path.join(OUT, 'vreme_limit.json')
+
+def _used():
+    today = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d')    # лимитът се нулира по UTC
+    try:
+        u = json.load(open(LIM, encoding='utf-8'))
+        return today, (u['n'] if u.get('d') == today else 0)
+    except Exception:
+        return today, 0
+
 def update(budget=None):
-    budget = int(budget or os.environ.get('VREME_BUDGET') or 300)
+    today, used = _used()
+    budget = min(int(budget or os.environ.get('VREME_BUDGET') or 416), DAY_CAP - used)   # 24 пускания × 416 ≈ 9 999 на ден
+    if budget <= 0:
+        log('време: дневният лимит', DAY_CAP, 'е изчерпан – продължава утре'); return 0
     now = dt.datetime.now(TZ).replace(tzinfo=None)
     wk = int((now - dt.timedelta(days=7) - EPOCH).total_seconds() // 60)
     tasks = {}            # (дата, lat_cell, lon_cell) → [(година, objectid, час)]
@@ -71,13 +85,14 @@ def update(budget=None):
     keys = keys[:budget]
     by_date = {}
     for k in keys: by_date.setdefault(k[0], []).append(k)
-    done = 0
+    done, sent = 0, 0
     try:
         for day, ks in by_date.items():
             for i in range(0, len(ks), PER_REQ):
                 part = ks[i:i + PER_REQ]
                 res = _get({'latitude': ','.join(f'{k[1] * GRID:.2f}' for k in part), 'longitude': ','.join(f'{k[2] * GRID:.2f}' for k in part),
                             'start_date': day, 'end_date': day, 'hourly': VARS, 'timezone': 'Europe/Sofia', 'wind_speed_unit': 'kmh'})
+                sent += len(part)
                 res = res if isinstance(res, list) else [res]
                 for k, loc in zip(part, res):
                     h = loc.get('hourly') or {}
@@ -92,6 +107,7 @@ def update(budget=None):
                         done += 1
                 time.sleep(1)
     finally:
+        json.dump({'d': today, 'n': used + sent}, open(LIM, 'w', encoding='utf-8'))
         for y, w in W.items():
             w['src'] = 'Open-Meteo, Historical Forecast API (модел, ориентировъчно), CC BY 4.0'
             w['updated'] = dt.datetime.now(TZ).isoformat(timespec='minutes')
