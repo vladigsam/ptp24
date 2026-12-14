@@ -1199,6 +1199,10 @@ def main():
         if not ONLY_OD and KARTA_DUE: import mvr; KARTA_DONE[0] = True; mvr.update()   # картата – веднъж на час
     except Exception as e:
         log('МВР карта', e)
+    try:                                  # ориентировъчно време към мястото и часа на ПТП (Open-Meteo) – постепенно, с таван на пускане
+        if not ONLY_OD: import vreme; vreme.update()
+    except Exception as e:
+        log('време', e)
     try:                                  # отделни страници за новините, областите, месеците, картата и sitemap.xml
         sys.dont_write_bytecode = True; import pages; log('страници', len(pages.build()))
     except Exception as e:

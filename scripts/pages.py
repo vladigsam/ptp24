@@ -273,7 +273,8 @@ per.onchange=draw;draw();</script>''')
 
 # ---------- Архив: търсене с падащи менюта и календар + официална статистика (МВР и НСИ) ----------
 # ---------- Карта на ПТП по отворените данни на МВР (novini/mvr/*.json, scripts/mvr.py) ----------
-KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><style>
+KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel="stylesheet" href="/lib/markercluster/MarkerCluster.css"><link rel="stylesheet" href="/lib/markercluster/MarkerCluster.Default.css"><style>
+.kpop .kw{margin-top:4px;padding-top:4px;border-top:1px solid #e5e7eb;color:#334155}
 #kmap{height:min(72vh,680px);border-radius:14px;border:1px solid var(--ln);margin:12px 0;background:light-dark(#e9ebed,#1b1e22)}
 .kctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0 6px}.kctl label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .kctl select{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
@@ -312,7 +313,7 @@ KARTA_BODY = '''<h1 style="margin-top:18px">Карта и статистика �
 <div><h3>По час от денонощието</h3><div class="hrs" id="khrs"></div><div class="hrl">''' + ''.join(f'<span>{h if h % 3 == 0 else ""}</span>' for h in range(24)) + '''</div>
 <h3>По ден от седмицата</h3><div id="kdow"></div><h3>Населени места с най-много ПТП</h3><div id="ktop"></div></div></div>
 <p class="knote" id="ksrc"></p></section>
-<script src="/lib/leaflet/leaflet.js"></script>
+<script src="/lib/leaflet/leaflet.js"></script><script src="/lib/markercluster/leaflet.markercluster.js"></script>
 <script>'''
 
 KARTA_JS = r'''
@@ -325,16 +326,25 @@ const E0=Date.UTC(2024,0,1),wall=m=>new Date(E0+m*6e4);
 const pad=n=>String(n).padStart(2,'0'),fdt=m=>{const d=wall(m);return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} ч.`};
 const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s.\-(])(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/^(Гр|С|Кв|Ж\.к|Вз|Ман)\.\s*/,(a,b)=>b.toLowerCase()+'. ');
 let META,ROWS=[],LOADED={};
-async function loadYear(y){if(LOADED[y])return;LOADED[y]=1;const d=await fetch('/novini/mvr/'+y+'.json').then(r=>r.json());
+const WX={};
+async function loadYear(y){if(LOADED[y])return;LOADED[y]=1;const [d,w]=await Promise.all([fetch('/novini/mvr/'+y+'.json').then(r=>r.json()),fetch('/novini/mvr/vreme-'+y+'.json').then(r=>r.ok?r.json():{d:{}}).catch(()=>({d:{}}))]);Object.assign(WX,w.d||{});
  d.r.forEach(r=>ROWS.push({id:r[0],m:r[1],la:r[2]/1e5,lo:r[3]/1e5,t:r[4],d:r[5],i:r[6],n:r[7],out:r[8],road:r[9],spot:r[10],reg:d.s[r[11]],mun:d.s[r[12]],loc:d.s[r[13]],ap:r[14]||0}))}
 const cat=r=>r.d>0?'d':(META.cat[r.t]||'x');
 const map=L.map('kmap',{preferCanvas:true,scrollWheelZoom:false,zoomControl:true}).setView([42.75,25.3],7);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap · данни: МВР'}).addTo(map);
-const R=L.canvas({padding:.3});let lay=L.layerGroup().addTo(map);
+const OSM=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap · данни: МВР'}).addTo(map);
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const SAT=L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Сателитно изображение &copy; Esri, Maxar, Earthstar Geographics · данни: МВР'}),
+ L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18})]);
+L.control.layers({'Карта':OSM,'Сателит с пътища':SAT},null,{position:'topright'}).addTo(map);
+const R=L.canvas({padding:.3});
+let lay=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,disableClusteringAtZoom:12,showCoverageOnHover:false,spiderfyOnMaxZoom:false}).addTo(map);
 function pop(r){const sp=META.spot[r.spot],rd=META.road[r.road];
  return `<div class="kpop"><b>${esc(META.type[r.t]||'ПТП')}</b><br>${fdt(r.m)}<br>${esc(tc(r.loc))}${r.mun?', общ. '+esc(tc(r.mun)):''}, обл. ${esc(tc(r.reg))}<br>`+
  (r.d?`<b style="color:#6d3b1f">загинали: ${r.d}</b> `:'')+(r.i?`<b style="color:#e10600">ранени: ${r.i}</b> `:'')+(r.d||r.i?'<br>':'')+
- `участници: ${r.n||'–'} · ${r.out?'извън':'в'} населено място${rd?' · '+esc(rd):''}${sp?' · '+esc(sp):''}${r.ap?'<br><span style="color:#b45309">Мястото е приблизително – център на общината (координатите в данните на МВР са извън посочената област).</span>':''}<br><span style="color:#8a8f98">Източник: МВР</span></div>`}
+ `участници: ${r.n||'–'} · ${r.out?'извън':'в'} населено място${rd?' · '+esc(rd):''}${sp?' · '+esc(sp):''}${r.ap?'<br><span style="color:#b45309">Мястото е приблизително – център на общината (координатите в данните на МВР са извън посочената област).</span>':''}${wx(r.id)}<br><span style="color:#8a8f98">Източник: МВР${WX[r.id]?'; време – Open-Meteo':''}</span></div>`}
+const WCODE={0:'ясно',1:'предимно ясно',2:'разкъсана облачност',3:'облачно',45:'мъгла',48:'мъгла със скреж',51:'слаб ръмеж',53:'ръмеж',55:'силен ръмеж',56:'заледяващ ръмеж',57:'заледяващ ръмеж',61:'слаб дъжд',63:'дъжд',65:'силен дъжд',66:'леден дъжд',67:'силен леден дъжд',71:'слаб сняг',73:'сняг',75:'силен сняг',77:'снежни зърна',80:'слаби превалявания',81:'превалявания',82:'силни превалявания',85:'снеговалеж',86:'силен снеговалеж',95:'гръмотевична буря',96:'буря с градушка',99:'буря със силна градушка'};
+function wx(id){const w=WX[id];if(!w)return'';const [t,p,s,c,v,g,d]=w,f=x=>String(x).replace('.',',');
+ return `<div class="kw"><b>Време (ориентировъчно)</b>: ${WCODE[c]||'—'}, ${f(t)} °C`+(p>0?`, валеж ${f(p)} mm/ч`:'')+(s>0?`, сняг ${f(s)} cm/ч`:'')+`, вятър ${v} km/h`+(g>v+15?` (пориви ${g})`:'')+`, ${d?'светла част на денонощието':'тъмна част на денонощието'}<br><span style="color:#8a8f98;font-size:12px">по метеорологичен модел за района, не от станция на мястото</span></div>`}
 function filt(){const per=$('kper').value,reg=$('kreg').value,road=$('kroad').value,sev=$('ksev').checked;
  let a,b=1e12;if(/^y/.test(per)){const y=+per.slice(1);a=(Date.UTC(y,0,1)-E0)/6e4;b=(Date.UTC(y+1,0,1)-E0)/6e4}else if(per==='all')a=0;else{const now=(Date.now()+2*36e5-E0)/6e4;a=now-(+per)*1440}
  return ROWS.filter(r=>r.m>=a&&r.m<b&&(!reg||r.reg===reg)&&(!road||(road==='out'?r.out:road==='in'?!r.out:String(r.road)===road))&&(!sev||r.d||r.i))}
@@ -342,9 +352,9 @@ function bars(el,arr,color){const mx=Math.max(1,...arr.map(x=>x[1]));el.innerHTM
 function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt[k]||0)+1});
  $('klg').innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<button type="button" data-k="${k}" aria-pressed="${ON[k]}"><i style="background:${c}"></i>${n} <em>${nf(cnt[k]||0)}</em></button>`).join('');
  const vis=L0.filter(r=>ON[cat(r)]);lay.clearLayers();const pts=vis.filter(r=>r.la>40&&r.lo>21);
- const big=pts.length>40000,shown=big?pts.filter(r=>r.d||r.i):pts;
- shown.sort((x,y)=>(x.d?2:x.i?1:0)-(y.d?2:y.i?1:0)).forEach(r=>{const k=cat(r),c=CATS[k][1];
-  L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:3.2,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85}).on('click',e=>L.popup().setLatLng(e.latlng).setContent(pop(r)).openOn(map)).addTo(lay)});
+ const big=pts.length>120000,shown=big?pts.filter(r=>r.d||r.i):pts;
+ const ML=[];shown.sort((x,y)=>(x.d?2:x.i?1:0)-(y.d?2:y.i?1:0)).forEach(r=>{const k=cat(r),c=CATS[k][1];
+  ML.push(L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:3.6,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85}).on('click',e=>L.popup().setLatLng(e.latlng).setContent(pop(r)).openOn(map)))});lay.addLayers(ML);
  const D=vis.reduce((s,r)=>s+r.d,0),I=vis.reduce((s,r)=>s+r.i,0),S=vis.filter(r=>r.d||r.i).length;
  $('kst').innerHTML=`<div><b>${nf(vis.length)}</b><span>ПТП</span></div><div><b>${nf(S)}</b><span>с пострадали (тежки)</span></div><div class="d"><b>${nf(D)}</b><span>загинали</span></div><div class="i"><b>${nf(I)}</b><span>ранени</span></div>`;
  $('kinfo').textContent=(big?`На картата са само ПТП с пострадали (${nf(shown.length)}) – за всички точки изберете по-кратък период или област. `:'')+(pts.length<vis.length?`${nf(vis.length-pts.length)} ПТП са без координати и са само в статистиката. `:'')+`Данните на МВР са обновени на ${META.updated.slice(8,10)}.${META.updated.slice(5,7)}.${META.updated.slice(0,4)} в ${META.updated.slice(11,16)} ч.`;
@@ -362,7 +372,7 @@ async function go(){const per=$('kper').value,y=new Date().getFullYear();
  $('kper').insertAdjacentHTML('beforeend',[...META.years].reverse().map(y=>`<option value="y${y}">цялата ${y} г.</option>`).join('')+'<option value="all">всички години</option>');
  await loadYear(new Date().getFullYear());
  $('kreg').insertAdjacentHTML('beforeend',[...new Set(ROWS.map(r=>r.reg))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bg')).map(r=>`<option value="${esc(r)}">${esc(tc(r))}</option>`).join(''));
- $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР. Когато координатите в данните на МВР са извън посочената област (напр. в морето или извън страната), точката е поставена в центъра на общината и е отбелязана като приблизителна.`;
+ $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР. Времето (където е посочено) е ориентировъчно – по метеорологичен модел на <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (CC BY 4.0), а не от станция на мястото. При отдалечаване близките ПТП се групират – приближете картата или натиснете групата. Когато координатите в данните на МВР са извън посочената област (напр. в морето или извън страната), точката е поставена в центъра на общината и е отбелязана като приблизителна.`;
  go()})();
 '''
 
