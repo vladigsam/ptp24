@@ -1,21 +1,29 @@
 name: proba-dostap
-# Еднократна ръчна проверка: дали сървърът на робота (GitHub) има достъп до източниците – само HTTP код, нищо не се записва.
+# Еднократна ръчна проверка: дали сървърът на робота (GitHub) има достъп до източниците – HTTP код, размер и заглавие; нищо не се записва.
 on:
   workflow_dispatch:
 jobs:
   proba:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Проверка на достъпа
         run: |
           UA='Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'
-          for u in \
-            'https://www.mvr.bg/press/%D0%B0%D0%BA%D1%82%D1%83%D0%B0%D0%BB%D0%BD%D0%B0-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/%D0%B0%D0%BA%D1%82%D1%83%D0%B0%D0%BB%D0%BD%D0%B0-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/%D0%BF%D1%8A%D1%82%D0%BD%D0%B0-%D0%BE%D0%B1%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0/146076' \
-            'https://www.mvr.bg/' \
-            'https://data.egov.bg/data/view/4b948dd7-c9ef-4239-b2de-9b8e1c312467' \
-            'https://www.bta.bg/bg/news/bulgaria/oficial-messages/rss' ; do
-            c=$(curl -s -o /dev/null -w '%{http_code}' -A "$UA" --max-time 30 "$u")
-            echo "$c  ${u:0:70}"
+          P='https://www.mvr.bg/press/%D0%B0%D0%BA%D1%82%D1%83%D0%B0%D0%BB%D0%BD%D0%B0-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/%D0%B0%D0%BA%D1%82%D1%83%D0%B0%D0%BB%D0%BD%D0%B0-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/%D0%BF%D1%8A%D1%82%D0%BD%D0%B0-%D0%BE%D0%B1%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0/146076'
+          for u in "$P" 'https://www.mvr.bg/plovdiv' ; do
+            curl -s -o /tmp/p.html -w 'curl %{http_code} %{size_download}B ' -A "$UA" --max-time 30 "$u"
+            grep -o '<title>[^<]*' /tmp/p.html | head -1; grep -c 'Пътните инциденти\|проверка за сигурност' /tmp/p.html || true
             sleep 10
           done
+          python3 - "$P" <<'PY'
+          import sys, time, urllib.request
+          UA = {'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'}
+          for u in (sys.argv[1], 'https://www.mvr.bg/plovdiv'):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r:
+                      t = r.read().decode('utf-8', 'replace'); print('python', r.status, len(t), t[t.find('<title>'):t.find('<title>') + 60].replace('\n', ' '))
+              except Exception as e:
+                  print('python', e)
+              time.sleep(10)
+          PY
