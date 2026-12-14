@@ -493,8 +493,29 @@ import stil
 import ilu
 EXPERT_STYLE = stil.EXPERT_STYLE   # изразите са от експертизите на вещото лице – виж scripts/stil.py
 
+# Токенът за Claude от GitHub OIDC изтича след ~10 минути – при по-дълго пускане (напр. пре-четене на ОДМВР) се опреснява.
+_FED = {'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'federation_rule_id': 'fdrl_016dHVaQETbHVJthQMn1fNGQ',
+        'organization_id': '1fc195fa-ac80-45fe-878e-5087fe6bd9fd', 'service_account_id': 'svac_018pYumiu1vkbE3UZyhDTdsn',
+        'workspace_id': 'wrkspc_014ibSsUeb41JdwJ1raCpnfN'}
+_TOK_T = [time.time()]
+def refresh_token(force=False):
+    global TOKEN
+    if not TOKEN or (not force and time.time() - _TOK_T[0] < 420): return
+    u, t = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL'), os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
+    if not u or not t: return
+    try:
+        r = urllib.request.Request(u + '&audience=' + urllib.parse.quote('https://api.anthropic.com'), headers={'Authorization': 'Bearer ' + t})
+        jwt = json.load(urllib.request.urlopen(r, timeout=30))['value']
+        r = urllib.request.Request('https://api.anthropic.com/v1/oauth/token', data=json.dumps(dict(_FED, assertion=jwt)).encode(),
+                                   headers={'content-type': 'application/json'})
+        TOKEN = json.load(urllib.request.urlopen(r, timeout=60))['access_token']
+        _TOK_T[0] = time.time(); log('токенът за Claude е опреснен')
+    except Exception as e:
+        log('опресняване на токена', e)
+
 def ask_text(system, user, max_tokens):
     """Обикновено извикване на Claude без инструменти (за преработка на бележките)."""
+    refresh_token()
     body = {'model': MODEL, 'max_tokens': max_tokens, 'system': system, 'messages': [{'role': 'user', 'content': user}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
         headers={'authorization': f'Bearer {TOKEN}', 'anthropic-version': os.environ.get('ANTHROPIC_VERSION', '2023-06-01'),
@@ -519,6 +540,7 @@ def ensure_style(lst):
     if bad: log('стил: преработени бележки', len(bad))
 
 def call_claude(cands, published):
+    refresh_token()
     body = {
         'model': MODEL, 'max_tokens': 24000,
         'system': [{'type': 'text', 'text': SYSTEM + '\n\n' + EXPERT_STYLE, 'cache_control': {'type': 'ephemeral'}}],   # кеш – по-евтино за следващите пакети
@@ -630,6 +652,7 @@ def drop_expert(items):
 
 def enrich(items):
     """Пълен преразказ (и признаци за снимката) за публикувани новини, които имат само резюме – по ENRICH_N на пускане."""
+    refresh_token()
     lim = (NOW - dt.timedelta(days=10)).strftime('%Y-%m-%d')
     todo = [i for i in sorted(items, key=lambda i: (i['date'], i.get('time', '')), reverse=True)
             if 'text' not in i and i['date'] >= lim and i.get('type') in ('ПТП', 'Съдебна хроника', 'Анализ')][:ENRICH_N]
@@ -704,6 +727,7 @@ EXP_SYS = '''Ти си автоексперт (вещо лице по автот
 Отговори САМО с JSON масив (може и празен []): [{"c":"<id на коментара>","t":"<отговор>"}], най-много 3 елемента.'''
 
 def expert_replies(data, items):
+    refresh_token()
     seen = set(data.get('kom_seen', []))
     recent = [i for i in items if i['date'] >= (NOW - dt.timedelta(days=4)).strftime('%Y-%m-%d')][:40]
     new = []
@@ -758,6 +782,7 @@ YTD_PROMPT = ("Намери в интернет най-новата ежедне
 
 def ytd(prev):
     """Веднъж на ден питаме Claude (с търсене) за данните на МВР от началото на годината."""
+    refresh_token()
     today = NOW.strftime('%Y-%m-%d')
     if prev and prev.get('checked', '')[:10] == today:
         return prev
@@ -934,6 +959,7 @@ EM2_STATE = os.path.join(ROOT, 'novini', 'em_state.json')
 
 def eksperti_search():
     """Веднъж дневно: статии и интервюта на експерти в българските медии (Google Новини + проверка с web_search)."""
+    refresh_token()
     try: st = json.load(open(EM2_STATE, encoding='utf-8'))
     except Exception: st = {}
     today = NOW.strftime('%Y-%m-%d')
