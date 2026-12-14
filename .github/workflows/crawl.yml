@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: ${{ (inputs.od_days != '' && inputs.od_days != '1') && 60 || 25 }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main          # винаги най-новото състояние (иначе пускане от опашката тръгва от стария commit и повтаря работата)
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
