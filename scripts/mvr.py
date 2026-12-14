@@ -63,6 +63,75 @@ def fetch(where):
         last = fs[-1]['objectid']
     return rows
 
+# ---------- източник: Портал за отворени данни (data.egov.bg) – набор на МВР „Актуални данни за ПТП в периода от 01.01.2024 до момента“ (CC0, обновява се през 1 час) ----------
+EGOV_API = 'https://data.egov.bg/api/getResourceData'
+EGOV_RES = '77ca1316-fbf8-4312-9fc6-e8b0d1a240ee'
+EGOV_PAGE = 'https://data.egov.bg/data/view/4b948dd7-c9ef-4239-b2de-9b8e1c312467'
+_ALIAS_T = {'преобръщане на мпс извън пътното платно': 1364, 'преобръщане на мпс на пътното платно': 1363,
+            'блъскане на лице работещо на пътя': 1361, 'блъскане на дете с летни кънки, ролер, шейна': 1362}
+_ROAD_T = {'автомагистрала': 1121, 'скоростен': 5907, 'първи клас': 1122, 'втори клас': 1123, 'трети клас': 1124, 'общински': 1125,
+           'частен': 1126, 'горски': 1127, 'селскостопански': 1128, 'извън пътната мрежа': 1129, 'етапна връзка': 1130}
+_SPOT_T = {'пешеходна пътека очертана': 5300, 'пешеходна пътека неочертана': 5299, 'стеснен участък': 5298, 'спирка': 5294,
+           'автобусна лента': 5303, 'в ремонт': 5297, 'велосипедна алея': 5301, 'училище': 5296, 'принудително спиране': 5302, 'прелез': 5295}
+_UNK = set()
+
+def _code(txt, exact, part, default):
+    t = ' '.join((txt or '').replace('null', '').lower().split())
+    if not t: return default
+    if t in exact: return exact[t]
+    for k, v in part.items():
+        if k in t: return v
+    if t not in _UNK: _UNK.add(t); log('data.egov.bg: непозната стойност', repr(t))
+    return default
+
+def fetch_egov():
+    import gzip
+    body = json.dumps({'resource_uri': EGOV_RES}).encode()
+    hd = {'Content-Type': 'application/json', 'Accept': 'application/json', 'Accept-Encoding': 'gzip',
+          'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'}
+    for k in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(EGOV_API, data=body, headers=hd), timeout=180) as r:
+                raw = r.read()
+                if r.headers.get('Content-Encoding') == 'gzip' or raw[:2] == b'\x1f\x8b': raw = gzip.decompress(raw)
+            d = json.loads(raw)
+            if not d.get('success'): raise RuntimeError(str(d)[:200])
+            log('data.egov.bg: изтеглени', round(len(raw) / 1e6, 1), 'MB')
+            return d['data']
+        except Exception as e:
+            log('data.egov.bg', k, e); time.sleep(20 * (k + 1))
+    raise RuntimeError('data.egov.bg не отговаря')
+
+def egov_records(old):
+    """Записите от data.egov.bg във формата на compact(). Наборът няма objectid – номерът се взема от вече записаните точки
+    (същата минута и координати, а при преместена точка – минута, загинали, ранени, област, община); новите точки получават нов номер."""
+    data = fetch_egov()
+    h = {k: i for i, k in enumerate(data[0])}
+    TT = {v.lower(): k for k, v in TYPE.items()}; TT.update(_ALIAS_T)
+    k1, k2, used = {}, {}, set()
+    for r in old:
+        k1.setdefault((r[1], r[2], r[3]), []).append(r[0])
+        k2.setdefault((r[1], r[5], r[6], r[11], r[12]), []).append(r[0])
+    nxt = max([10_000_000] + [r[0] for r in old]) + 1
+    out, new = [], 0
+    def take(lst):
+        for x in lst or ():
+            if x not in used: used.add(x); return x
+    for row in data[1:]:
+        g = lambda k: row[h[k]] if row[h[k]] not in (None, 'null') else ''
+        t = dt.datetime.strptime(g('crashdatetime')[:16], '%Y-%m-%d %H:%M')
+        m = int((t - EPOCH).total_seconds() // 60)
+        la, lo = float(g('latitude') or 0), float(g('longitude') or 0)
+        i = lambda k: int(float(g(k) or 0))
+        reg, mun, loc = g('region').strip(), g('municipality').strip(), g('location').strip()
+        oid = take(k1.get((m, round(la * 1e5), round(lo * 1e5)))) or take(k2.get((m, i('diedcount'), i('injuredcount'), reg, mun)))
+        if not oid: oid, nxt, new = nxt, nxt + 1, new + 1
+        out.append((t.year, [oid, m, round(la * 1e5), round(lo * 1e5), _code(g('crashtype'), TT, {}, 1374),
+                             i('diedcount'), i('injuredcount'), i('participantcount'), 1 if 'извън' in g('ptp_place') else 0,
+                             _code(g('ptp_roadclass'), {}, _ROAD_T, 0), _code(g('ptp_placecharacteristics'), {}, _SPOT_T, 0), reg, mun, loc]))
+    log('data.egov.bg: записи', len(out), '· нови точки', new, '· отпаднали при източника', len(old) - len(used))
+    return out
+
 def compact(a, strs):
     """[id, минути от 01.01.2024 (местно време), lat·1e5, lon·1e5, код вид, загинали, ранени, участници, извън н.м. 0/1, път, място, област, община, нас. място(, 1 – приблизително място)]"""
     t = dt.datetime.fromtimestamp((a.get('crashdate') or 0) / 1000, TZ)
@@ -151,24 +220,17 @@ def fix_coords(recs):
 def update(full=False, days=None):
     now = dt.datetime.now(TZ)
     years = list(range(2024, now.year + 1))
-    full = full or any(not os.path.exists(os.path.join(OUT, f'{y}.json')) for y in years)
-    days = days or int(os.environ.get('MVR_DAYS') or 14)
-    since = '2024-01-01' if full else (now - dt.timedelta(days=days)).strftime('%Y-%m-%d')
-    raw = fetch(f"crashdate >= timestamp '{since} 00:00:00'")
-    log('МВР записи', len(raw), 'от', since)
-    by = {y: ({} if full else load(y)) for y in years}
-    if not full:   # записите от периода се заменят изцяло (поправени или изтрити в МВР)
-        cut = int((dt.datetime.strptime(since, '%Y-%m-%d') - EPOCH).total_seconds() // 60) + 1440   # цял ден запас (заявката е по UTC)
-        for y in years: by[y] = {k: v for k, v in by[y].items() if v[1] < cut}
-    for a in raw:
-        y, r = compact(a, {})
-        if y in by:
-            r[11:14] = [(a.get('region') or '').strip(), (a.get('municipality') or '').strip(), (a.get('location') or '').strip()]
-            by[y][r[0]] = r
+    old = [r for y in years for r in load(y).values()]
+    recs = egov_records(old)             # целият набор от 01.01.2024 – записите се заменят изцяло (поправени или изтрити в МВР)
+    by = {y: {} for y in years}
+    for y, r in recs:
+        if y in by: by[y][r[0]] = r
+    if sum(len(v) for v in by.values()) < 0.9 * max(1, len(old)):
+        raise RuntimeError(f'data.egov.bg върна твърде малко записи ({len(recs)} при {len(old)} досега) – данните не се презаписват')
     for y in years: log('МВР', y, 'точки извън областта – преместени в центъра на общината:', fix_coords(by[y])); save(y, by[y])
     meta = {'updated': now.isoformat(timespec='minutes'), 'years': years, 'n': {y: len(by[y]) for y in years},
             'type': TYPE, 'cat': CAT, 'road': ROAD, 'spot': SPOT,
-            'source': 'МВР – Интерактивна карта на ПТП (отворени данни)', 'url': 'https://www.mvr.bg/map/apps/dashboards/0b7065b1f1d34d7d8ad530c51434a9f0'}
+            'source': 'МВР – „Актуални данни за ПТП“, Портал за отворени данни (data.egov.bg), CC0', 'url': EGOV_PAGE}
     json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     log('МВР по години', meta['n'])
     return meta['n']
