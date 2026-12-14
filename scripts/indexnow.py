@@ -4,7 +4,7 @@
 import json, os, subprocess, sys, time, urllib.error, urllib.request
 sys.dont_write_bytecode = True
 SITE, HOST = 'https://ptp24.eu', 'ptp24.eu'
-KEY = 'f6e7f7cebc2ad8b230b8db1e4f3f34b5'          # публичен ключ за потвърждение (файлът /<ключ>.txt е на сайта)
+KEY = '9570e57af7b99dead3aa32d4a5947667'          # публичен ключ за потвърждение (файлът /<ключ>.txt е на сайта)
 STATIC = {'index.html': '/', 'arhiv.html': '/arhiv',
           'za-nas.html': '/za-nas', 'pravila.html': '/pravila', 'poveritelnost.html': '/poveritelnost'}
 
