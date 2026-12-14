@@ -55,6 +55,8 @@ def body(i):
 
 def message(i):
     head = TAG.get(i.get('type'), '🔴 ГОРЕЩО')
+    if i.get('region') == 'Чужбина':     # ПТП в чужбина с пострадали българи
+        head = '🌍 ЧУЖБИНА' if i.get('type') in (None, 'ПТП') else head + ' · 🌍 ЧУЖБИНА'
     toll = []
     if int(i.get('killed') or 0): toll.append(f'загинали: {i["killed"]}')
     if int(i.get('injured') or 0): toll.append(f'пострадали: {i["injured"]}')
