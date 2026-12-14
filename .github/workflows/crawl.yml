@@ -11,6 +11,9 @@ on:
       od_budget:
         description: 'таван в $ за пре-четенето'
         default: '4'
+      od_units:
+        description: 'само тези ОДМВР, една по една (през запетая, напр. Пловдив,Варна) – за ръчно пре-четене'
+        default: ''
       rezhim:
         description: 'auto – по часа (в :20–:35 пълно, иначе само ОДМВР); full – пълно; od – само ОДМВР'
         default: 'auto'
@@ -62,6 +65,8 @@ jobs:
           ANTHROPIC_VERSION: '2026-10-21'
           OD_DAYS: ${{ inputs.od_days || '1' }}
           OD_BUDGET: ${{ inputs.od_budget || '4' }}
+          OD_UNITS: ${{ inputs.od_units || '' }}
+          MVR_BUDGET: ${{ inputs.od_units && '1500' || '600' }}
           ONLY_OD: ${{ inputs.rezhim == 'full' && '0' || (inputs.rezhim == 'od' && '1' || '') }}
         run: python scripts/crawl.py
       - name: Публикуване
