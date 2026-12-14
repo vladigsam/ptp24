@@ -276,6 +276,8 @@ per.onchange=draw;draw();</script>''')
 KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel="stylesheet" href="/lib/markercluster/MarkerCluster.css"><link rel="stylesheet" href="/lib/markercluster/MarkerCluster.Default.css"><style>
 .kpop .kw{margin-top:4px;padding-top:4px;border-top:1px solid #e5e7eb;color:#334155}
 #kmap{height:min(72vh,680px);border-radius:14px;border:1px solid var(--ln);margin:12px 0;background:light-dark(#e9ebed,#1b1e22)}
+#kmap .leaflet-control-zoom a,#kmap .khome a{width:44px;height:44px;line-height:44px;font-size:26px}#kmap .khome a{display:block;text-align:center;background:#fff;color:#111;text-decoration:none;font-size:13px;line-height:1.1;font-weight:700;padding-top:6px;box-sizing:border-box}
+#kmap .khome a:hover{background:#f4f4f4}.khint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:800;background:rgba(17,17,17,.78);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .3s}
 .kctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0 6px}.kctl label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .kctl select,.kctl input[type=datetime-local],.ctl input[type=datetime-local]{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
 .kctl .kcus{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.kctl .kcus[hidden],.ctl [hidden]{display:none}
@@ -332,7 +334,11 @@ const WX={};
 async function loadYear(y){if(LOADED[y])return;LOADED[y]=1;const [d,w]=await Promise.all([fetch('/novini/mvr/'+y+'.json').then(r=>r.json()),fetch('/novini/mvr/vreme-'+y+'.json').then(r=>r.ok?r.json():{d:{}}).catch(()=>({d:{}}))]);Object.assign(WX,w.d||{});
  d.r.forEach(r=>ROWS.push({id:r[0],m:r[1],la:r[2]/1e5,lo:r[3]/1e5,t:r[4],d:r[5],i:r[6],n:r[7],out:r[8],road:r[9],spot:r[10],reg:d.s[r[11]],mun:d.s[r[12]],loc:d.s[r[13]],ap:r[14]||0}))}
 const cat=r=>r.d>0?'d':(META.cat[r.t]||'x');
-const map=L.map('kmap',{preferCanvas:true,scrollWheelZoom:false,zoomControl:true}).setView([42.75,25.3],7);
+const BG=[[41.2,22.3],[44.25,28.65]],map=L.map('kmap',{preferCanvas:true,scrollWheelZoom:false,zoomControl:true}).fitBounds(BG);
+const Home=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar khome');d.innerHTML='<a href="#" role="button" title="Цяла България" aria-label="Цяла България">цяла<br>БГ</a>';L.DomEvent.disableClickPropagation(d);d.firstChild.onclick=e=>{e.preventDefault();map.closePopup();map.fitBounds(BG)};return d}});new Home().addTo(map);
+{const h=L.DomUtil.create('div','khint',map.getContainer());h.textContent='Натиснете картата, за да мащабирате с колелцето на мишката';h.style.opacity=0;let t;
+ map.getContainer().addEventListener('wheel',()=>{if(map.scrollWheelZoom.enabled())return;h.style.opacity=1;clearTimeout(t);t=setTimeout(()=>h.style.opacity=0,1500)},{passive:true});
+ map.on('click focus',()=>{map.scrollWheelZoom.enable();h.style.opacity=0});map.getContainer().addEventListener('mouseleave',()=>map.scrollWheelZoom.disable())}
 const OSM=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap · данни: МВР'}).addTo(map);
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const SAT=L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Сателитно изображение &copy; Esri, Maxar, Earthstar Geographics · данни: МВР'}),
