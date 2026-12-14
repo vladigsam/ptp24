@@ -4,8 +4,8 @@
 https://open-meteo.com – CC BY 4.0. Данните са по модел (клетка ~2–11 km), а не от станция на мястото – само ориентировъчно.
 
 Записва novini/mvr/vreme-ГГГГ.json: {"d": {objectid: [t °C, валеж mm/ч, сняг cm/ч, код WMO, вятър km/h, пориви km/h, ден 1/0]}}.
-Ред: първо последните 7 дни (най-новите първи), после постепенно назад. Таван: 416 места на пускане (VREME_BUDGET) и 9 999 на ден (VREME_DAY_CAP).
-  python scripts/vreme.py            – едно допълване (по подразбиране до 416 места-дни)
+Една заявка = едно място (клетка 0,1°) за 14 дни. Ред: най-новите първи, после назад. Таван: 2 500 на пускане, 10 000 на ден (лимитът на Open-Meteo).
+  python scripts/vreme.py            – едно допълване (до 2 500 заявки)
   python scripts/vreme.py 2000       – по-голям таван (напр. еднократно)"""
 import json, os, sys, time, urllib.request, urllib.parse, datetime as dt
 from zoneinfo import ZoneInfo
@@ -45,7 +45,9 @@ def load(y):
 def save(y, w):
     json.dump(w, open(os.path.join(OUT, f'vreme-{y}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
-DAY_CAP = int(os.environ.get('VREME_DAY_CAP') or 9999)     # безплатният лимит на Open-Meteo е 10 000 заявки (места) на ден
+DAY_CAP = int(os.environ.get('VREME_DAY_CAP') or 10000)    # безплатният лимит на Open-Meteo – 10 000 заявки на ден (5 000 на час, 600 в минута)
+RUN_CAP = int(os.environ.get('VREME_BUDGET') or 2500)       # на едно пускане (≈ 5 мин при 500 заявки в минута)
+BLOCK = 14                                                    # дни в една заявка за място (до 2 седмици = 1 заявка по правилата на Open-Meteo)
 LIM = os.path.join(OUT, 'vreme_limit.json')
 
 def _used():
@@ -58,12 +60,11 @@ def _used():
 
 def update(budget=None):
     today, used = _used()
-    budget = min(int(budget or os.environ.get('VREME_BUDGET') or 416), DAY_CAP - used)   # 24 пускания × 416 ≈ 9 999 на ден
+    budget = min(int(budget or RUN_CAP), DAY_CAP - used)
     if budget <= 0:
-        log('време: дневният лимит', DAY_CAP, 'е изчерпан – продължава утре'); return 0
+        log('време: дневният лимит', DAY_CAP, 'е изчерпан – продължава след 02:00 ч.'); return 0
     now = dt.datetime.now(TZ).replace(tzinfo=None)
-    wk = int((now - dt.timedelta(days=7) - EPOCH).total_seconds() // 60)
-    tasks = {}            # (дата, lat_cell, lon_cell) → [(година, objectid, час)]
+    tasks = {}            # (блок от 14 дни, lat_cell, lon_cell) → [(година, objectid, 'ГГГГ-ММ-ДДTЧЧ:00')]
     W = {}
     for y in range(2024, now.year + 1):
         p = os.path.join(OUT, f'{y}.json')
@@ -74,46 +75,54 @@ def update(budget=None):
             if str(r[0]) in have or not (r[2] > 4_000_000 and r[3] > 2_100_000): continue
             t = EPOCH + dt.timedelta(minutes=r[1])
             if t > now - dt.timedelta(hours=1): continue            # времето за последния час още не е в архива
-            key = (t.strftime('%Y-%m-%d'), round(r[2] / 1e5 / GRID), round(r[3] / 1e5 / GRID))
-            tasks.setdefault(key, []).append((y, str(r[0]), t.hour, r[1]))
+            key = (r[1] // 1440 // BLOCK, round(r[2] / 1e5 / GRID), round(r[3] / 1e5 / GRID))
+            tasks.setdefault(key, []).append((y, str(r[0]), t.strftime('%Y-%m-%dT%H:00')))
     if not tasks:
         log('време: всички ПТП вече са с данни'); return 0
-    # приоритет: последните 7 дни (най-новите първи), после останалите – от най-новите към най-старите
-    keys = sorted(tasks, key=lambda k: (max(x[3] for x in tasks[k]) < wk, k[0]), reverse=False)
-    keys = sorted(keys, key=lambda k: k[0], reverse=True)
-    keys = sorted(keys, key=lambda k: max(x[3] for x in tasks[k]) < wk)
-    keys = keys[:budget]
-    by_date = {}
-    for k in keys: by_date.setdefault(k[0], []).append(k)
+    keys = sorted(tasks, key=lambda k: -k[0])[:budget]       # най-новите първи (последните дни – в първия блок)
+    by_blk = {}
+    for k in keys: by_blk.setdefault(k[0], []).append(k)
     done, sent = 0, 0
     try:
-        for day, ks in by_date.items():
+        for blk, ks in by_blk.items():
+            s = EPOCH + dt.timedelta(days=blk * BLOCK)
+            e = min(s + dt.timedelta(days=BLOCK - 1), now)
             for i in range(0, len(ks), PER_REQ):
                 part = ks[i:i + PER_REQ]
-                res = _get({'latitude': ','.join(f'{k[1] * GRID:.2f}' for k in part), 'longitude': ','.join(f'{k[2] * GRID:.2f}' for k in part),
-                            'start_date': day, 'end_date': day, 'hourly': VARS, 'timezone': 'Europe/Sofia', 'wind_speed_unit': 'kmh'})
-                sent += len(part)
+                t0 = time.time()
+                try:
+                    res = _get({'latitude': ','.join(f'{k[1] * GRID:.2f}' for k in part), 'longitude': ','.join(f'{k[2] * GRID:.2f}' for k in part),
+                                'start_date': s.strftime('%Y-%m-%d'), 'end_date': e.strftime('%Y-%m-%d'), 'hourly': VARS,
+                                'timezone': 'Europe/Sofia', 'wind_speed_unit': 'kmh'})
+                finally:
+                    sent += len(part)
                 res = res if isinstance(res, list) else [res]
                 for k, loc in zip(part, res):
                     h = loc.get('hourly') or {}
-                    for y, oid, hr, _ in tasks[k]:
+                    ix = {tm: j for j, tm in enumerate(h.get('time') or [])}
+                    for y, oid, tm in tasks[k]:
+                        j = ix.get(tm)
+                        if j is None: continue
                         try:
-                            v = [h['temperature_2m'][hr], h['precipitation'][hr], h['snowfall'][hr], h['weather_code'][hr],
-                                 h['wind_speed_10m'][hr], h['wind_gusts_10m'][hr], h['is_day'][hr]]
+                            v = [h['temperature_2m'][j], h['precipitation'][j], h['snowfall'][j], h['weather_code'][j],
+                                 h['wind_speed_10m'][j], h['wind_gusts_10m'][j], h['is_day'][j]]
                         except Exception:
                             continue
                         if v[0] is None: continue
                         W[y]['d'][oid] = [round(v[0], 1), round(v[1] or 0, 1), round(v[2] or 0, 1), int(v[3] or 0), round(v[4] or 0), round(v[5] or 0), int(v[6] or 0)]
                         done += 1
-                time.sleep(1)
+                time.sleep(max(0, 6 - (time.time() - t0)))   # ≤ 500 заявки (места) в минута
+    except RuntimeError as ex:
+        log('време:', ex)
+        if 'лимит' in str(ex): sent = max(sent, DAY_CAP - used)   # Open-Meteo ни спря – чакаме новия ден
     finally:
         json.dump({'d': today, 'n': used + sent}, open(LIM, 'w', encoding='utf-8'))
         for y, w in W.items():
             w['src'] = 'Open-Meteo, Historical Forecast API (модел, ориентировъчно), CC BY 4.0'
             w['updated'] = dt.datetime.now(TZ).isoformat(timespec='minutes')
             save(y, w)
-    left = sum(len(v) for k, v in tasks.items()) - done
-    log('време: попълнени', done, 'ПТП (', len(keys), 'места-дни ), остават', left)
+    left = sum(len(v) for v in tasks.values()) - done
+    log('време: попълнени', done, 'ПТП (', sent, 'заявки; днес общо', used + sent, '), остават', left)
     return done
 
 if __name__ == '__main__':
