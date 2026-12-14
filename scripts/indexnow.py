@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ПТП 24 – IndexNow: съобщава новите и променените страници на Bing, Yandex, Seznam, Naver и др.
 Пуска се след публикуването; взима файловете, променени от началото на пускането (GITHUB_SHA..HEAD)."""
-import json, os, subprocess, sys, time, urllib.request
+import json, os, subprocess, sys, time, urllib.error, urllib.request
 sys.dont_write_bytecode = True
 SITE, HOST = 'https://ptp24.eu', 'ptp24.eu'
 KEY = 'f6e7f7cebc2ad8b230b8db1e4f3f34b5'          # публичен ключ за потвърждение (файлът /<ключ>.txt е на сайта)
@@ -21,12 +21,20 @@ def main():
     if not urls: print('IndexNow: няма нови страници'); return
     time.sleep(int(os.environ.get('INDEXNOW_WAIT', '90')))     # Cloudflare Pages публикува след push
     body = json.dumps({'host': HOST, 'key': KEY, 'keyLocation': f'{SITE}/{KEY}.txt', 'urlList': urls[:10000]}).encode()
-    req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
-                                 headers={'Content-Type': 'application/json; charset=utf-8'})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp: print('IndexNow:', resp.status, len(urls), 'адреса')
-    except Exception as e:
-        print('IndexNow грешка:', e)
+    # първо общият адрес, при отказ – директно Bing и Yandex; в лога – пълният отговор
+    for ep in ('https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow', 'https://yandex.com/indexnow'):
+        req = urllib.request.Request(ep, data=body, headers={'Content-Type': 'application/json; charset=utf-8',
+                                                             'User-Agent': 'ptp24-indexnow/1.0 (+https://ptp24.eu)'})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                print('IndexNow:', ep.split('/')[2], resp.status, len(urls), 'адреса')
+                if ep.startswith('https://api.'): return
+        except urllib.error.HTTPError as e:
+            try: txt = e.read().decode('utf-8', 'replace')[:300].replace('\n', ' ')
+            except Exception: txt = ''
+            print('IndexNow грешка:', ep.split('/')[2], e.code, e.reason, '|', txt)
+        except Exception as e:
+            print('IndexNow грешка:', ep.split('/')[2], e)
 
 if __name__ == '__main__':
     main()
