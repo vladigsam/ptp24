@@ -88,6 +88,10 @@ def _late(u):
     except Exception: age = 1e9
     return age >= g, pr, -age
 SEL = [u for u in sorted(_UNITS, key=lambda u: _late(u)[1:]) if _late(u)[0]][:_CAP]
+# еднократно ръчно пре-четене на избрани ОДМВР (od_units при ръчно пускане) – една по една, с пауза между тях
+OD_UNITS = [u.strip() for u in (os.environ.get('OD_UNITS') or '').split(',') if u.strip() in _UNITS]
+OD_UNIT_PAUSE = float(os.environ.get('OD_UNIT_PAUSE') or 30)
+if OD_UNITS: SEL = OD_UNITS
 KARTA_DUE = _due(_ST.get('karta', ''))
 MVR_OK = bool(SEL)
 MVR_USED, KARTA_DONE = [False], [False]
@@ -223,8 +227,14 @@ def od_region(reg, seen):
 
 def od_candidates(seen):
     res, done = [], []
+    regs = [r for r in REGIONS + list(EXTRA) if r in SEL]
+    if OD_UNITS:                          # ръчно пре-четене – една ОДМВР след друга, с пауза между тях
+        for k, r in enumerate(regs):
+            if k: time.sleep(OD_UNIT_PAUSE)
+            o, d = od_region(r, seen); log('пре-четене', r, len(o)); res += o[:PER_OD]; done += d
+        return res[:MAX_OD], done
     with ThreadPoolExecutor(6) as ex:
-        for o, d in ex.map(lambda r: od_region(r, seen), [r for r in REGIONS + list(EXTRA) if r in SEL]):
+        for o, d in ex.map(lambda r: od_region(r, seen), regs):
             res += o[:PER_OD]; done += d     # всяка област получава равен шанс (без азбучен таван)
     return res[:MAX_OD], done
 
