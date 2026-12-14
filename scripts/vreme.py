@@ -46,6 +46,7 @@ def save(y, w):
     json.dump(w, open(os.path.join(OUT, f'vreme-{y}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 DAY_CAP = int(os.environ.get('VREME_DAY_CAP') or 10000)    # безплатният лимит на Open-Meteo – 10 000 заявки на ден (5 000 на час, 600 в минута)
+RESERVE = int(os.environ.get('VREME_RESERVE') or 1500)   # от дневния лимит – само за новите ПТП (напред)
 RUN_CAP = int(os.environ.get('VREME_BUDGET') or 2500)       # на едно пускане (≈ 5 мин при 500 заявки в минута)
 BLOCK = 14                                                    # дни в една заявка за място (до 2 седмици = 1 заявка по правилата на Open-Meteo)
 LIM = os.path.join(OUT, 'vreme_limit.json')
@@ -60,7 +61,9 @@ def _used():
 
 def update(budget=None):
     today, used = _used()
-    budget = min(int(budget or RUN_CAP), DAY_CAP - used)
+    run = int(budget or RUN_CAP)
+    budget = min(run, DAY_CAP - used)                       # новите ПТП (напред) – до целия дневен лимит
+    back = max(0, min(run, DAY_CAP - RESERVE - used))       # попълването назад – без резерва за новите ПТП
     if budget <= 0:
         log('време: дневният лимит', DAY_CAP, 'е изчерпан – продължава след 02:00 ч.'); return 0
     now = dt.datetime.now(TZ).replace(tzinfo=None)
@@ -79,7 +82,13 @@ def update(budget=None):
             tasks.setdefault(key, []).append((y, str(r[0]), t.strftime('%Y-%m-%dT%H:00')))
     if not tasks:
         log('време: всички ПТП вече са с данни'); return 0
-    keys = sorted(tasks, key=lambda k: -k[0])[:budget]       # най-новите първи (последните дни – в първия блок)
+    nb = ((now - EPOCH).days - 3) // BLOCK                   # блоковете с ПТП от последните 3 дни – „напред“
+    srt = sorted(tasks, key=lambda k: -k[0])                 # най-новите първи (последните дни – в първия блок)
+    fwd = [k for k in srt if k[0] >= nb][:budget]
+    keys = fwd + [k for k in srt if k[0] < nb][:max(0, min(back, budget - len(fwd)))]
+    log('време: нови (напред)', len(fwd), '· назад', len(keys) - len(fwd), '· остатък за деня', DAY_CAP - used)
+    if not keys:
+        log('време: резервът за новите ПТП е запазен – попълването назад продължава след 02:00 ч.'); return 0
     by_blk = {}
     for k in keys: by_blk.setdefault(k[0], []).append(k)
     done, sent = 0, 0
