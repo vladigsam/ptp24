@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ПТП 24 – катастрофи и пътни новини от цяла България</title>
-<meta name="description" content="ПТП 24 – всички катастрофи и пътни новини от 28-те области на България, проследявани денонощно и проверени преди публикуване. Сводки на ОДМВР, експертни коментари на вещи лица и автоексперти.">
+<meta name="description" content="ПТП 24 – катастрофи и пътни новини от цяла България денонощно: сводки на ОДМВР по области, съдебна хроника и коментари на вещи лица.">
 <link rel="canonical" href="https://ptp24.eu/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ПТП 24">
@@ -49,7 +49,7 @@ h2{font-size:clamp(26px,3vw,36px)}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo b{font-family:"PT Serif",Georgia,serif;font-size:34px;letter-spacing:-.02em;line-height:1}
 .logo b i{font-style:normal;color:var(--red)}
-.logo span{font-size:13px;color:var(--mut);line-height:1.25;max-width:150px}
+.logo h1{font-family:inherit;font-weight:inherit;text-wrap:wrap;font-size:13px;color:var(--mut);line-height:1.25;max-width:150px}
 nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
 nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
 nav a:hover,nav a:focus-visible{background:var(--soft)}
@@ -77,7 +77,7 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .kick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
 .tag{background:var(--red);color:#fff;font-weight:700;font-size:12.5px;padding:3px 8px;border-radius:5px}
 .tag.g{background:var(--ink);color:var(--bg)}
-.lead h1{font-size:clamp(28px,3.6vw,44px)}
+.lead>h2{font-size:clamp(28px,3.6vw,44px)}
 .lead p{margin:0;font-size:17.5px}
 .exp{border-left:4px solid var(--red);background:var(--soft);padding:12px 14px;border-radius:0 10px 10px 0;font-size:15.5px}
 .exp b{display:block;font-size:13px;color:var(--red2);margin-bottom:2px}
@@ -300,7 +300,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 .mast .pill:hover{filter:brightness(1.1)}
 .mast .mact .acct{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:7px 14px;color:var(--ink);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;margin:0}
 @media(max-width:600px){.mast .mnav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
-@media(max-width:600px){.mast .logo span{display:none}.mast .mnav a{padding:7px 9px;font-size:14.5px}}
+@media(max-width:600px){.mast .logo h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.mast .mnav a{padding:7px 9px;font-size:14.5px}}
 .mast .mnav{grid-column:1/-1;grid-row:2;justify-content:flex-start;border-top:1px solid var(--ln);padding-top:4px}
 .mast .sx{display:none}
 @media(max-width:600px){.mast .lx{display:none}.mast .sx{display:inline}}
@@ -315,7 +315,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <body>
 <div class="bar"><div class="wrap"><span class="live"><span class="dot"></span>НА ЖИВО</span><span>Емисията се обновява постоянно. Следим обстановката по пътищата и ви я представяме такава, каквато е</span><span class="clock" id="clock"></span></div></div>
 <header class="mast"><div class="wrap">
- <a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="119" height="42" style="display:block;height:42px;width:auto;border-radius:6px"><span>катастрофи и пътни новини от цяла България</span></a>
+ <a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="119" height="42" style="display:block;height:42px;width:auto;border-radius:6px"><h1>катастрофи и пътни новини от цяла България</h1></a>
  <div class="mact"><a class="pill" href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></div>
  <nav class="mnav" aria-label="Разделите на сайта"><a href="#emisia">Новини</a><a href="#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav>
 </div></header>
@@ -323,8 +323,8 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 
 <main>
 <section class="wrap top">
- <div class="leadcol"><h2 class="emh"><img src="/img/ptp24-ptp.png" alt="" width="40" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Емисия</h2>
- <div class="lead" id="pin" data-until="2027-01-03T23:59:59+02:00" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px"><article style="background:var(--soft,rgba(127,127,127,.08));border:2px solid var(--red);border-radius:12px;overflow:hidden"><a href="/mnenie/nezavisimostta-na-veshtoto-lice" tabindex="-1" aria-hidden="true"><img src="/img/mnenie/mnenie-glavna.jpg" alt="" loading="eager" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"></a><div style="padding:10px 12px 12px"><div class="kick"><img src="/img/ptp24-mnenie.png" alt="" width="34" height="34" style="height:28px;width:auto;vertical-align:middle">&nbsp;<img src="/img/ptp24-mnenie.png" alt="" width="34" height="34" style="height:34px;width:auto;vertical-align:middle">&nbsp;<span class="tag g">Мнение</span><span>10 декември 2026</span></div><h3 style="font-size:18px;line-height:1.25;margin:8px 0 6px"><a class="hl" href="/mnenie/nezavisimostta-na-veshtoto-lice">Независимостта на вещото лице – химера в България?</a></h3><p style="font-size:14.5px;margin:0 0 6px">За натиска върху експертите, безразличието на държавата и ролята на медиите. Автор: инж. Владислав Самоходов.</p><p style="margin:0"><a href="/mnenie/nezavisimostta-na-veshtoto-lice"><b>Прочетете мнението →</b></a></p></div></article></div>
+ <div class="leadcol"><h2 class="emh"><img src="/img/ptp24-ptp.png" alt="Знак на ПТП 24 за катастрофи" width="40" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Емисия</h2>
+ <div class="lead" id="pin" data-until="2027-01-03T23:59:59+02:00" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px"><article style="background:var(--soft,rgba(127,127,127,.08));border:2px solid var(--red);border-radius:12px;overflow:hidden"><a href="/mnenie/nezavisimostta-na-veshtoto-lice" tabindex="-1" aria-hidden="true"><img src="/img/mnenie/mnenie-glavna.jpg" alt="Независимостта на вещото лице – химера в България?" loading="eager" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"></a><div style="padding:10px 12px 12px"><div class="kick"><img src="/img/ptp24-mnenie.png" alt="Знак на ПТП 24 за мнение" width="34" height="34" style="height:28px;width:auto;vertical-align:middle">&nbsp;<img src="/img/ptp24-mnenie.png" alt="Знак на ПТП 24 за мнение" width="34" height="34" style="height:34px;width:auto;vertical-align:middle">&nbsp;<span class="tag g">Мнение</span><span>10 декември 2026</span></div><h3 style="font-size:18px;line-height:1.25;margin:8px 0 6px"><a class="hl" href="/mnenie/nezavisimostta-na-veshtoto-lice">Независимостта на вещото лице – химера в България?</a></h3><p style="font-size:14.5px;margin:0 0 6px">За натиска върху експертите, безразличието на държавата и ролята на медиите. Автор: инж. Владислав Самоходов.</p><p style="margin:0"><a href="/mnenie/nezavisimostta-na-veshtoto-lice"><b>Прочетете мнението →</b></a></p></div></article></div>
  <script>(()=>{const p=document.getElementById('pin');if(p&&Date.now()>Date.parse(p.dataset.until))p.remove()})()</script>
  <article class="lead" id="lead"></article>
  <div id="emisia">
@@ -392,13 +392,13 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 
 
 <section class="wrap court" id="sadebna">
- <div class="feedhd"><div><h2><img src="/img/ptp24-sad.png" alt="" width="41" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Съдебна хроника</h2><p class="lede">Развитие по делата за пътни произшествия – мерки, присъди, обжалвания.</p></div></div>
+ <div class="feedhd"><div><h2><img src="/img/ptp24-sad.png" alt="Знак на ПТП 24 за съдебна хроника" width="41" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Съдебна хроника</h2><p class="lede">Развитие по делата за пътни произшествия – мерки, присъди, обжалвания.</p></div></div>
  <ol class="tl" id="court"></ol>
 </section>
 
 <section class="experts" id="eksperti"><div class="wrap">
  <div>
-  <h2><img src="/img/ptp24-eksperti.png" alt="" width="44" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Експертите разясняват</h2>
+  <h2><img src="/img/ptp24-eksperti.png" alt="Знак на ПТП 24 за експертите" width="44" height="46" style="height:46px;width:auto;vertical-align:middle;border-radius:5px;margin-right:6px">Експертите разясняват</h2>
   <p>Към избрани теми има коментар от експерт – изготвен с помощта на изкуствен интелект и/или от вещо лице автоексперт – какво следва да изследва автотехническата експертиза в подобен случай. Каним вещи лица, автоексперти, пътни полицаи и юристи на интервю за най-обсъжданите произшествия.</p>
   <ul>
    <li>Имал ли е водачът техническа възможност да спре преди мястото на удара и да избегне произшествието?</li>
@@ -406,9 +406,9 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
    <li>Каква скорост е технически безопасна при мъгла и заледена настилка, предвид видимостта и опасната зона?</li>
    <li>Как се определя увредата на превозното средство и кой следва да я заплати?</li>
   </ul>
-  <a href="/mnenie/nezavisimostta-na-veshtoto-lice" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/mnenie/mnenie-glavna.jpg" alt="" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Независимостта на вещото лице – химера в България?</b><span style="display:block;opacity:.85;font-size:15.5px">инж. Владислав Самоходов, вещо лице по автотехнически експертизи – за натиска върху експертите, мълчанието на държавата и ролята на медиите.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете мнението →</span></span></a>
-  <a href="/n/2026-12-15-5b6daec6" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/ilu/33678872.jpg" alt="" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">АНАЛИЗ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Автоекспертите бяха чути: правната комисия подкрепи с 19 гласа „за“ още две години за изпита</b><span style="display:block;opacity:.85;font-size:15.5px">Комисията по правни въпроси е подкрепила на първо гласуване новия двугодишен срок за изпита на вещите лица автоексперти. Предстои гласуване в пленарна зала.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете още →</span></span></a>
-  <a href="/mnenie/edinstvoto-na-veshtite-lica-dava-rezultat" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/mnenie/zakon-npk-glavna.jpg" alt="" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Единството на вещите лица автоексперти в България дава резултат: държавата предприема мерки за тяхната работа, очаква се и да започне да ги защитава</b><span style="display:block;opacity:.85;font-size:15.5px">Внесен е законопроект за изменение на НПК: нов двугодишен срок за изпита на вещите лица автоексперти. Пълен текст, мотиви и етапи.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете още →</span></span></a>
+  <a href="/mnenie/nezavisimostta-na-veshtoto-lice" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/mnenie/mnenie-glavna.jpg" alt="Независимостта на вещото лице – химера в България?" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="Знак на ПТП 24 за мнение" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Независимостта на вещото лице – химера в България?</b><span style="display:block;opacity:.85;font-size:15.5px">инж. Владислав Самоходов, вещо лице по автотехнически експертизи – за натиска върху експертите, мълчанието на държавата и ролята на медиите.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете мнението →</span></span></a>
+  <a href="/n/2026-12-15-5b6daec6" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/ilu/33678872.jpg" alt="Илюстрация: съдийско чукче към новината за срока за изпит на автоекспертите" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="Знак на ПТП 24 за мнение" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">АНАЛИЗ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Автоекспертите бяха чути: правната комисия подкрепи с 19 гласа „за“ още две години за изпита</b><span style="display:block;opacity:.85;font-size:15.5px">Комисията по правни въпроси е подкрепила на първо гласуване новия двугодишен срок за изпита на вещите лица автоексперти. Предстои гласуване в пленарна зала.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете още →</span></span></a>
+  <a href="/mnenie/edinstvoto-na-veshtite-lica-dava-rezultat" style="display:block;margin-top:22px;border:2px solid var(--red);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.04)"><img src="/img/mnenie/zakon-npk-glavna.jpg" alt="Единството на вещите лица автоексперти – законопроект за изменение на НПК" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block"><span style="display:block;padding:14px 16px 16px"><img src="/img/ptp24-mnenie.png" alt="Знак на ПТП 24 за мнение" width="46" height="46" style="height:46px;width:auto;vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:3px"><span class="tag">МНЕНИЕ</span><b style="display:block;font-size:22px;line-height:1.25;margin:10px 0 6px">Единството на вещите лица автоексперти в България дава резултат: държавата предприема мерки за тяхната работа, очаква се и да започне да ги защитава</b><span style="display:block;opacity:.85;font-size:15.5px">Внесен е законопроект за изменение на НПК: нов двугодишен срок за изпита на вещите лица автоексперти. Пълен текст, мотиви и етапи.</span><span style="display:inline-block;margin-top:10px;font-weight:700;color:var(--red)">Прочетете още →</span></span></a>
  </div>
  <div class="rcol">
   <div class="emb" id="emcol"><h3>Експертите в медиите</h3><p>Позиции и интервюта на вещи лица и автоексперти – накратко, по публикации в медиите.</p><div id="emlist"><p class="emnone">Скоро тук – първите материали, подбрани от редакцията.</p></div></div>
@@ -590,7 +590,7 @@ const scene=(n,big)=>`<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid s
 const ico=(n,big)=>`<span class="ico${big?' big':''}" aria-hidden="true"><svg viewBox="34 34 252 126" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="320" height="160" fill="#1d2126"/><rect y="138" width="320" height="22" fill="#2b3036"/>${ICON[n.icon]||ICON.car}</svg></span>`;
 const hd=(n,big,tag)=>`<div class="hd">${ico(n,big)}<div><div class="where">${esc(n.region)}${n.place?` <span>· ${esc(n.place)}</span>`:''}</div><div class="kick">${tag}<span>${fd(n.date)}${n.time?', '+esc(n.time):''}</span>${toll(n)}</div></div></div>`;
 const toll=n=>{const a=[];if(n.killed)a.push(n.killed===1?'1 загинал':`${n.killed} загинали`);if(n.injured)a.push(n.injured===1?'1 ранен':`${n.injured} ранени`);return a.length?`<span class="toll">${a.join(', ')}</span>`:''};
-const hl=n=>`<a class="hl" href="/n/${esc(n.id)}">${esc(n.title)}</a>`; const im=(n,b)=>n.img?`<a href="/n/${esc(n.id)}" class="ilu${b?' b':''}" tabindex="-1" aria-hidden="true"><img src="/img/ilu/${esc(n.img)}${b?'':'-s'}.webp" alt="" loading="${b?'eager':'lazy'}">${n.cr?`<span class="cr">${esc(n.cr)}</span>`:''}</a>`:'';
+const hl=n=>`<a class="hl" href="/n/${esc(n.id)}">${esc(n.title)}</a>`; const im=(n,b)=>n.img?`<a href="/n/${esc(n.id)}" class="ilu${b?' b':''}" tabindex="-1" aria-hidden="true"><img src="/img/ilu/${esc(n.img)}${b?'':'-s'}.webp" alt="Илюстрация: ${esc(n.title)}" loading="${b?'eager':'lazy'}">${n.cr?`<span class="cr">${esc(n.cr)}</span>`:''}</a>`:'';
 const srcs=n=>(n.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="nofollow noopener">${esc(s.name)}</a>`).join(', ');
 let STV={};fetch('/api/stanovishta').then(r=>r.ok?r.json():{}).then(j=>{STV=j||{};if(DATA.items.length)draw()}).catch(()=>{});
 const stBox=n=>(STV[n.id]||[]).map(x=>`<div class="stbox"><b>Становище на участник${x.q?' · '+esc(x.q):''}</b><p>${esc(x.t)}</p><small>${esc(x.n)} · ${fd(x.d.slice(0,10))} · публикувано без изменение; изразява мнението на автора, а не на ПТП 24.</small></div>`).join('');
@@ -654,7 +654,7 @@ function draw(){
  const L=all.find(n=>n.type==='ПТП')||all[0];
  const base=(ARCH&&(LIM_F>20||LIM_C>20))?ARCH.slice().sort((a,b)=>tk(b).localeCompare(tk(a))):all;
  const it=qon()?(ARCH||all).filter(qmatch).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))):base;
- if(L){document.getElementById('lead').innerHTML=`${hd(L,1,`<span class="tag">${esc(L.type)}</span>`)}${im(L,1)}<h1 id="${esc(L.id)}">${hl(L)}</h1><p>${esc(L.summary)}</p>${shareBar(L)}${window.kom?kom(L):''}`}
+ if(L){document.getElementById('lead').innerHTML=`${hd(L,1,`<span class="tag">${esc(L.type)}</span>`)}${im(L,1)}<h2 id="${esc(L.id)}">${hl(L)}</h2><p>${esc(L.summary)}</p>${shareBar(L)}${window.kom?kom(L):''}`}
  const T=all.slice(0,15);document.getElementById('tkr').innerHTML=(T.concat(T)).map(n=>`<a href="#${esc(n.id)}">${esc(n.region)}: ${esc(n.title)}</a>`).join('');
  requestAnimationFrame(tkSpeed);
  const cnt={},pr=perRange(),pool=qon()?it:Object.values(Object.fromEntries(TX.concat(all).map(n=>[n.id,n])));pool.filter(n=>n.type==='ПТП'&&(qon()||inPer(n,pr))).forEach(n=>cnt[n.region]=(cnt[n.region]||0)+1);
