@@ -10,7 +10,7 @@ STATIC = {'index.html': '/', 'arhiv.html': '/arhiv',
 
 def url(f):
     if f in STATIC: return SITE + STATIC[f]
-    for d in ('n/', 'oblast/', 'mesec/'):
+    for d in ('n/', 'oblast/', 'mesec/', 'mnenie/'):
         if f.startswith(d) and f.endswith('.html') and '/' not in f[len(d):]: return SITE + '/' + f[:-5]
     return None
 
