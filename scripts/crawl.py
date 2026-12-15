@@ -1168,6 +1168,11 @@ def main():
         new = [c.get('key') or norm(c['title']) for c in cands if not c.get('od')] + od_done
         data['seen'] = (data.get('seen', []) + [x for x in new if x not in SEEN])[-2000:]
 
+    if not ONLY_OD:                       # законопроекти в Народното събрание (scripts/zakonoproekti.py) – ново развитие → новина
+        try:
+            import zakonoproekti; added += zakonoproekti.check(items, NOW)
+        except Exception as e:
+            log('законопроекти', e)
     if TOKEN and ENRICH_N:
         try:
             enrich(items)

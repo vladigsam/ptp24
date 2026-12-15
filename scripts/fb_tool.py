@@ -144,6 +144,14 @@ def main():
         if str(i.get('img') or '').startswith('c'):
             import ilu; i['cr'] = ilu.credit(i['img'])
         print('публикувано:', iid, fb.post(i))
+    elif mode.startswith('custom:'):
+        # еднократна ръчна публикация (мнение, документ): scripts/fb_custom/<име>.json с img, link, message
+        c = json.load(open(os.path.join(ROOT, 'scripts', 'fb_custom', mode.split(':', 1)[1].strip() + '.json'), encoding='utf-8'))
+        try:
+            print('публикувано (снимка):', fb._api('photos', {'url': fb.SITE + c['img'], 'caption': c['message']}))
+        except urllib.error.HTTPError as e:
+            print('снимка – грешка', e.code, e.read().decode('utf-8', 'ignore')[:300], '→ публикувам като линк')
+            print('публикувано (линк):', fb._api('feed', {'message': c['message'], 'link': fb.SITE + c['link']}))
     elif mode in ('plan', 'fix'):
         todo = news_posts()
         print('публикации на новини:', len(todo))
@@ -165,7 +173,7 @@ def main():
                     print('грешка', p['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
             print('пуснати отново:', n, 'от', len(todo))
     else:
-        sys.exit('режим: about | videos | reels | plan | fix | post1:<id>')
+        sys.exit('режим: about | videos | reels | plan | fix | post1:<id> | custom:<име>')
 
 if __name__ == '__main__':
     main()
