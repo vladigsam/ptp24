@@ -52,6 +52,14 @@ OD_BUDGET = float(os.environ.get('OD_BUDGET') or 4.0)   # таван в $ за �
 if RESCAN: MAX_OD, PER_OD = 1500, 12 * OD_DAYS
 SPENT = [0.0]
 
+def cost(us):
+    """Цена на една заявка в $ – Claude Sonnet 5.5 (за 1 млн. токена): вход 2, изход 10, кеш 5 мин 2.50, кеш 1 ч 4, четене от кеш 0.10; търсене 0.01."""
+    us = us or {}
+    w = us.get('cache_creation_input_tokens') or 0
+    w1 = (us.get('cache_creation') or {}).get('ephemeral_1h_input_tokens') or 0
+    return ((us.get('input_tokens') or 0) * 2 + (w - w1) * 2.5 + w1 * 4 + (us.get('cache_read_input_tokens') or 0) * 0.1
+            + (us.get('output_tokens') or 0) * 10) / 1e6 + 0.01 * ((us.get('server_tool_use') or {}).get('web_search_requests') or 0)
+
 # ---------- щадящ режим към mvr.bg: всяка ОДМВР – по графика на нейния бюлетин (виж _gap), до 8 на пускане ----------
 import threading, time, atexit
 MVR_STAMP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'novini', 'mvr_last.json')
@@ -527,7 +535,7 @@ def ask_text(system, user, max_tokens):
     with urllib.request.urlopen(req, timeout=180) as r:
         res = json.load(r)
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6
+    SPENT[0] += cost(us)
     return ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
 
 def ensure_style(lst):
@@ -547,7 +555,7 @@ def call_claude(cands, published):
     refresh_token()
     body = {
         'model': MODEL, 'max_tokens': 24000,
-        'system': [{'type': 'text', 'text': SYSTEM + '\n\n' + EXPERT_STYLE, 'cache_control': {'type': 'ephemeral'}}],   # кеш – по-евтино за следващите пакети
+        'system': [{'type': 'text', 'text': SYSTEM + '\n\n' + EXPERT_STYLE, 'cache_control': {'type': 'ephemeral', 'ttl': '1h'}}],   # кеш за 1 час (проверките са на 15 мин; всяко ползване го подновява)
         'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 3}],
         'messages': [{'role': 'user', 'content':
             f'Днес е {NOW:%Y-%m-%d %H:%M} (София).\n\nНови заглавия:\n' +
@@ -569,8 +577,7 @@ def call_claude(cands, published):
     m = re.search(r'\[.*\]', text, re.S)
     log('usage', res.get('usage'))
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('cache_creation_input_tokens', 0) * 3.75 + us.get('cache_read_input_tokens', 0) * 0.3
-                 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)   # приблизително (Sonnet + търсене)
+    SPENT[0] += cost(us)
     return json.loads(m.group(0)) if m else []
 
 ENRICH_N = int(os.environ.get('ENRICH_N') or 0)   # 0 = старите новини не се допълват (по желание на редакцията)
@@ -677,7 +684,7 @@ def enrich(items):
     with urllib.request.urlopen(req, timeout=600) as r:
         res = json.load(r)
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6
+    SPENT[0] += cost(us)
     text = ''.join(x.get('text', '') for x in res.get('content', []) if x.get('type') == 'text')
     m = re.search(r'\{.*\}', text, re.S)
     got = json.loads(m.group(0)) if m else {}
@@ -756,7 +763,7 @@ def expert_replies(data, items):
     with urllib.request.urlopen(req, timeout=120) as r:
         res = json.load(r)
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6
+    SPENT[0] += cost(us)
     text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
     m = re.search(r'\[.*\]', text, re.S)
     out = json.loads(m.group(0)) if m else []
@@ -798,7 +805,7 @@ def ytd(prev):
     with urllib.request.urlopen(req, timeout=180) as r:
         res = json.load(r)
     us = res.get('usage') or {}
-    SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)
+    SPENT[0] += cost(us)
     text = ''.join(b.get('text', '') for b in res.get('content', []) if b.get('type') == 'text')
     m = re.search(r'\{.*\}', text, re.S)
     if not m:
@@ -992,7 +999,7 @@ def eksperti_search():
         with urllib.request.urlopen(req, timeout=600) as r:
             rr = json.load(r)
         us = rr.get('usage') or {}
-        SPENT[0] += (us.get('input_tokens', 0) * 3 + us.get('output_tokens', 0) * 15) / 1e6 + 0.01 * (us.get('server_tool_use') or {}).get('web_search_requests', 0)
+        SPENT[0] += cost(us)
         txt = ''.join(b.get('text', '') for b in rr.get('content', []) if b.get('type') == 'text')
         m = re.search(r'\[.*\]', txt, re.S)
         for o in (json.loads(m.group(0)) if m else [])[:3]:
@@ -1038,6 +1045,9 @@ def chernovi(items):
     return len(res)
 
 def main():
+    # 00:00–06:59 българско време – без обхождане (решение 15.12.2026): почти нищо ново, а указанията се плащат наново. Ръчните пускания (full/od/пре-четене) работят.
+    if not os.environ.get('ONLY_OD') and not RESCAN and not (os.environ.get('OD_UNITS') or '').strip() and dt.datetime.now(ZoneInfo('Europe/Sofia')).hour < 7:
+        log('нощ – без обхождане до 7 ч.'); return
     data = json.load(open(NEWS, encoding='utf-8'))
     items = [i for i in data.get('items', []) if i['id'] not in DROP]
     log('режим', 'само ОДМВР (бърза проверка)' if ONLY_OD else 'пълно обхождане', '· ОДМВР в това пускане:', ', '.join(SEL) or 'няма (всички са проверени през последния час)')
