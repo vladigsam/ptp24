@@ -38,6 +38,9 @@ LISTS = {   # списъци в API → вид на етапа
     'trans_list': 'Преразпределяне на законопроекта',
 }
 
+# Отделна новина излиза само при тези етапи; всичко останало (доклади, становища, стенограми…) влиза само в таблицата „Етапи“.
+VAZHNI = ('activity', 'final', 'dv', 'veto', 'withdrawn')
+
 def log(*a): print('законопроекти:', *a, file=sys.stderr, flush=True)
 
 def fetch(bid):
@@ -100,7 +103,7 @@ def add_rows(page, new):
     if m: t = t[:m.start()] + rows + t[m.start():]
     else: t = t.replace('</tbody></table>', rows + '</tbody></table>', 1)
     upd = dt.datetime.now(TZ).strftime('%d.%m.%Y %H:%M')
-    t = re.sub(r'Етапите се обновяват при всяко ново развитие\.(?: Последна проверка с промяна: [^.]*\.)?',
+    t = re.sub(r'Етапите се обновяват при всяко ново развитие\.(?: Последна проверка с промяна: [^<]*? ч\.(?=\s|$))?',
                f'Етапите се обновяват при всяко ново развитие. Последна проверка с промяна: {upd} ч.', t, 1)
     open(p, 'w', encoding='utf-8').write(t)
 
@@ -109,7 +112,7 @@ def news_item(bid, w, new, now):
     labels = '; '.join(dict.fromkeys(l for _, _, l, _, _ in new))
     first = new[-1]
     title = f'{w["kratko"]}: ново развитие в Народното събрание – {labels[0].lower() + labels[1:]}'[:180]
-    lines = [f'{label}{(" (" + bg(d_) + ")") if d_ else ""}{(": " + txt) if txt else ""}.' for _, d_, label, txt, _ in new]
+    lines = [f'{label}{(" (" + bg(d_) + ")") if d_ else ""}{(": " + txt.rstrip(" .")) if txt else ""}.' for _, d_, label, txt, _ in new]
     summary = (f'В Народното събрание има ново развитие по {w["ime"]}: {first[2].lower()}'
                f'{(" на " + bg(first[1])) if first[1] else ""}. Пълният текст и всички етапи – на страницата на законопроекта.')
     text = '\n\n'.join([f'По данните в сайта на Народното събрание по {w["ime"]} (вх. № 52-654-01-183) има ново развитие:'] + lines +
@@ -119,7 +122,7 @@ def news_item(bid, w, new, now):
     return {'date': day, 'time': now.strftime('%H:%M'), 'region': 'София (столица)', 'place': 'София, Народно събрание',
             'type': 'Анализ', 'title': title, 'summary': summary, 'expert': '', 'case': labels[:200], 'icon': 'gavel',
             'killed': 0, 'injured': 0, 'sources': [{'name': 'Народно събрание', 'url': PAGE_NS.format(bid)}],
-            'id': f'{day}-{hid}', 'text': text, 'sx': 1, 'added': now.isoformat(timespec='seconds'), 'zak': bid}
+            'id': f'{day}-{hid}', 'text': text, 'sx': 1, 'scene': ['court'], 'added': now.isoformat(timespec='seconds'), 'zak': bid}
 
 def check(items, now=None):
     """Проверява законопроектите; връща броя публикувани новини (добавени в items)."""
@@ -145,9 +148,11 @@ def check(items, now=None):
         new.sort(key=lambda e: e[1] or '9999')
         try: add_rows(w['page'], new)
         except Exception as e: log(bid, 'таблица', e)
-        it = news_item(bid, w, new, now)
-        if it['id'] not in {i['id'] for i in items}:
-            items.append(it); pub += 1
+        vazhni = [e for e in new if e[0].split(':')[0] in VAZHNI]
+        if vazhni:
+            it = news_item(bid, w, vazhni, now)
+            if it['id'] not in {i['id'] for i in items}:
+                items.append(it); pub += 1
         s['seen'] = list(seen | {k for k, *_ in new})
         s.setdefault('log', []).append({'t': now.isoformat(timespec='seconds'), 'new': [[e[1], e[2], e[3]] for e in new]})
         log(bid, 'ново развитие:', '; '.join(e[2] for e in new))
