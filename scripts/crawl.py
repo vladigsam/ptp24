@@ -116,6 +116,9 @@ def get(url, timeout=25):
             w = MVR_PAUSE - (time.time() - _MVR_T[0])
             if w > 0: time.sleep(w)
             _MVR_T[0] = time.time(); MVR_USED[0] = True
+    if 'bta.bg' in url:                                   # БТА – най-много 1 заявка на пускане, само в разрешения прозорец
+        if not BTA_OK or BTA_USED[0]: raise RuntimeError('bta.bg – само 1 заявка на час (08:00–20:00 ч.)')
+        BTA_USED[0] = True
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode('utf-8', 'replace')
@@ -269,9 +272,10 @@ def prb_candidates(seen):
 
 # ---------- БТА „Официални съобщения“ – съдилища, АПИ, ЦСМП, пожарна, общини (пълен текст в RSS) ----------
 BTA_OF = 'https://www.bta.bg/bg/news/bulgaria/oficial-messages/rss'
-# БТА ограничава честите заявки: само една заявка на половин час – при пусканията в :23 и :53
-_M = dt.datetime.now(ZoneInfo('Europe/Sofia')).minute
-BTA_OK = 20 <= _M < 30 or 50 <= _M < 60
+# БТА ограничава честите заявки: най-много една заявка на час – само при пълното пускане в :23, от 08:00 до 20:00 ч.
+_LT = dt.datetime.now(ZoneInfo('Europe/Sofia'))
+BTA_OK = 20 <= _LT.minute < 30 and 8 <= _LT.hour < 20
+BTA_USED = [False]
 SKIP_OF = re.compile(r'^\s*(Прокуратура|ОДМВР|СДВР|МВР\b)', re.I)    # тях вече ги взимаме от prb.bg и mvr.bg
 
 def rss_items(url):
