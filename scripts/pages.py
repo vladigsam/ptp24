@@ -147,7 +147,7 @@ ORG = {'@type': 'NewsMediaOrganization', '@id': SITE + '/#org', 'name': 'ПТП 
        'publishingPrinciples': SITE + '/za-nas#politika', 'correctionsPolicy': SITE + '/za-nas#korekcii', 'ethicsPolicy': SITE + '/za-nas#politika'}
 
 def avtor_page():
-    mn = ''.join(f'<li><a href="{e(pth)}">{e(t)}</a> <span style="color:var(--mut)">· мнение, {e(date_bg(w[:10]))}</span></li>' for pth, w, t in MNENIA)
+    mn = ''.join(f'<li><a href="{e(pth)}">{e(t)}</a> <span style="color:var(--mut)">· мнение, {e(date_bg(w[:10]))}</span></li>' for pth, w, t in MNENIA if pth not in MNENIA_ANON)
     body = (f'<div class="crumb"><a href="/">Начало</a> › <a href="/#eksperti">Експертите разясняват</a> › Автор</div>'
             '<h1>инж. Владислав Самоходов</h1>'
             '<p class="lead"><b>Вещо лице по автотехнически експертизи от 2010 г.</b> Изготвя съдебни автотехнически експертизи '
@@ -171,6 +171,7 @@ def avtor_page():
                 'инж. Владислав Самоходов – вещо лице по автотехнически експертизи от 2010 г., ТУ – София, филиал Пловдив. Автор на мненията, анализите и видео наръчниците в ПТП 24.',
                 AVTOR_PATH, body, ld)
 
+MNENIA_ANON = {'/mnenie/edinstvoto-na-veshtite-lica-dava-rezultat'}   # мнения „на нашия експерт“ – без името на автора (не се показват в страницата на автора)
 MNENIA = [('/mnenie/edinstvoto-na-veshtite-lica-dava-rezultat', '2026-12-15T12:00:00+02:00', 'Единството на вещите лица автоексперти в България дава резултат: държавата предприема мерки за тяхната работа, очаква се и да започне да ги защитава'),
           ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-10T23:00:00+02:00', 'Независимостта на вещото лице – химера в България?')]
 
