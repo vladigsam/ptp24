@@ -33,7 +33,7 @@ NEWS_RX = [
     ('pedestrian', r'пешеход|пресичал|пресичащ|на тротоар|блъсна (?:жена|мъж|дете|момче|момиче|възрастн)|прегази|удар(?:ена|ен)? (?:от|с) (?:кола|автомобил)|блъснат\w*(?: на| от)'),
     ('crossing', r'пешеходна пътека|на пътеката|зебра'),
     ('bicycle', r'велосипед|колоездач|колело'),
-    ('moto', r'мотоциклет|\bмотор(?!н)|моторист|мотопед|скутер|\bATV\b|\bАТВ\b'),
+    ('moto', r'мотоциклет|\bмотор(?:а|ът|и|ите)?\b|моторист|мотопед|скутер|\bATV\b|\bАТВ\b'),
     ('scooter', r'тротинетк'),
     ('truck', r'камион|\bтир\b|\bтир-|товарен автомобил|товарни|цистерн|влекач|ремарке|самосвал'),
     ('bus', r'автобус|тролейбус|трамвай|маршрутк|\bбус\b'),
@@ -55,12 +55,14 @@ NEWS_RX = [
     ('ambulance', r'линейк|спешна помощ|болниц|УМБАЛ|пострада|ранен|травми'),
     ('police', r'полиц|ОДМВР|МВР|пътна полиция|катаджи'),
 ]
+# влак / железопътен прелез – търси се само в заглавието, резюмето и мястото
+TRAIN_RX = r'\bвлак(?:а|ът|ове|овете)?\b|локомотив|железопътен прелез|железопътния прелез|\bж\.?\s?п\.? прелез|\bдрезин|\bмотриса'
 # признаци, които една снимка не бива да носи, ако ги няма в новината
 STRICT = {'pedestrian', 'crossing', 'bicycle', 'crashbike', 'moto', 'scooter', 'truck', 'bus', 'snow', 'fog', 'rain',
-          'fire', 'alcohol', 'drugs', 'court', 'arrest', 'rollover', 'night', 'tyre', 'works', 'jam', 'tow', 'highway'}
+          'fire', 'alcohol', 'drugs', 'court', 'arrest', 'rollover', 'night', 'tyre', 'works', 'jam', 'tow', 'highway', 'train'}
 # тежест на съвпадението: събитието тежи повече от обстановката
 W = {'rollover': 7, 'offroad': 5, 'pole_tree': 5, 'fire': 6, 'pedestrian': 9, 'crossing': 4, 'bicycle': 9, 'crashbike': 3,
-     'moto': 9, 'scooter': 9, 'truck': 5, 'bus': 5, 'alcohol': 6, 'drugs': 6, 'court': 7, 'arrest': 3, 'rescue': 4,
+     'train': 20, 'moto': 9, 'scooter': 9, 'truck': 5, 'bus': 5, 'alcohol': 6, 'drugs': 6, 'court': 7, 'arrest': 3, 'rescue': 4,
      'crash_front': 4, 'crash_rear': 3, 'crash_side': 3, 'tyre': 6, 'snow': 4, 'fog': 4, 'rain': 3, 'works': 4, 'jam': 4,
      'tow': 3, 'night': 2, 'highway': 2, 'city': 1, 'ambulance': 3, 'police': 2, 'skid': 5, 'tape': 1, 'damage': 1, 'speed': 2,
      'camera': 2, 'check': 1}
@@ -82,6 +84,12 @@ def features(item):
     for t, rx in NEWS_RX:
         if re.search(rx, txt, re.I):
             f.add(t)
+    head = ' '.join(str(item.get(k) or '') for k in ('title', 'summary', 'place'))
+    if re.search(TRAIN_RX, head, re.I) and not re.search(r'трамва', head, re.I):
+        f.add('train')                 # „моторен влекач“, „превоз с автобуси“ в новина за влак не са повод за снимка на мотоциклет, камион или автобус
+        for t in ('moto', 'truck', 'bus', 'bicycle', 'highway'):
+            if t in f and not re.search(dict(NEWS_RX)[t], item.get('title') or '', re.I):
+                f.discard(t)
     if item.get('type') == 'Съдебна хроника':
         f.add('court')
     elif item.get('type') == 'ПТП':
@@ -102,6 +110,8 @@ def score(pid, f, item):
     t = set(TAGS.get(str(pid), []))
     if not t or 'misc' in t:
         return -99
+    if 'train' in t and 'train' not in f:
+        return -50                                     # снимка с влак/прелез – само за новина с влак
     s = sum(W.get(x, 1) for x in t & f)
     s -= sum(3 for x in (t & STRICT) - f)             # снимка с признак, който новината няма
     if 'firetruck' in t and not f & {'fire', 'rescue'}:
@@ -175,6 +185,7 @@ def assign(items, last=8):
     """Снимка за всяка новина (от най-новата към най-старата); последните `last` избрани не се повтарят."""
     recent = []
     for i in sorted(items, key=lambda i: (i.get('date', ''), i.get('time', '')), reverse=True):
+        if i.get('type') == 'ПТП' and 'train' in features(i): i['icon'] = 'train'
         p = pick(i, used=set(recent[-last:]))
         if p:
             i['img'] = p; recent.append(p)

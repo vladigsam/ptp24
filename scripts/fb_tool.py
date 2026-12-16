@@ -144,6 +144,15 @@ def main():
         if str(i.get('img') or '').startswith('c'):
             import ilu; i['cr'] = ilu.credit(i['img'])
         print('публикувано:', iid, fb.post(i))
+    elif mode.startswith('repost:'):
+        # една новина с грешна снимка: старата публикация се трие и се пуска отново със снимката от сайта
+        import ilu
+        iid = mode.split(':', 1)[1].strip(); i = items_all()[iid]
+        old = [p for p in posts() if f'ptp24.eu/n/{iid}' in (p.get('message') or '')]
+        if not old or not ilu.live(i.get('img')): sys.exit('няма публикация или снимката не е готова')
+        i['cr'] = ilu.credit(i['img']) if str(i['img']).startswith('c') else ''
+        for p in old: call(f'https://graph.facebook.com/{fb.VER}/{p["id"]}', {}, method='DELETE'); print('изтрит', p['id'])
+        print('публикувано:', iid, i['img'], fb.post(i))
     elif mode.startswith('custom:'):
         # еднократна ръчна публикация (мнение, документ): scripts/fb_custom/<име>.json с img, link, message
         c = json.load(open(os.path.join(ROOT, 'scripts', 'fb_custom', mode.split(':', 1)[1].strip() + '.json'), encoding='utf-8'))
