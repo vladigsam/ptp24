@@ -18,6 +18,21 @@ def _cthumb(u):
     m = re.match(r'(https://upload\.wikimedia\.org/wikipedia/commons)/(\w/\w\w)/(.+)$', u)
     return f'{m[1]}/thumb/{m[2]}/{m[3]}/1280px-{m[3]}' if m else u
 
+def wide(pid, url, im=None):
+    """<id>-g.jpg – 1200x675 (16:9) за Google Discover/Новини (og:image и schema.org); за Facebook остава <id>.jpg 1200x630."""
+    out = os.path.join(D, pid + '-g.jpg')
+    if os.path.exists(out): return False
+    if im is None:
+        im = Image.open(os.path.join(D, pid + '.webp')).convert('RGB')
+        if im.width < 1200 or im.height < 675:      # висока или много широка снимка – от оригинала, за да не се разтяга
+            try:
+                big = ImageOps.exif_transpose(Image.open(io.BytesIO(get(url.replace('w=1600', 'w=2400'))))).convert('RGB')
+                if big.width * big.height > im.width * im.height: im = big
+                time.sleep(1.5 if pid.startswith('c') else 0.3)
+            except Exception as e: print('16:9 – от запазената снимка', pid, e)
+    ImageOps.fit(im, (1200, 675), Image.LANCZOS).save(out, 'JPEG', quality=80, optimize=True, progressive=True)
+    return True
+
 def main():
     global US
     try: US = json.load(open(os.path.join(D, 'unsplash.json'), encoding='utf-8'))
@@ -37,11 +52,11 @@ def main():
     for c, ids in cats.items():
         ok_cats[c] = []
         for pid in ids:
-            fn = os.path.join(D, pid + '.webp')
+            fn = os.path.join(D, pid + '.webp'); im = None
+            url = (_cthumb(CM.get(pid, {}).get('url')) if pid.startswith('c') else f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
+                   else f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')
             if not os.path.exists(fn):
                 try:
-                    url = (_cthumb(CM[pid]['url']) if pid.startswith('c') else f'https://images.unsplash.com/photo-{pid[1:]}?fm=jpg&q=80&w=1600' if pid.startswith('u')
-                           else f'https://images.pexels.com/photos/{pid}/pexels-photo-{pid}.jpeg?auto=compress&cs=tinysrgb&w=1600')
                     im = Image.open(io.BytesIO(get(url)))
                     im = ImageOps.exif_transpose(im).convert('RGB')
                     a = im.copy(); a.thumbnail((1200, 1200)); a.save(fn, 'WEBP', quality=72, method=6)
@@ -50,6 +65,8 @@ def main():
                     time.sleep(1.5 if pid.startswith('c') else 0.3)
                 except Exception as e:
                     print('грешка', pid, e); continue
+            try: wide(pid, url, im)
+            except Exception as e: print('грешка 16:9', pid, e)
             if pid.startswith('c'):
                 cm = CM.get(pid, {})
                 meta.setdefault(pid, {'u': cm.get('page'), 'a': cm.get('a'), 'l': cm.get('l'), 'lu': cm.get('lu'), 'd': time.strftime('%Y-%m-%d')})
@@ -65,7 +82,7 @@ def main():
     # почистване: файловете на снимки, махнати от list.txt, и временните кандидати за преглед
     n = 0
     for f in os.listdir(D):
-        m = re.fullmatch(r'(.+?)(-s)?\.(webp|jpg)', f)
+        m = re.fullmatch(r'(.+?)(-s|-g)?\.(webp|jpg)', f)
         if m and m[1] not in live:
             os.remove(os.path.join(D, f)); n += 1
     shutil.rmtree(os.path.join(D, 'review'), ignore_errors=True)

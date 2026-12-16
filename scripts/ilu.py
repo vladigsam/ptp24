@@ -1,5 +1,5 @@
 """ПТП 24 – илюстративни снимки (свободни, от Pexels) за новините.
-Библиотеката е в img/ilu/: <id>.webp (1200 px), <id>-s.webp (480 px), <id>.jpg (1200x630 за Facebook) и manifest.json.
+Библиотеката е в img/ilu/: <id>.webp (1200 px), <id>-s.webp (480 px), <id>.jpg (1200x630 за Facebook), <id>-g.jpg (1200x675, 16:9 за Google) и manifest.json.
 img/ilu/tags.json описва какво показва всяка снимка (преобърнат автомобил, пешеходна пътека, нощ, сняг, съд и т.н.).
 Изборът: от новината се извличат признаци (полето „scene“ от преразказа + ключови думи в текста) и се взема снимката
 с най-много съвпадения; снимки с признак, който го няма в новината (напр. сняг, нощ, пешеходец), се избягват.
@@ -110,7 +110,7 @@ def score(pid, f, item):
     t = set(TAGS.get(str(pid), []))
     if not t or 'misc' in t:
         return -99
-    if 'train' in t and 'train' not in f:
+    if (t & {'train', 'parliament'}) - f:              # 'parliament' – само с ръчно закачане (pin.json)
         return -50                                     # снимка с влак/прелез – само за новина с влак
     s = sum(W.get(x, 1) for x in t & f)
     s -= sum(3 for x in (t & STRICT) - f)             # снимка с признак, който новината няма

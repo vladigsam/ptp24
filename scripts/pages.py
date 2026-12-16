@@ -86,13 +86,19 @@ def cur_nav(path):
 ROBOTS = '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">'
 
 
+def og_img(pid):
+    """(адрес, ширина, височина) на снимката за Google – 16:9, ако я има; иначе вариантът 1200x630."""
+    if not pid: return f'{SITE}/og.png', 1200, 630
+    if os.path.exists(os.path.join(ROOT, 'img', 'ilu', pid + '-g.jpg')): return f'{SITE}/img/ilu/{pid}-g.jpg', 1200, 675
+    return f'{SITE}/img/ilu/{pid}.jpg', 1200, 630
+
 def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots='', og=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ''
     return (f'<!DOCTYPE html>\n<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc[:300])}"><link rel="canonical" href="{SITE}{path}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="ПТП 24"><meta property="og:title" content="{e(title)}">'
             f'<meta property="og:description" content="{e(desc[:300])}"><meta property="og:url" content="{SITE}{path}">'
-            f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="{675 if og and og.endswith("-g.jpg") else 630}">'
             f'<meta name="twitter:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
             f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=4">{robots or ROBOTS}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
@@ -209,7 +215,7 @@ def news_page(i):
             f'<article><div class="kick" style="margin-top:14px">{CI.get(i["type"], "")}<span class="tag{"" if i["type"] == "ПТП" else " g"}">{e(i["type"])}</span>'
             f'<span>{e(i["region"])} · {e(date_bg(i["date"]))} {e(i.get("time", ""))}</span>{toll(i)}</div>'
             f'<h1>{e(i["title"])}</h1>' + (f'<p class="kick">{e(i["place"])}</p>' if i.get('place') else '') +
-            (f'<figure class="ilu"><img src="{ilu.src(pid)}" alt="" width="1200" height="800" loading="eager"><figcaption>{ilu.credit_html(pid)}</figcaption></figure>' if pid else '') +
+            (f'<figure class="ilu"><img src="{ilu.src(pid)}" alt="Илюстрация: {e(i["title"])}" width="1200" height="800" loading="eager"><figcaption>{ilu.credit_html(pid)}</figcaption></figure>' if pid else '') +
             (''.join(f'<p>{e(x)}</p>' for x in re.split(r'\n\s*\n', i['text']) if x.strip()) if i.get('text') else f'<p class="lead">{e(i["summary"])}</p>') +
             (f'<div class="box"><b>Етап на делото</b>{e(i["case"])}</div>' if i.get('case') else '') +
             '<h2>Коментари</h2>' + f'<div id="kl" data-id="{e(i["id"])}"></div>' +
@@ -224,12 +230,12 @@ def news_page(i):
             '.fbf a{display:inline-block;background:#1877f2;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;text-decoration:none;margin-top:6px}.etk{margin-top:18px}.etk a{display:inline-block;font-size:12px;color:#5f6368;border:1px solid #e3e5e8;border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;text-decoration:none}.izt{font-size:11px;color:#d3d6da;margin-top:28px}.izt a{color:#d3d6da;text-decoration:none}</style>')
     ld = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': i['title'][:110], 'description': i['summary'][:300],
           'datePublished': iso_bg(i), 'dateModified': (i.get('added') or iso_bg(i)),
-          'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [{'@type': 'ImageObject', 'url': f'{SITE}/img/ilu/{pid}.jpg' if pid else f'{SITE}/og.png', 'width': 1200, 'height': 630}], 'inLanguage': 'bg',
+          'mainEntityOfPage': f'{SITE}/n/{i["id"]}', 'image': [dict(zip(('@type', 'url', 'width', 'height'), ('ImageObject',) + og_img(pid)))], 'inLanguage': 'bg',
           'keywords': ', '.join(kw.words(i)),
           'contentLocation': {'@type': 'Place', 'name': (i.get('place') or i['region']) + ('' if i['region'] == 'Чужбина' else ', България')},
           'author': {'@type': 'Organization', 'name': 'Редакция ПТП 24', 'url': SITE + '/za-nas'},
           'publisher': ORG}
-    return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, extra_head=f'<meta name="keywords" content="{e(", ".join(kw.words(i)))}">', og=f'{SITE}/img/ilu/{pid}.jpg' if pid else None)
+    return page(f'{i["title"]} – ПТП 24', i['summary'], f'/n/{i["id"]}', body, ld, extra_head=f'<meta name="keywords" content="{e(", ".join(kw.words(i)))}">', og=og_img(pid)[0])
 
 def rss(title, link, items):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>', f'<title>{e(title)}</title><link>{e(link)}</link>',

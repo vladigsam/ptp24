@@ -18,6 +18,8 @@ def main():
     base = os.environ.get('GITHUB_SHA') or 'HEAD~1'
     r = subprocess.run(['git', 'diff', '--name-only', base, 'HEAD'], capture_output=True, text=True)
     urls = sorted({u for u in map(url, r.stdout.split()) if u})
+    nov = [u for u in urls if '/n/' in u]
+    if len(nov) > 200: urls = [u for u in urls if '/n/' not in u] + nov[-100:]     # масова промяна на шаблона – не засипваме търсачките
     if not urls: print('IndexNow: няма нови страници'); return
     time.sleep(int(os.environ.get('INDEXNOW_WAIT', '90')))     # Cloudflare Pages публикува след push
     body = json.dumps({'host': HOST, 'key': KEY, 'keyLocation': f'{SITE}/{KEY}.txt', 'urlList': urls[:10000]}).encode()
