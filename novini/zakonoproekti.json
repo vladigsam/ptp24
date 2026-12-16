@@ -1,13 +1,13 @@
 {
  "167687": {
   "seen": [
-   "standp_list:52cadc42eb34",
-   "order:150bf3d67b5a",
-   "steno_com:7b7fa0ecf841",
+   "stan_list:d4dcea57761f",
    "activity:5db58ec920fe",
-   "stan_list:d4dcea57761f"
+   "steno_com:7b7fa0ecf841",
+   "standp_list:52cadc42eb34",
+   "order:150bf3d67b5a"
   ],
-  "checked": "2026-12-16T19:15:36+02:00",
+  "checked": "2026-12-16T19:23:18+02:00",
   "log": [
    {
     "t": "2026-12-15T15:23:23+02:00",
