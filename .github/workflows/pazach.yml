@@ -1,0 +1,36 @@
+name: ptp24-pazach
+# Само гледа дали новините излизат, дали роботът и формата за сигнали работят. Имейл има само при проблем. Нищо не записва в сайта.
+on:
+  workflow_run:
+    workflows: [ptp24-crawl]
+    types: [completed]
+  schedule:
+    - cron: '41 4-21 * * *'      # и веднъж на час сам – ако роботът изобщо не тръгне
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: 'прати пробно известие'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency:
+  group: pazach-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  pazach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          EVENT: ${{ github.event_name }}
+          PROBA: ${{ inputs.proba }}
+        run: python3 scripts/pazach.py
