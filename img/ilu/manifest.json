@@ -385,7 +385,8 @@
 "c195317060",
 "c81557687",
 "c58022478",
-"c192927084"
+"c192927084",
+"c59504900"
 ]
 },
 "meta": {
@@ -2200,6 +2201,13 @@
 "a": "NutzerAusBerlin",
 "l": "CC0",
 "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"d": "2026-12-16"
+},
+"c59504900": {
+"u": "https://commons.wikimedia.org/wiki/File:Sofia_winter_(National_Assembly)_-_panoramio.jpg",
+"a": "Nikolai Karaneschev",
+"l": "CC BY 3.0",
+"lu": "https://creativecommons.org/licenses/by/3.0",
 "d": "2026-12-16"
 }
 }
