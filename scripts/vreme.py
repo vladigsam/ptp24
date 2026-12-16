@@ -22,11 +22,14 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)'
 
 def log(*a): print(*a, file=sys.stderr, flush=True)
 
+MAX_SEC = int(os.environ.get('VREME_MAX_SEC') or 180)   # най-много толкова секунди на пускане – времето е второстепенно спрямо новините
+END = [float('inf')]
+
 def _get(params):
     url = API + '?' + urllib.parse.urlencode(params)
     for k in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf-8', 'ignore')[:200]
@@ -34,8 +37,10 @@ def _get(params):
             if e.code == 429: raise RuntimeError('лимит на Open-Meteo')     # дневен/часов лимит – спираме до следващото пускане
             time.sleep(5 * (k + 1))
         except Exception as e:
-            log('Open-Meteo', k, e); time.sleep(5 * (k + 1))
-    raise RuntimeError('Open-Meteo не отговаря')
+            log('Open-Meteo', k, e)
+            if k or time.time() > END[0]: break               # втори неуспех – спираме; новините не бива да чакат времето
+            time.sleep(3)
+    raise RuntimeError('Open-Meteo не отговаря – продължава в следващото пускане')
 
 def load(y):
     p = os.path.join(OUT, f'vreme-{y}.json')
@@ -89,6 +94,7 @@ def update(budget=None):
     log('време: нови (напред)', len(fwd), '· назад', len(keys) - len(fwd), '· остатък за деня', DAY_CAP - used)
     if not keys:
         log('време: резервът за новите ПТП е запазен – попълването назад продължава след 02:00 ч.'); return 0
+    END[0] = time.time() + MAX_SEC
     by_blk = {}
     for k in keys: by_blk.setdefault(k[0], []).append(k)
     done, sent = 0, 0
@@ -97,6 +103,7 @@ def update(budget=None):
             s = EPOCH + dt.timedelta(days=blk * BLOCK)
             e = min(s + dt.timedelta(days=BLOCK - 1), now)
             for i in range(0, len(ks), PER_REQ):
+                if time.time() > END[0]: raise RuntimeError(f'достигнати {MAX_SEC} сек. за това пускане – продължава в следващото')
                 part = ks[i:i + PER_REQ]
                 t0 = time.time()
                 try:
