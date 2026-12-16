@@ -124,7 +124,8 @@ def get(url, timeout=25):
             w = MVR_PAUSE - (time.time() - _MVR_T[0])
             if w > 0: time.sleep(w)
             _MVR_T[0] = time.time(); MVR_USED[0] = True
-    if 'bta.bg' in url:                                   # БТА – най-много 1 заявка на пускане, само в разрешения прозорец
+    if 'bta.bg' in url:                                   # БТА – само лентата „Официални съобщения“, 1 заявка на час (08:00–20:00 ч.)
+        if url != BTA_OF: raise RuntimeError('bta.bg – статиите не се отварят (само лентата „Официални съобщения“)')
         if not BTA_OK or BTA_USED[0]: raise RuntimeError('bta.bg – само 1 заявка на час (08:00–20:00 ч.)')
         BTA_USED[0] = True
     req = urllib.request.Request(url, headers=UA)

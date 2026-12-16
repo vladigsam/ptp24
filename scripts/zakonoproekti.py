@@ -20,6 +20,7 @@ WATCH = {
         'url': '/mnenie/edinstvoto-na-veshtite-lica-dava-rezultat',
         'ime': 'законопроекта за изменение на НПК за още 2 години за изпита на вещите лица автоексперти',
         'kratko': 'Изпитът на автоекспертите',
+        'predmet': 'законопроекта за изпита на вещите лица автоексперти',
     },
 }
 
@@ -32,7 +33,7 @@ LISTS = {   # списъци в API → вид на етапа
     'stan_list_veto': 'Доклад по наложено вето',
     'steno_com': 'Обсъждане в комисия',
     'steno_hall': 'Обсъждане в пленарна зала',
-    'activity': 'Действие в пленарна зала',
+    'activity': 'Гласуване',              # уточнява се в events(): решение на комисия или гласуване в пленарна зала
     'proposal_12_list': 'Предложения между първо и второ гласуване',
     'union_list': 'Обединяване с друг законопроект',
     'trans_list': 'Преразпределяне на законопроекта',
@@ -63,16 +64,53 @@ def _text(x):
             out.append(v.strip())
     return ' · '.join(dict.fromkeys(out))[:400]
 
+def _kom(x):
+    k = (x.get('A_ns_CL_value') or '').strip()
+    return k if k and not (x.get('Pl_Sten_id') or 0) else ''
+
+def _cetene(x):
+    return re.sub(r'^\s*(комисии|зала|пленарна зала)\s+', '', (x.get('L_Act_St2_name') or '').strip(), flags=re.I)
+
+def glasuvane(x):
+    """Запис от 'activity': решение на комисия (има комисия, няма стенограма от зала) или гласуване в пленарна зала."""
+    kom, st, ct = _kom(x), (x.get('L_Act_St_name') or '').strip(), _cetene(x)
+    if kom:
+        return 'Решение на комисия', f'{kom} – {st or "решение"}{(" на " + ct) if ct else ""}'
+    return 'Гласуване в пленарна зала', f'Народното събрание – {st or "гласуване"}{(" на " + ct) if ct else ""}'
+
+def zaglavie(w, e):
+    """Заглавие и следващ етап за новина по запис от 'activity'."""
+    lab, txt = e[2], e[3]
+    subj, _, rest = txt.partition(' – ')
+    subj = re.sub(r'^Комисия\b', 'Комисията', subj)
+    st, _, ct = rest.partition(' на ')
+    if st == 'приет':
+        t = f'{subj} прие{(" на " + ct) if ct else ""} {w.get("predmet") or w["ime"]}'
+    else:
+        t = f'{w["kratko"]}: {subj} – законопроектът е {rest}'
+    if lab == 'Решение на комисия' and 'първо' in ct: nxt = 'Предстои първо гласуване в пленарна зала.'
+    elif lab == 'Решение на комисия' and 'второ' in ct: nxt = 'Предстои второ гласуване в пленарна зала.'
+    elif 'първо' in ct: nxt = 'Предстои обсъждане в комисия и второ гласуване в пленарна зала.'
+    elif 'второ' in ct: nxt = 'Предстои обнародване в „Държавен вестник“.'
+    else: nxt = ''
+    return t[:180], nxt
+
 def events(d):
     """Всички етапи в записа на законопроекта: (ключ, дата, вид, описание, файл)."""
     ev = []
     folder = d.get('A_ns_folder') or ''
+    act_ids = {x.get('L_Act_A_id') for x in d.get('activity') or [] if isinstance(x, dict) and x.get('L_Act_A_id')}
     for name, label in LISTS.items():
         for x in d.get(name) or []:
             if not isinstance(x, dict): continue
             key = name + ':' + hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
             fn = x.get('FILENAME') or ''
-            ev.append((key, _date(x), label, _text(x), f'https://www.parliament.bg/bills/{folder}/{fn}' if fn and folder else ''))
+            txt = _text(x)
+            if name == 'activity':
+                label, txt = glasuvane(x)
+            elif name == 'steno_com' and x.get('L_Act_A_id') in act_ids:
+                label = None                      # същото събитие като в 'activity' – само се запомня, без нов ред
+            ev.append((key, _date(x), label, txt, f'https://www.parliament.bg/bills/{folder}/{fn}' if fn and folder else ''))
     if (d.get('L_ActL_final') or '').strip():
         ev.append(('final:' + d['L_ActL_final'][:60], '', 'Приет окончателно от Народното събрание', d['L_ActL_final'].strip(), ''))
     if (d.get('L_Act_dv_iss') or '').strip():
@@ -111,11 +149,20 @@ def news_item(bid, w, new, now):
     day = now.strftime('%Y-%m-%d')
     labels = '; '.join(dict.fromkeys(l for _, _, l, _, _ in new))
     first = new[-1]
-    title = f'{w["kratko"]}: ново развитие в Народното събрание – {labels[0].lower() + labels[1:]}'[:180]
-    lines = [f'{label}{(" (" + bg(d_) + ")") if d_ else ""}{(": " + txt.rstrip(" .")) if txt else ""}.' for _, d_, label, txt, _ in new]
-    summary = (f'В Народното събрание има ново развитие по {w["ime"]}: {first[2].lower()}'
-               f'{(" на " + bg(first[1])) if first[1] else ""}. Пълният текст и всички етапи – на страницата на законопроекта.')
+    if first[2] in ('Решение на комисия', 'Гласуване в пленарна зала'):
+        title, nxt = zaglavie(w, first)
+    else:
+        title, nxt = f'{w["kratko"]}: {first[2][0].lower() + first[2][1:]}'[:180], ''
+    kog = f' на {bg(first[1])}' if first[1] else ''
+    lines = [f'{label}{(" (" + bg(d_) + ")") if d_ else ""}: {txt.rstrip(" .")}.' if txt else f'{label}{(" (" + bg(d_) + ")") if d_ else ""}.'
+             for _, d_, label, txt, _ in new]
+    if first[2] in ('Решение на комисия', 'Гласуване в пленарна зала') and first[1]:
+        head = f'На {bg(first[1])} г. {title}.'
+    else:
+        head = f'{title}{kog}.'
+    summary = head + (f' {nxt}' if nxt else '') + ' Пълният текст и всички етапи – на страницата на законопроекта.'
     text = '\n\n'.join([f'По данните в сайта на Народното събрание по {w["ime"]} (вх. № 52-654-01-183) има ново развитие:'] + lines +
+                       ([nxt] if nxt else []) +
                        [f'Пълният текст на законопроекта, мотивите и таблицата с всички етапи са на страницата https://ptp24.eu{w["url"]} .',
                         'Новината е съставена автоматично по публичните данни на Народното събрание и се обновява при всяко следващо развитие.'])
     hid = hashlib.sha1(('zak' + str(bid) + '|'.join(k for k, *_ in new)).encode()).hexdigest()[:8]
@@ -143,6 +190,8 @@ def check(items, now=None):
             log(bid, 'начално състояние', len(ev), 'етапа'); continue
         new = [e for e in ev if e[0] not in seen]
         s['checked'] = now.isoformat(timespec='seconds')
+        s['seen'] = list(seen | {k for k, *_ in new if k})
+        new = [e for e in new if e[2]]          # дублирани записи (стенограма = решение) – само се запомнят
         if not new:
             log(bid, 'без промяна'); continue
         new.sort(key=lambda e: e[1] or '9999')
@@ -153,7 +202,6 @@ def check(items, now=None):
             it = news_item(bid, w, vazhni, now)
             if it['id'] not in {i['id'] for i in items}:
                 items.append(it); pub += 1
-        s['seen'] = list(seen | {k for k, *_ in new})
         s.setdefault('log', []).append({'t': now.isoformat(timespec='seconds'), 'new': [[e[1], e[2], e[3]] for e in new]})
         log(bid, 'ново развитие:', '; '.join(e[2] for e in new))
     json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
