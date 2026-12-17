@@ -42,6 +42,19 @@ LISTS = {   # списъци в API → вид на етапа
 # Отделна новина излиза само при тези етапи; всичко останало (доклади, становища, стенограми…) влиза само в таблицата „Етапи“.
 VAZHNI = ('activity', 'final', 'dv', 'veto', 'withdrawn')
 
+# Проверка два пъти на ден, само в работни дни (понеделник–петък): при пълните обхождания в 13:23 и 18:23 ч.
+# Ако обхождането в някой от часовете е пропуснато или parliament.bg не отговори, проверката става при следващото.
+CHASOVE = ((13, 20), (18, 20))
+
+def vreme_e(now, checked):
+    """Дължима ли е проверка: минал е часът ѝ за днес и след него още не е проверявано."""
+    now = now.astimezone(TZ)
+    if now.weekday() > 4: return False
+    minali = [now.replace(hour=h, minute=m, second=0, microsecond=0) for h, m in CHASOVE if (now.hour, now.minute) >= (h, m)]
+    if not minali: return False
+    try: return dt.datetime.fromisoformat(checked) < minali[-1]
+    except Exception: return True
+
 def log(*a): print('законопроекти:', *a, file=sys.stderr, flush=True)
 
 def fetch(bid):
@@ -171,13 +184,15 @@ def news_item(bid, w, new, now):
             'killed': 0, 'injured': 0, 'sources': [{'name': 'Народно събрание', 'url': PAGE_NS.format(bid)}],
             'id': f'{day}-{hid}', 'text': text, 'sx': 1, 'scene': ['court'], 'added': now.isoformat(timespec='seconds'), 'zak': bid}
 
-def check(items, now=None):
+def check(items, now=None, vinagi=False):
     """Проверява законопроектите; връща броя публикувани новини (добавени в items)."""
     now = now or dt.datetime.now(TZ)
     try: st = json.load(open(STATE, encoding='utf-8'))
     except Exception: st = {}
     pub = 0
     for bid, w in WATCH.items():
+        s0 = st.get(str(bid)) or {}
+        if s0.get('seen') and not vinagi and not vreme_e(now, s0.get('checked')): continue
         try:
             d = fetch(bid)
         except Exception as e:
@@ -208,4 +223,4 @@ def check(items, now=None):
     return pub
 
 if __name__ == '__main__':      # ръчна проверка: python scripts/zakonoproekti.py
-    its = []; print(check(its)); print(json.dumps(its, ensure_ascii=False, indent=1)[:2000])
+    its = []; print(check(its, vinagi=True)); print(json.dumps(its, ensure_ascii=False, indent=1)[:2000])
