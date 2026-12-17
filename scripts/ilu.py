@@ -3,7 +3,8 @@
 img/ilu/tags.json описва какво показва всяка снимка (преобърнат автомобил, пешеходна пътека, нощ, сняг, съд и т.н.).
 Изборът: от новината се извличат признаци (полето „scene“ от преразказа + ключови думи в текста) и се взема снимката
 с най-много съвпадения; снимки с признак, който го няма в новината (напр. сняг, нощ, пешеходец), се избягват.
-Една и съща новина винаги получава същата снимка; съседните новини не повтарят снимка."""
+Новина, която вече има снимка, я запазва; новата снимка не повтаря съседните и последно публикуваните.
+Снимка с линейка – само при пострадали."""
 import hashlib, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -106,10 +107,25 @@ def features(item):
         f -= {'alcohol', 'drugs'}
     return f
 
+def no_injured(item):
+    """ПТП без загинали и ранени (само материални щети) – без снимка на линейка."""
+    if item.get('type') not in (None, 'ПТП'):
+        return False
+    try:
+        if int(item.get('killed') or 0) or int(item.get('injured') or 0):
+            return False
+    except Exception:
+        return False
+    txt = ' '.join(str(item.get(k) or '') for k in ('title', 'summary', 'text'))
+    txt = re.sub(r'(?:няма|без|не са|не е|нито|данни за|наличие\w* на)\s+(?:\w+\s+){0,3}?(?:пострада\w*|ранен\w*|загинал\w*)', ' ', txt, flags=re.I)
+    return not re.search(r'болниц|хоспитализ|УМБАЛ|спешн\w* (?:помощ|център|отделение)|линейк|пострада|ранен|травм|загина|почина', txt, re.I)
+
 def score(pid, f, item):
     t = set(TAGS.get(str(pid), []))
     if not t or 'misc' in t:
         return -99
+    if 'ambulance' in t and no_injured(item):
+        return -60                                     # линейка само при пострадали; при щети – път, полиция, пожарна
     if (t & {'train', 'parliament'}) - f:              # 'parliament' – само с ръчно закачане (pin.json)
         return -50                                     # снимка с влак/прелез – само за новина с влак
     s = sum(W.get(x, 1) for x in t & f)
@@ -181,13 +197,23 @@ def credit_html(pid):
         if m.get('lu') and lic: t = t.replace(lic, f'<a href="{html.escape(m["lu"])}" rel="nofollow noopener" target="_blank">{lic}</a>') + ', изрязана'
     return t
 
-def assign(items, last=8):
-    """Снимка за всяка новина (от най-новата към най-старата); последните `last` избрани не се повтарят."""
+def assign(items, last=8, posted=12):
+    """Снимка за новините, които още нямат. Новина, която вече има снимка, я запазва (същата е и във Facebook) –
+    нова снимка се дава само ако старата е махната от библиотеката или е закачена ръчно (pin.json).
+    Новата снимка не повтаря снимките на съседните `last` новини (по дата) и на последните `posted` публикувани (по време на добавяне)."""
+    def _cr(i, p):
+        if str(p).startswith('c'): i['cr'] = credit(p)
+        else: i.pop('cr', None)
+    by_added = sorted(items, key=lambda i: (i.get('added') or '', i.get('date', ''), i.get('time', '')), reverse=True)
+    pub = [i['img'] for i in by_added if live(i.get('img'))][:posted]
     recent = []
     for i in sorted(items, key=lambda i: (i.get('date', ''), i.get('time', '')), reverse=True):
         if i.get('type') == 'ПТП' and 'train' in features(i): i['icon'] = 'train'
-        p = pick(i, used=set(recent[-last:]))
+        pin = PIN.get(i.get('id') or '')
+        cur = pin if pin and live(pin) else i.get('img')
+        if live(cur):
+            i['img'] = cur; recent.append(cur); _cr(i, cur)
+            continue
+        p = pick(i, used=set(recent[-last:]) | set(pub))
         if p:
-            i['img'] = p; recent.append(p)
-            if str(p).startswith('c'): i['cr'] = credit(p)
-            else: i.pop('cr', None)
+            i['img'] = p; recent.append(p); pub.insert(0, p); _cr(i, p)
