@@ -206,13 +206,16 @@ def check(items, now=None, vinagi=False):
         new = [e for e in ev if e[0] not in seen]
         s['checked'] = now.isoformat(timespec='seconds')
         s['seen'] = list(seen | {k for k, *_ in new if k})
-        new = [e for e in new if e[2]]          # дублирани записи (стенограма = решение) – само се запомнят
+        prev = {tuple(x) for l in s.get('log') or [] for x in l.get('new') or []}
+        # дублирани записи (стенограма = решение) и вече отразени етапи (parliament.bg понякога обновява стари записи) – само се запомнят
+        new = [e for e in new if e[2] and (e[1], e[2], e[3]) not in prev]
         if not new:
             log(bid, 'без промяна'); continue
         new.sort(key=lambda e: e[1] or '9999')
         try: add_rows(w['page'], new)
         except Exception as e: log(bid, 'таблица', e)
-        vazhni = [e for e in new if e[0].split(':')[0] in VAZHNI]
+        vazhni = [e for e in new if e[0].split(':')[0] in VAZHNI
+                  and (not e[0].startswith('activity:') or re.search(r' – (приет|отхвърлен|неприет)', e[3]))]   # „внесен“ и „обсъждане“ – без новина
         if vazhni:
             it = news_item(bid, w, vazhni, now)
             if it['id'] not in {i['id'] for i in items}:

@@ -1207,7 +1207,12 @@ def main():
 
     if not ONLY_OD:                       # законопроекти в Народното събрание (scripts/zakonoproekti.py) – ново развитие → новина
         try:
-            import zakonoproekti; added += zakonoproekti.check(items, NOW)
+            import zakonoproekti; nz = zakonoproekti.check(items, NOW); added += nz
+            if nz:                        # новините за законопроекти – и във Facebook (scripts/facebook.py)
+                try: fbids = json.load(open('/tmp/ptp24_new.json', encoding='utf-8'))
+                except Exception: fbids = []
+                fbids += [i['id'] for i in items[-nz:] if i.get('zak') and i['id'] not in fbids]
+                json.dump(fbids, open('/tmp/ptp24_new.json', 'w', encoding='utf-8'))
         except Exception as e:
             log('законопроекти', e)
     if TOKEN and ENRICH_N:
