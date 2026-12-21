@@ -51,7 +51,15 @@ def body(i):
     for par in [x.strip() for x in t.split('\n\n') if x.strip()]:
         if out and len(out) + len(par) > 1600: break
         out += ('\n\n' if out else '') + par
-    return out + ('\n\n(Пълният текст – на сайта.)' if len(out) < len(t) else '')
+    return out
+
+def cut(i):
+    """Съкратен ли е текстът във Facebook спрямо сайта."""
+    t = (i.get('text') or '').strip()
+    return bool(big(i) and t and len(body(i)) < len(t))
+
+def label(short):
+    return 'Пълният текст на сайта:' if short else 'Прочетете на сайта:'
 
 def message(i):
     head = TAG.get(i.get('type'), '🔴 ГОРЕЩО')
@@ -65,7 +73,7 @@ def message(i):
              '', body(i)]
     if i.get('type') == 'ПТП':
         parts += ['', '📢 Търсят се очевидци: ако сте видели това ПТП или имате снимки, видеозапис или други данни за него – пишете ни в съобщение или на ptp24.eu. Материалите могат да бъдат публикувани след преценка и обработка от редакцията.']
-    parts += ['', f'👉 {SITE}/n/{i["id"]}', '', kw.hashtags(i)]
+    parts += ['', f'👉 {label(cut(i))} {SITE}/n/{i["id"]}', '', kw.hashtags(i)]
     if i.get('cr'): parts += ['', i['cr']]
     return '\n'.join(parts)
 

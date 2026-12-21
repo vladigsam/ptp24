@@ -181,8 +181,31 @@ def main():
                 except urllib.error.HTTPError as e:
                     print('грешка', p['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
             print('пуснати отново:', n, 'от', len(todo))
+    elif mode in ('linkplan', 'linkfix'):
+        # „👉 линк“ → „👉 Пълният текст на сайта: линк“ (или „Прочетете на сайта:“); редът „(Пълният текст – на сайта.)“ отпада.
+        # Редактира текста на същата публикация – реакциите, коментарите и гледанията остават.
+        todo = []
+        for p in posts():
+            m = p.get('message') or ''
+            if re.search(r'👉 https://ptp24\.eu/n/[\w-]+', m) and 'на сайта: https://ptp24.eu/n/' not in m:
+                todo.append(p)
+        print('за поправка:', len(todo))
+        n = bad = 0
+        for p in sorted(todo, key=lambda x: x['created_time']):
+            old = p['message']; short = '(Пълният текст – на сайта.)' in old
+            new = re.sub(r'\n*\(Пълният текст – на сайта\.\)', '', old)
+            new = re.sub(r'👉 (https://ptp24\.eu/n/[\w-]+)', lambda m: f'👉 {fb.label(short)} {m[1]}', new, count=1)
+            if mode == 'linkplan':
+                print(p['created_time'], p['id'], 'съкратен' if short else 'пълен'); continue
+            try:
+                call(f'https://graph.facebook.com/{fb.VER}/{p["id"]}', {'message': new}); n += 1
+            except urllib.error.HTTPError:
+                bad += 1
+                if bad >= 5 and n == 0: break        # редакцията не се приема – спира, без да опитва всички
+            time.sleep(1.5)
+        print('поправени:', n, 'неуспешни:', bad, 'от', len(todo))
     else:
-        sys.exit('режим: about | videos | reels | plan | fix | post1:<id> | custom:<име>')
+        sys.exit('режим: about | videos | reels | plan | fix | linkplan | linkfix | post1:<id> | custom:<име>')
 
 if __name__ == '__main__':
     main()
