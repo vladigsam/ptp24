@@ -43,20 +43,20 @@ def big(i):
     return int(i.get('killed') or 0) > 0 or int(i.get('injured') or 0) >= 3
 
 def body(i):
-    """При тежко ПТП – първите абзаци от пълния преразказ (до ~1600 знака), иначе – резюмето."""
+    """Целият преразказ от сайта (а ако няма – резюмето). Facebook приема до 63 000 знака – съкращава се само над 60 000."""
     t = (i.get('text') or '').strip()
-    if not (big(i) and t):
+    if not t:
         return i['summary']
     out = ''
     for par in [x.strip() for x in t.split('\n\n') if x.strip()]:
-        if out and len(out) + len(par) > 1600: break
+        if out and len(out) + len(par) > 60000: break
         out += ('\n\n' if out else '') + par
     return out
 
 def cut(i):
     """Съкратен ли е текстът във Facebook спрямо сайта."""
     t = (i.get('text') or '').strip()
-    return bool(big(i) and t and len(body(i)) < len(t))
+    return bool(t and len(body(i)) < len(t))
 
 def label(short):
     return 'Пълният текст на сайта:' if short else 'Прочетете на сайта:'
