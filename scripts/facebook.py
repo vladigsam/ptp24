@@ -58,10 +58,13 @@ def cut(i):
     t = (i.get('text') or '').strip()
     return bool(t and len(body(i)) < len(t))
 
+COMMENT_NOTE = '👉 Прочетете на сайта – линкът е в първия коментар 👇'
+
 def label(short):
     return 'Пълният текст на сайта:' if short else 'Прочетете на сайта:'
 
-def message(i):
+def message(i, link=False):
+    """link=False – линкът към сайта отива в първия коментар (както при медиите), а в публикацията се казва това."""
     head = TAG.get(i.get('type'), '🔴 ГОРЕЩО')
     if i.get('region') == 'Чужбина':     # ПТП в чужбина с пострадали българи
         head = '🌍 ЧУЖБИНА' if i.get('type') in (None, 'ПТП') else head + ' · 🌍 ЧУЖБИНА'
@@ -73,7 +76,7 @@ def message(i):
              '', body(i)]
     if i.get('type') == 'ПТП':
         parts += ['', '📢 Търсят се очевидци: ако сте видели това ПТП или имате снимки, видеозапис или други данни за него – пишете ни в съобщение или на ptp24.eu. Материалите могат да бъдат публикувани след преценка и обработка от редакцията.']
-    parts += ['', f'👉 {label(cut(i))} {SITE}/n/{i["id"]}', '', kw.hashtags(i)]
+    parts += ['', f'👉 {label(cut(i))} {SITE}/n/{i["id"]}' if link else COMMENT_NOTE, '', kw.hashtags(i)]
     if i.get('cr'): parts += ['', i['cr']]
     return '\n'.join(parts)
 
@@ -90,21 +93,44 @@ def live(url, tries=12):
         time.sleep(15)
     return False
 
-def _api(edge, fields):
+def _call(path, fields):
     data = urllib.parse.urlencode(dict(fields, access_token=TOKEN)).encode()
-    req = urllib.request.Request(f'https://graph.facebook.com/{VER}/{PAGE}/{edge}', data=data)
+    req = urllib.request.Request(f'https://graph.facebook.com/{VER}/{path}', data=data)
     with urllib.request.urlopen(req, timeout=60) as r:
-        res = json.load(r)
+        return json.load(r)
+
+def _api(edge, fields):
+    res = _call(f'{PAGE}/{edge}', fields)
     return res.get('post_id') or res.get('id')
 
+def link_comment(pid, i):
+    """Първият коментар под публикацията – линкът към новината на сайта.
+    Ако коментарът не мине, линкът се добавя в самата публикация, за да не остане без него."""
+    url = f'{SITE}/n/{i["id"]}'
+    try:
+        _call(f'{pid}/comments', {'message': f'👉 {label(cut(i))} {url}'})
+        return True
+    except urllib.error.HTTPError as e:
+        log('Facebook коментар с линк – грешка:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
+    try:
+        _call(pid, {'message': message(i, link=True)})
+        log('Facebook: линкът е добавен в публикацията', i['id'])
+    except urllib.error.HTTPError as e:
+        log('Facebook: и редакцията не мина', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
+    return False
+
 def post(i):
-    """Публикация със снимка (Facebook показва снимките на повече хора от линковете); при грешка – като линк."""
+    """Публикация със снимка (Facebook показва снимките на повече хора от линковете), линкът – в първия коментар;
+    при грешка със снимката – като линк (тогава линкът е и в текста)."""
     if i.get('img'):
         try:
-            return _api('photos', {'url': f'{SITE}/img/ilu/{i["img"]}.jpg', 'caption': message(i)})
+            pid = _api('photos', {'url': f'{SITE}/img/ilu/{i["img"]}.jpg', 'caption': message(i)})
+            time.sleep(3)
+            link_comment(pid, i)
+            return pid
         except urllib.error.HTTPError as e:
             log('Facebook снимка – грешка, публикувам като линк:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
-    return _api('feed', {'message': message(i), 'link': f'{SITE}/n/{i["id"]}'})
+    return _api('feed', {'message': message(i, link=True), 'link': f'{SITE}/n/{i["id"]}'})
 
 def main():
     if not (PAGE and TOKEN):
