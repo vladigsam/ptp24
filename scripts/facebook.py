@@ -43,28 +43,21 @@ def big(i):
     return int(i.get('killed') or 0) > 0 or int(i.get('injured') or 0) >= 3
 
 def body(i):
-    """Целият преразказ от сайта (а ако няма – резюмето). Facebook приема до 63 000 знака – съкращава се само над 60 000."""
-    t = (i.get('text') or '').strip()
-    if not t:
-        return i['summary']
-    out = ''
-    for par in [x.strip() for x in t.split('\n\n') if x.strip()]:
-        if out and len(out) + len(par) > 60000: break
-        out += ('\n\n' if out else '') + par
-    return out
+    """Във Facebook – кратко резюме; цялата новина е на сайта (линкът „Прочетете цялата новина на сайта“)."""
+    return (i.get('summary') or '').strip() or (i.get('text') or '').strip().split('\n\n')[0]
 
 def cut(i):
     """Съкратен ли е текстът във Facebook спрямо сайта."""
     t = (i.get('text') or '').strip()
     return bool(t and len(body(i)) < len(t))
 
-COMMENT_NOTE = '👉 Прочетете на сайта – линкът е в първия коментар 👇'
+COMMENT_NOTE = '👉 Прочетете цялата новина на сайта – линкът е в първия коментар 👇'
 # Линкът в първия коментар иска разрешение pages_manage_engagement за ключа на страницата.
 # Докато го няма (Facebook връща #200), линкът остава в самата публикация.
 LINK_IN_COMMENT = os.environ.get('FB_LINK_IN_COMMENT') == '1'
 
 def label(short):
-    return 'Пълният текст на сайта:' if short else 'Прочетете на сайта:'
+    return 'Прочетете цялата новина на сайта:'
 
 def message(i, link=None):
     if link is None: link = not LINK_IN_COMMENT
