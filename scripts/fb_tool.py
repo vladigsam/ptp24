@@ -181,6 +181,16 @@ def main():
                 except urllib.error.HTTPError as e:
                     print('грешка', p['id'], e.code, e.read().decode('utf-8', 'ignore')[:300])
             print('пуснати отново:', n, 'от', len(todo))
+    elif mode.startswith('comment1:'):
+        # Коментар с линка под публикацията на новината (comment1:<id на новина> или comment1:last – последната)
+        iid = mode.split(':', 1)[1].strip()
+        np_ = news_posts()
+        hit = np_[-1:] if iid == 'last' else [x for x in np_ if x[1]['id'] == iid][-1:]
+        if not hit: sys.exit('няма такава публикация: ' + iid)
+        p, i = hit[0]
+        print('публикация', p['id'], p['created_time'], i['id'])
+        r = call(f'https://graph.facebook.com/{fb.VER}/{p["id"]}/comments', {'message': f'👉 {fb.label(fb.cut(i))} {fb.SITE}/n/{i["id"]}'})
+        print('коментар:', r.get('id'))
     elif mode in ('linkplan', 'linkfix'):
         # „👉 линк“ → „👉 Пълният текст на сайта: линк“ (или „Прочетете на сайта:“); редът „(Пълният текст – на сайта.)“ отпада.
         # Редактира текста на същата публикация – реакциите, коментарите и гледанията остават.
@@ -205,7 +215,7 @@ def main():
             time.sleep(1.5)
         print('поправени:', n, 'неуспешни:', bad, 'от', len(todo))
     else:
-        sys.exit('режим: about | videos | reels | plan | fix | linkplan | linkfix | post1:<id> | custom:<име>')
+        sys.exit('режим: about | videos | reels | plan | fix | linkplan | linkfix | post1:<id> | comment1:<id|last> | custom:<име>')
 
 if __name__ == '__main__':
     main()
