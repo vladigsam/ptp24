@@ -83,9 +83,11 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .exp b{display:block;font-size:13px;color:var(--red2);margin-bottom:2px}
 .src{font-size:14px;color:var(--mut)}.ilu{display:block}.ilu img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block;margin:6px 0 10px}.card .ilu{float:right;width:128px;margin:2px 0 6px 12px}.card .ilu img{aspect-ratio:4/3;margin:0}.card::after{content:'';display:block;clear:both}.ilu{position:relative}.ilu .cr{position:absolute;right:4px;bottom:12px;font-size:7px;line-height:1;color:rgba(255,255,255,.55);text-shadow:0 0 2px rgba(0,0,0,.5);max-width:95%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}.card .ilu .cr{bottom:2px}
 .src a{color:var(--blue)}
-.share{display:flex;gap:8px;flex-wrap:wrap}
-.share a,.share button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer}
-.share a:hover,.share button:hover{border-color:var(--ink)}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.share a,.share button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.share a{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.share a:hover{background:var(--red2);border-color:var(--red2)}
+.share button:hover{border-color:var(--ink)}
 /* карта */
 .kbtn{display:block;text-align:center;margin:10px 0 4px;padding:11px 14px;border-radius:10px;background:var(--red);color:#fff!important;font-weight:600;text-decoration:none}.kbtn:hover{filter:brightness(1.08)}
 .mapbox{border:1px solid var(--ln);border-radius:14px;padding:18px;background:var(--soft);align-self:start}
@@ -594,7 +596,7 @@ const hl=n=>`<a class="hl" href="/n/${esc(n.id)}">${esc(n.title)}</a>`; const im
 const srcs=n=>(n.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="nofollow noopener">${esc(s.name)}</a>`).join(', ');
 let STV={};fetch('/api/stanovishta').then(r=>r.ok?r.json():{}).then(j=>{STV=j||{};if(DATA.items.length)draw()}).catch(()=>{});
 const stBox=n=>(STV[n.id]||[]).map(x=>`<div class="stbox"><b>Становище на участник${x.q?' · '+esc(x.q):''}</b><p>${esc(x.t)}</p><small>${esc(x.n)} · ${fd(x.d.slice(0,10))} · публикувано без изменение; изразява мнението на автора, а не на ПТП 24.</small></div>`).join('');
-const shareBar=n=>stBox(n)+`<div class="share"><a href="/n/${esc(n.id)}">Цялата новина</a><button type="button" data-st="${esc(n.id)}" data-stt="${esc(n.title)}">Становище по случая</button><button type="button" data-copy="https://ptp24.eu/n/${esc(n.id)}">Копирай линка</button></div>`;
+const shareBar=n=>stBox(n)+`<div class="share"><a href="/n/${esc(n.id)}">Цялата новина →</a><button type="button" data-st="${esc(n.id)}" data-stt="${esc(n.title)}">💬 Напиши коментар</button></div>`;
 let DATA={items:[]},REG=null,TYPE='Всички',PER='7';
 /* подредба по момента на публикуване в сайта (added), иначе по датата на събитието */
 const tk=n=>(n.added||'').slice(0,16)||(n.date+'T'+(n.time||'00:00'));
