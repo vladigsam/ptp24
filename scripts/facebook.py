@@ -108,34 +108,33 @@ def _api(edge, fields):
     return res.get('post_id') or res.get('id')
 
 def link_comment(pid, i):
-    """Първият коментар под публикацията – линкът към новината на сайта.
-    Ако коментарът не мине, линкът се добавя в самата публикация, за да не остане без него."""
+    """Първият коментар под публикацията – линкът към новината на сайта (линкът е и в самата публикация).
+    Иска разрешение pages_manage_engagement за ключа на страницата; без него само се записва грешката."""
     url = f'{SITE}/n/{i["id"]}'
     try:
         _call(f'{pid}/comments', {'message': f'👉 {label(cut(i))} {url}'})
+        log('Facebook: коментар с линка', i['id'])
         return True
     except urllib.error.HTTPError as e:
         log('Facebook коментар с линк – грешка:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
-    try:
-        _call(pid, {'message': message(i, link=True)})
-        log('Facebook: линкът е добавен в публикацията', i['id'])
-    except urllib.error.HTTPError as e:
-        log('Facebook: и редакцията не мина', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
+    except Exception as e:
+        log('Facebook коментар с линк – грешка:', i['id'], e)
     return False
 
 def post(i):
-    """Публикация със снимка (Facebook показва снимките на повече хора от линковете), линкът – в първия коментар;
-    при грешка със снимката – като линк (тогава линкът е и в текста)."""
+    """Публикация със снимка (Facebook показва снимките на повече хора от линковете); линкът е в текста
+    и в първия коментар. При грешка със снимката – като линк."""
+    pid = None
     if i.get('img'):
         try:
-            pid = _api('photos', {'url': f'{SITE}/img/ilu/{i["img"]}.jpg', 'caption': message(i)})
-            if LINK_IN_COMMENT:
-                time.sleep(3)
-                link_comment(pid, i)
-            return pid
+            pid = _api('photos', {'url': f'{SITE}/img/ilu/{i["img"]}.jpg', 'caption': message(i, link=True)})
         except urllib.error.HTTPError as e:
             log('Facebook снимка – грешка, публикувам като линк:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
-    return _api('feed', {'message': message(i, link=True), 'link': f'{SITE}/n/{i["id"]}'})
+    if not pid:
+        pid = _api('feed', {'message': message(i, link=True), 'link': f'{SITE}/n/{i["id"]}'})
+    time.sleep(3)
+    link_comment(pid, i)
+    return pid
 
 def main():
     if not (PAGE and TOKEN):
