@@ -43,13 +43,20 @@ def big(i):
     return int(i.get('killed') or 0) > 0 or int(i.get('injured') or 0) >= 3
 
 def body(i):
-    """Във Facebook – кратко резюме; цялата новина е на сайта (линкът „Прочетете цялата новина на сайта“)."""
-    return (i.get('summary') or '').strip() or (i.get('text') or '').strip().split('\n\n')[0]
+    """При тежко ПТП – първите абзаци от пълния преразказ (до ~1600 знака), иначе – резюмето."""
+    t = (i.get('text') or '').strip()
+    if not (big(i) and t):
+        return i['summary']
+    out = ''
+    for par in [x.strip() for x in t.split('\n\n') if x.strip()]:
+        if out and len(out) + len(par) > 1600: break
+        out += ('\n\n' if out else '') + par
+    return out
 
 def cut(i):
     """Съкратен ли е текстът във Facebook спрямо сайта."""
     t = (i.get('text') or '').strip()
-    return bool(t and len(body(i)) < len(t))
+    return bool(big(i) and t and len(body(i)) < len(t))
 
 COMMENT_NOTE = '👉 Прочетете цялата новина на сайта – линкът е в първия коментар 👇'
 # Линкът в първия коментар иска разрешение pages_manage_engagement за ключа на страницата.
