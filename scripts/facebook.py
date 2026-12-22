@@ -59,11 +59,15 @@ def cut(i):
     return bool(t and len(body(i)) < len(t))
 
 COMMENT_NOTE = '👉 Прочетете на сайта – линкът е в първия коментар 👇'
+# Линкът в първия коментар иска разрешение pages_manage_engagement за ключа на страницата.
+# Докато го няма (Facebook връща #200), линкът остава в самата публикация.
+LINK_IN_COMMENT = os.environ.get('FB_LINK_IN_COMMENT') == '1'
 
 def label(short):
     return 'Пълният текст на сайта:' if short else 'Прочетете на сайта:'
 
-def message(i, link=False):
+def message(i, link=None):
+    if link is None: link = not LINK_IN_COMMENT
     """link=False – линкът към сайта отива в първия коментар (както при медиите), а в публикацията се казва това."""
     head = TAG.get(i.get('type'), '🔴 ГОРЕЩО')
     if i.get('region') == 'Чужбина':     # ПТП в чужбина с пострадали българи
@@ -125,8 +129,9 @@ def post(i):
     if i.get('img'):
         try:
             pid = _api('photos', {'url': f'{SITE}/img/ilu/{i["img"]}.jpg', 'caption': message(i)})
-            time.sleep(3)
-            link_comment(pid, i)
+            if LINK_IN_COMMENT:
+                time.sleep(3)
+                link_comment(pid, i)
             return pid
         except urllib.error.HTTPError as e:
             log('Facebook снимка – грешка, публикувам като линк:', i['id'], e.code, e.read().decode('utf-8', 'ignore')[:200])
