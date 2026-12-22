@@ -6,7 +6,6 @@
 .xv{margin:16px 0 8px}
 .vid{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#000;box-shadow:0 16px 50px rgba(0,0,0,.7)}
 .vid video{width:100%;height:100%;object-fit:cover;display:block}
-.vid canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:9% 4% 3.2%;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
 .cap b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,4.3vw,40px);white-space:nowrap;line-height:1.12;color:var(--gold);text-shadow:0 2px 10px #000,0 0 22px rgba(242,193,78,.45)}
 .cap span{display:block;margin-top:.25em;font-size:clamp(13px,2.3vw,22px);font-weight:700;color:#fff;text-shadow:0 2px 8px #000}
@@ -30,8 +29,7 @@
 <p class="crumb">ПТП 24 · 22 декември 2026 г.</p>
 <div class="xv">
  <div class="vid">
-  <video id="v" src="/video/praznici.mp4" poster="/img/praznici-video.jpg" autoplay muted loop playsinline preload="metadata"></video>
-  <canvas id="sn" aria-hidden="true"></canvas>
+  <video id="v" src="/video/praznici.mp4?v=2" poster="/img/praznici-video.jpg" autoplay muted loop playsinline preload="auto"></video>
   <div class="cap"><b>Безаварийно пътуване през 2027 г.!</b><span>пожелава ви екипът на <i>ПТП 24</i></span></div>
   <button class="snd" id="snd" type="button" aria-label="Звук">🔇</button>
  </div>
@@ -65,8 +63,4 @@ $('go').onclick=()=>{let k;do{k=Math.floor(Math.random()*L.length)}while(k===las
  const r=$('res');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');
  $('go').textContent='🍀 Пробвайте пак';$('go').style.animation='none'};
 const v=$('v');$('snd').onclick=()=>{v.muted=!v.muted;$('snd').textContent=v.muted?'🔇':'🔊';if(v.paused)v.play()};
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=$('sn'),x=c.getContext('2d');let F=[];
- const rs=()=>{c.width=c.clientWidth;c.height=c.clientHeight;F=Array.from({length:Math.round(c.width/14)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+.8,s:Math.random()*.7+.3,w:Math.random()*6}))};
- rs();addEventListener('resize',rs);
- (function f(){x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.8)';for(const p of F){p.y+=p.s;p.w+=.012;p.x+=Math.sin(p.w)*.35;if(p.y>c.height){p.y=-4;p.x=Math.random()*c.width}x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}requestAnimationFrame(f)})()}
 </script><footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br><a href="/za-nas">За нас</a> · <a href="/avtor/vladislav-samohodov">Автор</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · <a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a4cbc505a61b42ab9e10493efcbea1a4"}'></script></body></html>
