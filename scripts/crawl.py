@@ -946,6 +946,40 @@ EM_RX = re.compile(r'вещо лице|вещото лице|вещи лица|�
 AVTO = re.compile(r'вещо лице|вещото лице|автоексперт|автотехническ|авто-експерт', re.I)
 NE_AVTO = re.compile(r'адвокат|защитник|прокурор|съдия|полицай|политик|депутат', re.I)
 
+def em_familia(ime):
+    """Фамилията на експерта (последната дума от името, без титли) – за откриване на повторения."""
+    w = re.findall(r'[А-Яа-яA-Za-z-]+', ime or '')
+    return w[-1].lower() if w else ''
+
+def em_zaeti():
+    """(фамилия, дата) на картите, които вече са на сайта или чакат одобрение – за да не се предлага същият експерт отново."""
+    out = []
+    try:
+        for x in json.loads(get('https://ptp24.eu/api/em')) or []:
+            out.append((em_familia(x.get('ime')), str(x.get('dt') or '')[:10]))
+    except Exception as e:
+        log('експерти: /api/em', e)
+    try:
+        for x in (json.load(open('/tmp/ptp24_chernovi.json', encoding='utf-8')).get('em') or []):
+            out.append((em_familia(x.get('ime')), str(x.get('dt') or '')[:10]))
+    except Exception:
+        pass
+    return out
+
+def em_povtorenie(ime, d, zaeti, dni=2):
+    """True, ако за същия експерт вече има карта в рамките на ±dni дни."""
+    f = em_familia(ime)
+    if not f: return False
+    try: d0 = dt.date.fromisoformat(d[:10])
+    except Exception: return False
+    for f2, d2 in zaeti:
+        if f2 != f: continue
+        try:
+            if abs((dt.date.fromisoformat(d2) - d0).days) <= dni: return True
+        except Exception:
+            continue
+    return False
+
 def eksperti_media(items):
     """Предложения за „Експертите в медиите“ – отиват в админ панела за одобрение (заедно с черновите)."""
     cut = (NOW - dt.timedelta(days=7)).strftime('%Y-%m-%d')
@@ -959,10 +993,15 @@ def eksperti_media(items):
     out = json.loads(m.group(0)) if m else []
     by = {i['id']: i for i in cand}
     res = []
+    zaeti = None
     for o in out:
         i = by.get(str(o.get('id', '')))
         ime, kach, rez = (str(o.get(k) or '').strip() for k in ('ime', 'kach', 'rez'))
         if i and ime and 40 <= len(rez) <= 700 and AVTO.search(kach) and not NE_AVTO.search(kach):
+            if zaeti is None: zaeti = em_zaeti()
+            if em_povtorenie(ime, i['date'], zaeti):
+                log('експерти: пропуснат – вече има карта за', ime, i['date']); continue
+            zaeti.append((em_familia(ime), i['date']))
             res.append({'id': i['id'], 'title': i['title'][:200], 'ime': ime[:120], 'kach': kach[:160], 'rez': rez,
                         'dt': i['date'], 'src': [s for s in (i.get('sources') or []) if isinstance(s, dict) and s.get('url')][:4]})
     for i in cand: i['em'] = 1
@@ -970,7 +1009,7 @@ def eksperti_media(items):
         f = '/tmp/ptp24_chernovi.json'
         try: d = json.load(open(f, encoding='utf-8'))
         except Exception: d = {'items': []}
-        d['em'] = res
+        d['em'] = (d.get('em') or []) + res
         json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
     log('експертите в медиите', len(res))
     return len(res)
@@ -1012,6 +1051,7 @@ def eksperti_search():
             keys.add(k); out.append(f'- {t} ({src}, {it.findtext("pubDate") or ""})')
     st['last'] = today
     res = []
+    zaeti = None
     if out:
         body = {'model': MODEL, 'max_tokens': 4000, 'system': EM2_SYS,
                 'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 4}],
@@ -1032,6 +1072,10 @@ def eksperti_search():
             if not (u.startswith('http') and ime and 40 <= len(rez) <= 700): continue
             if not AVTO.search(str(o.get('kach') or '')) or NE_AVTO.search(str(o.get('kach') or '')):
                 log('експерти: пропуснат – не е автоексперт/вещо лице', ime, o.get('kach')); continue
+            if zaeti is None: zaeti = em_zaeti()
+            if em_povtorenie(ime, d, zaeti):
+                log('експерти: пропуснат – вече има карта за', ime, d); continue
+            zaeti.append((em_familia(ime), d))
             res.append({'id': f'{d}-em-{hashlib.sha1(u.encode()).hexdigest()[:8]}', 'title': str(o.get('zag') or '')[:200], 'ime': ime[:120],
                         'kach': str(o.get('kach') or '')[:160], 'rez': rez, 'dt': d, 'ext': 1,
                         'src': [{'name': str(o.get('medija') or '')[:60] or 'медия', 'url': u}]})
