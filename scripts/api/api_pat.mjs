@@ -1,0 +1,121 @@
+// АПИ – текуща пътна обстановка: DATEX II от traffic.api.bg → компактни данни за картата на ptp24.eu (/api/pat).
+// Пуска се на 15 минути (ptp24-cron → workflow api-pat.yml). Нищо не се записва в хранилището.
+import { gzipSync } from 'node:zlib';
+const BASE = 'https://traffic.api.bg/EsriBg.RIA.DatexII.WebApi/api/';
+const FEEDS = ['Accident', 'ClosedRoads', 'Maintenance', 'Obstruction', 'Weather', 'SurfaceCondition', 'Visibility', 'PublicEvent'];
+const SITE = process.env.PAT_SITE || 'https://ptp24.eu';
+const UA = 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+export function apiExtract(D) {
+  const bg = v => { if (!v) return ''; const a = v.values || v; if (!Array.isArray(a)) return ''; const x = a.find(z => z.lang === 'bg') || a[0]; return x ? String(x.value || '').trim() : '' };
+  const r5 = n => Math.round(n * 1e5) / 1e5;
+  const simp = (pts, tol) => { if (pts.length < 3) return pts; const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+    while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+      for (let i = a + 1; i < b; i++) { const [px, py] = pts[i]; let t = L ? ((px - ax) * dx + (py - ay) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); const ex = ax + t * dx - px, ey = ay + t * dy - py, d = ex * ex + ey * ey; if (d > md) { md = d; mi = i } }
+      if (md > tol * tol) { keep[mi] = 1; st.push([a, mi], [mi, b]) } } return pts.filter((_, i) => keep[i]) };
+  const val = z => z.value === 'extendedG' && z.extendedValueG ? z.extendedValueG : z.value;
+  const geo = (o, lines, pts, sub, d = 0) => { if (o == null || d > 25) return; if (Array.isArray(o)) { o.forEach(x => geo(x, lines, pts, sub, d + 1)); return } if (typeof o !== 'object') return;
+    for (const k in o) { const v = o[k];
+      if (k === 'posList' && typeof v === 'string') { const n = v.trim().split(/\s+/).map(Number); const p = []; for (let i = 0; i + 1 < n.length; i += 2) if (isFinite(n[i]) && isFinite(n[i + 1])) p.push([n[i], n[i + 1]]); if (p.length) lines.push(p) }
+      else if ((k === 'pointCoordinates' || k === 'locPointCoordinates') && v && v.latitude != null) pts.push([+v.latitude, +v.longitude]);
+      else if (/Type$/.test(k) && v && typeof v === 'object' && !Array.isArray(v) && typeof v.value === 'string') sub.add((k === 'causeType' ? 'cause:' : '') + val(v));
+      else if (/Type$/.test(k) && Array.isArray(v) && v[0] && typeof v[0].value === 'string') v.forEach(z => sub.add(val(z)));
+      else if (k === 'roadNumber' && typeof v === 'string') sub.add('#road:' + v);
+      else geo(v, lines, pts, sub, d + 1) } };
+  const out = [];
+  for (const feed in D) { const sp = D[feed] && D[feed].sitSituationPublication; if (!sp || !Array.isArray(sp.situation)) continue;
+    for (const s of sp.situation) { const recs = s.situationRecord || []; if (!recs.length) continue;
+      const f = { id: s.idG || '', feed, sev: (s.overallSeverity || {}).value || '', types: [], sub: [], txt: '', cause: '', c: '', u: '', from: '', to: '', road: '', lines: [], pts: [] };
+      const sub = new Set(), txts = [], causes = new Set(), L = [], P = [];
+      for (const r of recs) { const T = Object.keys(r)[0], b = r[T] || {}; f.types.push(T.replace(/^sit/, ''));
+        const c = b.situationRecordCreationTime || '', u = b.situationRecordVersionTime || ''; if (c && (!f.c || c < f.c)) f.c = c; if (u && u > f.u) f.u = u;
+        const vt = (b.validity || {}).validityTimeSpecification || {}; if (vt.overallStartTime && (!f.from || vt.overallStartTime < f.from)) f.from = vt.overallStartTime; if (vt.overallEndTime && vt.overallEndTime > f.to) f.to = vt.overallEndTime;
+        (b.generalPublicComment || []).forEach(g => { const t = bg(g.comment); if (t && !txts.includes(t)) txts.push(t) });
+        const cd = bg((b.cause || {}).causeDescription); if (cd) causes.add(cd);
+        const rn = b.locationReference && JSON.stringify(b.locationReference).match(/"roadName":\{"values":\[\{"lang":"bg","value":"([^"]*)"/); if (rn && !f.road) f.road = rn[1];
+        geo(b.locationReference || b.groupOfLocations || {}, L, P, sub);
+        for (const k in b) { if (k !== 'locationReference' && k !== 'groupOfLocations') geo({ [k]: b[k] }, [], [], sub) } }
+      f.types = [...new Set(f.types)]; f.txt = txts.filter(t => !txts.some(u => u !== t && u.includes(t))).join('\n'); f.cause = [...causes].join('; ');
+      const roads = [...sub].filter(x => x.startsWith('#road:')).map(x => x.slice(6)), tm = f.txt.match(/(?:път|пътя)\s+((?:I{1,3}|IV)-\d+)/) || f.txt.match(/(АМ\s+„[^“]+“)/);
+      f.road = tm ? tm[1].replace(/\s+/, ' ') : (/^(I{1,3}|IV|А)-?\d/.test(f.road) ? f.road : (roads[0] || f.road));
+      f.sub = [...sub].filter(x => !x.startsWith('#road:'));
+      const seen = new Set(); for (const l of L) { const k = l[0] + ',' + l[l.length - 1] + ',' + l.length; if (seen.has(k)) continue; seen.add(k); f.lines.push(simp(l, 0.0002).map(p => [r5(p[0]), r5(p[1])])) }
+      const ps = new Set(); for (const p of P) { const k = r5(p[0]) + ',' + r5(p[1]); if (!ps.has(k)) { ps.add(k); f.pts.push([r5(p[0]), r5(p[1])]) } }
+      if (!f.lines.length && !f.pts.length) continue; out.push(f) } }
+  return out }
+
+// вид на събитието за картата (по ред на важност)
+export function apiCat(f) {
+  const s = f.sub.join(' '), t = f.types.join(' '), x = (f.txt + ' ' + f.cause).toLowerCase();
+  if (f.feed === 'Accident' || /Accident/.test(t) || /cause:accident/.test(s) || /(^|[^а-яё])птп([^а-яё]|$)|катастроф|пътнотранспортно произшествие|удар между/.test(x)) return 'ptp';
+  // текстът на АПИ е по-точен от кода: в потока ClosedRoads много записи са с код „затворен“, а текстът е „с повишено внимание“
+  const closeTxt = /затворен[оаи]? (за|поради|е|в)|е затворен|чрез обход|по обходен|обходен маршрут|спряно движението|движението е спряно|преустановено|прекъснато|не се допуска движение|забранено е движението|затворен участък/.test(x) && !/в една лента|в лентата|една от лентите|лента за/.test(x);
+  if (!/затворен/.test(x) && /ограничение за (моторни превозни средства|мпс|автомобили|товарни)[^.]{0,30}над|над \d+([,.]\d+)? ?т(\.|\s|$)|за тежкотоварни/.test(x)) return 'ogranichenie';   // обход само за тежки МПС – не е затворен участък
+  if (closeTxt || (!f.txt && /roadClosed|carriagewayClosures/.test(s))) return 'zatvoren';
+  if (/срутищ|свлачищ|паднал|падащи камъни|камъни на пътя|дърво на пътя/.test(x) || /landslips|fallenTrees|rockfalls|mudSlide|avalanches/i.test(s)) return 'prechka';
+  if (/сняг|снеж|лед на|заледен|поледиц|мъгл|силен вятър|наводн|вода на пътя|видимост/.test(x)) return 'uslovia';
+  if (/ремонт|асфалт|рехабилит|строител|полагане|маркировк|поддръжка|почистване|косене|сечене|изкоп|мостово|мост/.test(x) || f.feed === 'Maintenance' || /MaintenanceWorks|Roadworks/.test(t)) return 'remont';
+  if (/настилка|дупки|неравност|габарит|компрометиран/.test(x) || /roadSurfaceInPoorCondition|damagedRoadSurface/.test(s)) return 'nastilka';
+  if (f.feed === 'PublicEvent' || /събитие|мероприятие|състезание|шествие|рали/.test(x)) return 'sabitie';
+  if (f.feed === 'Obstruction' || /Obstruction/.test(t)) return 'prechka';
+  if (/Weather|SurfaceCondition|Visibility/.test(f.feed) || /PoorEnvironment|WeatherRelatedRoadConditions/.test(t) || /snow|ice|fog|badWeather/i.test(s)) return 'uslovia';
+  return 'ogranichenie' }
+
+const PRI = { ptp: 0, zatvoren: 1, prechka: 2, uslovia: 3, nastilka: 4, remont: 5, sabitie: 6, ogranichenie: 7 };
+export function compact(raw) {
+  const by = new Map();
+  for (const f of raw) { const k = apiCat(f);
+    const o = { i: f.id || (f.road + '|' + f.txt).slice(0, 80), k, r: f.road, x: f.txt, c: f.cause, a: f.from, b: /^9999/.test(f.to) ? '' : f.to, u: f.u || f.c, s: f.sev, l: f.lines, p: f.pts };
+    const key = o.i, prev = by.get(key);
+    if (!prev) { by.set(key, o); continue }
+    if (PRI[o.k] < PRI[prev.k]) prev.k = o.k;                              // едно и също събитие в няколко потока – по-важният вид
+    if (o.x && !prev.x.includes(o.x) && !o.x.includes(prev.x)) prev.x = (prev.x ? prev.x + '\n' : '') + o.x;
+    if (o.u > prev.u) prev.u = o.u; prev.l.push(...o.l); prev.p.push(...o.p) }
+  // еднакъв текст и път с различен идентификатор – едно събитие
+  const byTxt = new Map(), out = [];
+  for (const o of by.values()) { const k = o.r + '|' + o.x; const p = o.x ? byTxt.get(k) : null;
+    if (p) { if (PRI[o.k] < PRI[p.k]) p.k = o.k; p.l.push(...o.l); p.p.push(...o.p); continue }
+    if (o.x) byTxt.set(k, o); out.push(o) }
+  for (const o of out) { const s = new Set(); o.l = o.l.filter(l => { const k = JSON.stringify(l); if (s.has(k)) return false; s.add(k); return true }) }
+  return out.sort((a, b) => PRI[a.k] - PRI[b.k]) }
+
+async function getFeed(name) {
+  if (process.env.PAT_LOCAL) { try { return JSON.parse((await import('node:fs')).readFileSync(process.env.PAT_LOCAL + '/' + name + '.json', 'utf8') || '{}') } catch (e) { return {} } }
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(BASE + name + '/json', { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(90000) });
+      if (r.ok) { const t = await r.text(); return t.trim() ? JSON.parse(t) : {} }
+      console.log(name, 'HTTP', r.status) } catch (e) { console.log(name, e.message) }
+    await sleep(8000) }
+  return null }
+
+async function oidc() {
+  const u = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, t = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!u || !t) throw new Error('няма OIDC (permissions: id-token: write)');
+  const r = await fetch(u + '&audience=' + encodeURIComponent('https://ptp24.eu/api/pat-in'), { headers: { authorization: 'Bearer ' + t } });
+  return (await r.json()).value }
+
+async function main() {
+  const D = {}; let ok = 0;
+  for (const f of FEEDS) { const j = await getFeed(f); if (j) { D[f] = j; ok++ } else console.log('без данни:', f); await sleep(1500) }
+  if (ok < FEEDS.length - 1 || !D.ClosedRoads) { console.log('твърде много липсващи потоци – без промяна'); process.exit(1) }
+  const F = compact(apiExtract(D)), t = new Date().toISOString();
+  const cnt = {}; F.forEach(f => cnt[f.k] = (cnt[f.k] || 0) + 1);
+  const body = JSON.stringify({ t, src: 'АПИ – Национална точка за достъп (traffic.api.bg)', n: F.length, f: F });
+  const gz = gzipSync(Buffer.from(body), { level: 9 });
+  console.log('събития:', F.length, JSON.stringify(cnt), 'JSON', (body.length / 1024).toFixed(0) + ' KB, gzip', (gz.length / 1024).toFixed(0) + ' KB');
+  if (process.env.PAT_DRY) { (await import('node:fs')).writeFileSync(process.env.PAT_DRY, body); return }
+  const tok = await oidc(), H = { authorization: 'Bearer ' + tok };
+  const prev = await fetch(SITE + '/api/pat-ix', { headers: { 'user-agent': UA } }).then(r => r.json()).catch(() => ({}));
+  const first = !Object.keys(prev).length;
+  let r = await fetch(SITE + '/api/pat-in', { method: 'POST', headers: { ...H, 'content-type': 'application/octet-stream', 'x-pat-t': t }, body: gz });
+  console.log('pat-in', r.status, await r.text());
+  if (!r.ok) process.exit(1);
+  const ids = new Set(F.map(f => f.i)), add = F.filter(f => prev[f.i] !== (f.u || '')), gone = Object.keys(prev).filter(i => !ids.has(i));
+  console.log('нови/променени:', add.length, 'отпаднали:', gone.length);
+  for (let i = 0; i < Math.max(add.length, 1); i += 40) {
+    const part = { t, first, add: add.slice(i, i + 40), gone: i === 0 ? gone : [], seen: i === 0 };
+    r = await fetch(SITE + '/api/pat-ev', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(part) });
+    console.log('pat-ev', r.status, (await r.text()).slice(0, 200)) } }
+
+if (import.meta.url === 'file://' + process.argv[1]) main().catch(e => { console.error(e); process.exit(1) });
