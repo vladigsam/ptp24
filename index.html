@@ -286,7 +286,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 #auth::backdrop{background:rgba(0,0,0,.5)}
 #auth form{display:grid;gap:10px;padding:22px}
 #auth h2{margin:0 0 4px;font:700 22px "PT Serif",Georgia,serif}
-#auth label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#auth label{display:grid;gap:4px;font-size:14px;font-weight:600}#auth label.cb{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13.5px}#auth label.cb input{width:auto;margin:2px 0 0;flex:none}
 #auth .x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:26px;color:var(--mut);cursor:pointer}
 #auth .alt{font-size:14px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap}
 /* горен ред и меню – еднакви за всички страници */
@@ -857,24 +857,27 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.kf
  catch(m){st.className='kst no';st.textContent=typeof m==='string'&&m?m:'Не успяхме да изпратим коментара. Опитайте отново.'}
  finally{b.disabled=false}});
 const AU={
- vhod:`<h2>Вход</h2><label>Имейл<input name="email" type="email" autocomplete="email" required></label><label>Парола<input name="parola" type="password" autocomplete="current-password" required></label><button class="kbtn">Вход</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="reg">Нов профил</button><button type="button" class="lnk" data-auth="zab">Забравена парола</button></div>`,
- reg:`<h2>Регистрация</h2><label>Име (показва се до коментарите)<input name="ime" maxlength="40" autocomplete="nickname" required></label><label>Имейл (не се показва)<input name="email" type="email" autocomplete="email" required></label><label>Парола (поне 8 знака)<input name="parola" type="password" minlength="8" autocomplete="new-password" required></label><button class="kbtn">Регистрирай ме</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="vhod">Имам профил</button></div>`,
+ vhod:`<h2>Вход</h2><label>Имейл<input name="email" type="email" autocomplete="email" required></label><label>Парола<input name="parola" type="password" autocomplete="current-password" required></label><label class="cb"><input type="checkbox" data-showpw> Покажи паролата</label><button class="kbtn">Вход</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="reg">Нов профил</button><button type="button" class="lnk" data-auth="zab">Забравена парола</button></div><div class="alt"><a class="lnk" href="https://trenazhor.ptp24.eu/vhod?r=site">Вход без парола (Google или код по имейл)</a></div>`,
+ reg:`<h2>Регистрация</h2><label>Име (показва се до коментарите)<input name="ime" maxlength="40" autocomplete="nickname" required></label><label>Имейл (не се показва)<input name="email" type="email" autocomplete="email" required></label><label>Парола (поне 8 знака)<input name="parola" type="password" minlength="8" autocomplete="new-password" required></label><label class="cb"><input type="checkbox" data-showpw> Покажи паролата</label><label class="cb"><input type="checkbox" name="sagl" value="1"> <span>Приемам <a href="/pravila.html" target="_blank">правилата</a> и <a href="/poveritelnost.html" target="_blank">политиката за поверителност</a> на ПТП 24.</span></label><button class="kbtn">Регистрирай ме</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="vhod">Имам профил</button></div><div class="alt"><a class="lnk" href="https://trenazhor.ptp24.eu/vhod?r=site">Вход без парола (Google или код по имейл)</a></div>`,
  zab:`<h2>Забравена парола</h2><label>Имейл<input name="email" type="email" autocomplete="email" required></label><button class="kbtn">Изпрати линк</button><p class="kst" role="status"></p><div class="alt"><button type="button" class="lnk" data-auth="vhod">Към вход</button></div>`,
- akaunt:()=>`<h2>${kesc(ME.ime)}</h2><p class="kn">${kesc(ME.email)}</p>${ME.mc?'<p class="kst no">Влезли сте с временна парола – моля, сменете я.</p>':''}<label>Текуща парола<input name="stara" type="password" autocomplete="current-password" required></label><label>Нова парола (поне 8 знака)<input name="nova" type="password" minlength="8" autocomplete="new-password" required></label><button class="kbtn">Смени паролата</button><p class="kst" role="status"></p><div class="alt">${ME.admin?'<a class="lnk" href="/api/admin" target="_blank">Администрация</a>':''}${ME.staff?'<a class="lnk" href="/api/chernovi" target="_blank">Моите чернови</a>':''}<button type="button" class="lnk" data-izhod>Изход</button></div>`};
+ akaunt:()=>`<h2>${kesc(ME.ime)}</h2><p class="kn">${kesc(ME.email)}</p>${ME.mc?'<p class="kst no">Влезли сте с временна парола – моля, сменете я.</p>':''}${ME.np?'<p class="kn">Влизате без парола (с Google или код по имейл). Ако желаете, задайте парола за вход и с нея.</p>':'<label>Текуща парола<input name="stara" type="password" autocomplete="current-password" required></label>'}<label>${ME.np?'Парола':'Нова парола'} (поне 8 знака)<input name="nova" type="password" minlength="8" autocomplete="new-password" required></label><label class="cb"><input type="checkbox" data-showpw> Покажи паролата</label><button class="kbtn">${ME.np?'Задай паролата':'Смени паролата'}</button><p class="kst" role="status"></p><div class="alt">${ME.admin?'<a class="lnk" href="/api/admin" target="_blank">Администрация</a>':''}${ME.staff?'<a class="lnk" href="/api/chernovi" target="_blank">Моите чернови</a>':''}<button type="button" class="lnk" data-izhod>Изход</button></div>`};
 const dlg=document.getElementById('auth'),af=document.getElementById('authf');
+af.addEventListener('change',e=>{if(e.target.matches('[data-showpw]'))af.querySelectorAll('input[name=parola],input[name=stara],input[name=nova]').forEach(i=>i.type=e.target.checked?'text':'password')});
+if(/[?&]vhod=ok/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}
 function openA(m){af.dataset.m=m;const t=AU[m];af.innerHTML=typeof t==='function'?t():t;if(!dlg.open)dlg.showModal();const i=af.querySelector('input');if(i)i.focus()}
 document.getElementById('acct').addEventListener('click',e=>{e.preventDefault();openA(ME?'akaunt':'vhod')});
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-auth]');if(a){e.preventDefault();openA(a.dataset.auth)}
  if(e.target.closest('[data-close]'))dlg.close();
  if(e.target.closest('[data-izhod]')){await api('izhod',{});ME=null;meUI();dlg.close()}});
-af.addEventListener('submit',async e=>{e.preventDefault();const m=af.dataset.m,st=af.querySelector('.kst'),b=af.querySelector('.kbtn'),o={};af.querySelectorAll('input').forEach(i=>o[i.name]=i.value);
+af.addEventListener('submit',async e=>{e.preventDefault();const m=af.dataset.m,st=af.querySelector('.kst'),b=af.querySelector('.kbtn'),o={};af.querySelectorAll('input[name]').forEach(i=>o[i.name]=i.type==='checkbox'?(i.checked?1:0):i.value);
+ if(m==='reg'&&!o.sagl){st.className='kst no';st.textContent='Моля, приемете правилата и политиката за поверителност.';return}
  b.disabled=true;st.className='kst';st.textContent='Момент…';
  const ep={vhod:'vhod',reg:'reg',zab:'zabravena',akaunt:'parola'}[m];
  try{const r=await api(ep,o);if(!r.ok)throw r.j.error||0;
   if(m==='vhod'){ME={ime:r.j.ime,email:o.email,mc:r.j.mc};try{const z=await api('az');if(z.j&&z.j.ime)ME=z.j}catch(_){};meUI();if(ME.mc)openA('akaunt');else dlg.close()}
   else if(m==='reg'){st.className='kst ok';st.textContent='Изпратихме ви писмо – натиснете „Потвърждавам профила“ в него (вижте и „Спам“).'}
   else if(m==='zab'){st.className='kst ok';st.textContent='Ако има профил с този имейл, изпратихме линк за нова парола.'}
-  else{ME.mc=0;st.className='kst ok';st.textContent='Паролата е сменена.';af.querySelectorAll('input').forEach(i=>i.value='')}}
+  else{const np=ME.np;ME.mc=0;ME.np=0;st.className='kst ok';st.textContent=np?'Паролата е зададена.':'Паролата е сменена.';af.querySelectorAll('input[type=password],input[type=text]').forEach(i=>i.value='')}}
  catch(x){st.className='kst no';st.textContent=typeof x==='string'&&x?x:'Нещо се обърка. Опитайте отново.'}
  finally{b.disabled=false}});
 </script>
