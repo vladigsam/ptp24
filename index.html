@@ -297,7 +297,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 .mast .mnav::-webkit-scrollbar{display:none}
 .mast .mnav a{flex:none;white-space:nowrap;padding:8px 11px;border-radius:8px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;margin:0;border:0}
 .mast .mnav a:hover,.mast .mnav a:focus-visible{background:var(--soft);color:var(--red)}
-.mast .mnav a[aria-current]{color:var(--red)}
+.mast .mnav a[aria-current]{color:var(--red)}.mnav a.simb{background:#d40000;color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:6px;animation:simp 2.4s ease-in-out infinite}.mnav a.simb:hover,.mnav a.simb:focus-visible{background:#ff1a1a;color:#fff;animation:none;box-shadow:0 0 0 3px rgba(212,0,0,.25)}.mnav a.simb .sw{display:inline-block;animation:simw 3s ease-in-out infinite}@keyframes simp{0%,100%{box-shadow:0 0 0 0 rgba(212,0,0,.45)}50%{box-shadow:0 0 0 6px rgba(212,0,0,0)}}@keyframes simw{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-25deg)}90%{transform:rotate(25deg)}}@media (prefers-reduced-motion:reduce){.mnav a.simb,.mnav a.simb .sw{animation:none}}
 .mast .pill{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap}
 .mast .pill:hover{filter:brightness(1.1)}
 .mast .mact .acct{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:7px 14px;color:var(--ink);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;margin:0}
@@ -319,7 +319,7 @@ nav .acct{border:1px solid var(--ln);border-radius:999px;margin-left:6px}
 <header class="mast"><div class="wrap">
  <a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="119" height="42" style="display:block;height:42px;width:auto;border-radius:6px"><h1>катастрофи и пътни новини от цяла България</h1></a>
  <div class="mact"><a class="pill" href="#pishete">Пишете ни</a><a href="#" class="acct" id="acct">Вход</a></div>
- <nav class="mnav" aria-label="Разделите на сайта"><a href="#emisia">Новини</a><a href="#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav>
+ <nav class="mnav" aria-label="Разделите на сайта"><a href="#emisia">Новини</a><a href="#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a class="simb" href="https://trenazhor.ptp24.eu/" title="Можете ли да спрете навреме? Тренажорен симулатор на ПТП 24"><span class="sw" aria-hidden="true">🛞</span><span class="lx">Симулатор на ПТП</span><span class="sx">Симулатор</span></a><a href="#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav>
 </div></header>
 <div class="tick" aria-label="Последни новини"><div class="wrap"><em>ПОСЛЕДНО</em><div class="tkv"><div class="tkr" id="tkr"></div></div></div></div>
 
