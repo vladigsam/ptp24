@@ -1,26 +1,28 @@
 {
  "167687": {
   "seen": [
-   "stan_list:d4dcea57761f",
-   "activity:46f674a98c90",
-   "standp_list:52cadc42eb34",
-   "steno_hall:87305b692320",
-   "activity:db3b60032afa",
-   "steno_hall:402862996441",
-   "activity:d612f8870163",
-   "standp_list:09b145aa583e",
-   "activity:c5036b22a024",
    "steno_hall:c71040ccffb7",
-   "activity:cab2a5df219a",
    "activity:5db58ec920fe",
+   "stan_list:d4dcea57761f",
+   "steno_hall:402862996441",
    "steno_com:7b7fa0ecf841",
+   "standp_list:52cadc42eb34",
+   "activity:c5036b22a024",
+   "activity:db3b60032afa",
+   "steno_hall:87305b692320",
+   "activity:46f674a98c90",
+   "activity:d04b51e11caa",
+   "activity:cab2a5df219a",
+   "standp_list:09b145aa583e",
+   "activity:d612f8870163",
+   "activity:7320b8f06dd4",
    "order:150bf3d67b5a",
    "steno_hall:ea33696b87a7",
-   "activity:cb7cc334c7c2",
-   "activity:7320b8f06dd4",
-   "activity:d04b51e11caa"
+   "dv:117",
+   "final:Закон за изменение на Наказателно-процесуалния кодекс",
+   "activity:cb7cc334c7c2"
   ],
-  "checked": "2026-12-29T13:23:21+02:00",
+  "checked": "2026-12-29T18:23:23+02:00",
   "log": [
    {
     "t": "2026-12-15T15:23:23+02:00",
@@ -134,6 +136,21 @@
       "2026-12-18",
       "Гласуване в пленарна зала",
       "Народното събрание – обсъждане на второ гласуване"
+     ]
+    ]
+   },
+   {
+    "t": "2026-12-29T18:23:23+02:00",
+    "new": [
+     [
+      "",
+      "Приет окончателно от Народното събрание",
+      "Закон за изменение на Наказателно-процесуалния кодекс"
+     ],
+     [
+      "",
+      "Обнародван в „Държавен вестник“",
+      "ДВ, бр. 117 от 2026 г."
      ]
     ]
    }
