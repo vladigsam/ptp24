@@ -72,10 +72,11 @@ footer{border-top:3px solid var(--ink);margin-top:40px;padding-block:22px;font-s
 .mast .mnav{grid-column:1/-1;grid-row:2;justify-content:flex-start;border-top:1px solid var(--ln);padding-top:4px}
 .mast .sx{display:none}
 @media(max-width:600px){.mast .lx{display:none}.mast .sx{display:inline}}
+.mnav a.simb{background:#d40000;color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:6px;animation:simp 2.4s ease-in-out infinite}.mnav a.simb:hover,.mnav a.simb:focus-visible{background:#ff1a1a;color:#fff;animation:none;box-shadow:0 0 0 3px rgba(212,0,0,.25)}.mnav a.simb .sw{display:inline-block;animation:simw 3s ease-in-out infinite}@keyframes simp{0%,100%{box-shadow:0 0 0 0 rgba(212,0,0,.45)}50%{box-shadow:0 0 0 6px rgba(212,0,0,0)}}@keyframes simw{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-25deg)}90%{transform:rotate(25deg)}}@media (prefers-reduced-motion:reduce){.mnav a.simb,.mnav a.simb .sw{animation:none}}
 '''
 NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><img src="/img/ptp24-logo.png" alt="ПТП 24" width="114" height="40"></a>'
        '<div class="mact"><a class="pill" href="/#pishete">Пишете ни</a></div>'
-       '<nav class="mnav" aria-label="Разделите на сайта"><a href="/#emisia">Новини</a><a href="/#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="/#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav></div></header>')
+       '<nav class="mnav" aria-label="Разделите на сайта"><a href="/#emisia">Новини</a><a href="/#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a class="simb" href="https://trenazhor.ptp24.eu/" title="Можете ли да спрете навреме? Тренажорен симулатор на ПТП 24"><span class="sw" aria-hidden="true">🛞</span><span class="lx">Симулатор на ПТП</span><span class="sx">Симулатор</span></a><a href="/#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav></div></header>')
 FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>'
         '<a href="/za-nas">За нас</a> · <a href="/avtor/vladislav-samohodov">Автор</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · '
         '<a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer>')
@@ -101,7 +102,7 @@ def page(title, desc, path, body, jsonld=None, extra_head='', nav=None, robots='
             f'<meta property="og:image" content="{og or SITE + "/og.png"}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="{675 if og and og.endswith("-g.jpg") else 630}">'
             f'<meta name="twitter:image" content="{og or SITE + "/og.png"}"><meta property="og:locale" content="bg_BG"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="ПТП 24" href="/rss.xml">'
-            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=4">{robots or ROBOTS}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
+            f'{FONTS}<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/p.css?v=5">{robots or ROBOTS}{extra_head}{ld}</head><body>{nav or cur_nav(path)}<main class="wrap">{body}</main>{FOOT}{CFB}</body></html>\n')
 
 def write(rel, text, changed):
     p = os.path.join(ROOT, rel)
@@ -666,6 +667,8 @@ LOGO_IDX = [   # логата на ПТП 24 в началната страни�
     ('ME={ime:r.j.ime,email:o.email,mc:r.j.mc};meUI();', "ME={ime:r.j.ime,email:o.email,mc:r.j.mc};try{const z=await api('az');if(z.j&&z.j.ime)ME=z.j}catch(_){};meUI();"),   # след вход – админ флагът от /api/az (връзката „Служебни профили“)
     ('${ME.admin?\'<a class="lnk" href="/api/admin" target="_blank">Служебни профили</a>\':\'\'}', '${ME.admin?\'<a class="lnk" href="/api/admin" target="_blank">Администрация</a>\':\'\'}${ME.staff?\'<a class="lnk" href="/api/chernovi" target="_blank">Моите чернови</a>\':\'\'}'),   # връзки в менюто на профила: администрация и черновите на служителите
     ("""${c.r?'<span class="rg" title="Регистриран потребител">✔</span>':''}""", ''),   # без отметка ✔ до името в коментарите
+    ('<a href="/karta">Карта<span class="lx"> и статистика</span></a><a href="#eksperti">', '<a href="/karta">Карта<span class="lx"> и статистика</span></a><a class="simb" href="https://trenazhor.ptp24.eu/" title="Можете ли да спрете навреме? Тренажорен симулатор на ПТП 24"><span class="sw" aria-hidden="true">🛞</span><span class="lx">Симулатор на ПТП</span><span class="sx">Симулатор</span></a><a href="#eksperti">'),   # бутон „Симулатор на ПТП“ в менюто на началната страница
+    ('.mnav a[aria-current]{color:var(--red)}', '.mnav a[aria-current]{color:var(--red)}.mnav a.simb{background:#d40000;color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:6px;animation:simp 2.4s ease-in-out infinite}.mnav a.simb:hover,.mnav a.simb:focus-visible{background:#ff1a1a;color:#fff;animation:none;box-shadow:0 0 0 3px rgba(212,0,0,.25)}.mnav a.simb .sw{display:inline-block;animation:simw 3s ease-in-out infinite}@keyframes simp{0%,100%{box-shadow:0 0 0 0 rgba(212,0,0,.45)}50%{box-shadow:0 0 0 6px rgba(212,0,0,0)}}@keyframes simw{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-25deg)}90%{transform:rotate(25deg)}}@media (prefers-reduced-motion:reduce){.mnav a.simb,.mnav a.simb .sw{animation:none}}'),   # стил на бутона „Симулатор на ПТП“
 ]
 
 def logo_index(changed):
