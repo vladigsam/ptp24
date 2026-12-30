@@ -75,7 +75,8 @@ def message(i, link=None):
     toll = []
     if int(i.get('killed') or 0): toll.append(f'загинали: {i["killed"]}')
     if int(i.get('injured') or 0): toll.append(f'пострадали: {i["injured"]}')
-    parts = [f'{head} | {i["title"]}', '',
+    first = 'Както ПТП 24 първи съобщи: ' if i.get('po_api') else ''   # новина след АПИ – ПТП 24 е съобщило първо
+    parts = [f'{head} | {first}{i["title"]}', '',
              f'📍 {i.get("place") or i["region"]} · {".".join(reversed(i["date"].split("-")))} {i.get("time", "")}'.strip() + (f' · {", ".join(toll)}' if toll else ''),
              '', body(i)]
     if i.get('type') == 'ПТП':
