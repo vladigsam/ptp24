@@ -259,7 +259,7 @@ def karta(items, months):
     years = sorted({m[:4] for m in months}, reverse=True)
     yopts = ''.join(f'<option value="y{y}">цялата {y} г.</option>' for y in years)
     head = ('<link rel="stylesheet" href="/lib/leaflet/leaflet.css">'
-            '<style>#map{height:min(70vh,620px);border-radius:12px;border:1px solid var(--ln);margin:12px 0}.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}'
+            '<style>#map{position:relative;z-index:0;isolation:isolate;height:min(70vh,620px);border-radius:12px;border:1px solid var(--ln);margin:12px 0}.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}'
             '.ctl select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}.sum{font-size:15px;color:var(--mut)}</style>')
     body = (f'<h1>Карта на ПТП по области</h1><p>Кръговете показват броя на новините за ПТП и съдебни дела в областта за избрания период; '
             f'в скоби – загинали и ранени при самите ПТП по публикуваните данни (без статистики и съдебни дела, за да не се броят два пъти). Натиснете кръг за подробности.</p>'
@@ -285,7 +285,7 @@ per.onchange=draw;draw();</script>''')
 # ---------- Карта на ПТП по отворените данни на МВР (novini/mvr/*.json, scripts/mvr.py) ----------
 KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel="stylesheet" href="/lib/markercluster/MarkerCluster.css"><link rel="stylesheet" href="/lib/markercluster/MarkerCluster.Default.css"><style>
 .kpop .kw{margin-top:4px;padding-top:4px;border-top:1px solid #e5e7eb;color:#334155}
-#kmap{height:min(72vh,680px);border-radius:14px;border:1px solid var(--ln);margin:12px 0;background:light-dark(#e9ebed,#1b1e22)}
+#kmap{position:relative;z-index:0;isolation:isolate;height:min(72vh,680px);border-radius:14px;border:1px solid var(--ln);margin:12px 0;background:light-dark(#e9ebed,#1b1e22)}
 #kmap .leaflet-control-zoom a,#kmap .khome a{width:44px;height:44px;line-height:44px;font-size:26px}#kmap .khome a{display:block;text-align:center;background:#fff;color:#111;text-decoration:none;font-size:13px;line-height:1.1;font-weight:700;padding-top:6px;box-sizing:border-box}
 #kmap .khome a:hover{background:#f4f4f4}.khint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:800;background:rgba(17,17,17,.78);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .3s}
 .kctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:14px 0 6px}.kctl label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
