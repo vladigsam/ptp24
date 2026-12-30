@@ -210,6 +210,21 @@ def news_sitemap(items, changed):
 
 CI = {'ПТП': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Пътна обстановка': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Съдебна хроника': '<img class="ci" src="/img/ptp24-sad.png" alt="" width="30" height="34">'}
 
+def geo_map(i):
+    """Мини карта на участъка по данни на АПИ (OpenStreetMap) – за новините от АПИ и „Както ПТП 24 първи съобщи…“."""
+    g = i.get('geo') or {}
+    if not (g.get('l') or g.get('p')): return ''
+    G = json.dumps({'l': g.get('l') or [], 'p': g.get('p')}, separators=(',', ':'))
+    return ('<figure class="gmap"><div id="gm" role="img" aria-label="Карта на участъка" style="height:340px;border-radius:12px;border:1px solid #e3e5e8;position:relative;z-index:0"></div>'
+            '<figcaption style="font-size:13px;color:#5f6368;margin-top:6px">Участъкът по данни на АПИ (червено) и мястото на ПТП · карта © OpenStreetMap · '
+            '<a href="/karta#sega">цялата пътна обстановка сега →</a></figcaption></figure>'
+            '<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><script src="/lib/leaflet/leaflet.js"></script>'
+            '<script>(()=>{try{const G=' + G + ',m=L.map("gm",{scrollWheelZoom:false});'
+            'L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap"}).addTo(m);const b=[];'
+            'G.l.forEach(l=>{L.polyline(l,{color:"#d00",weight:5,opacity:.85}).addTo(m);b.push(...l)});'
+            'if(G.p){L.circleMarker(G.p,{radius:8,color:"#fff",weight:2,fillColor:"#d00",fillOpacity:1}).addTo(m);b.push(G.p)}'
+            'if(b.length>1)m.fitBounds(b,{padding:[30,30],maxZoom:15});else m.setView(b[0],14)}catch(e){}})()</script>')
+
 def news_page(i):
     sl = PSLUG_X[i['region']]; m = i['date'][:7]
     pid = i.get('img') if ilu.live(i.get('img')) else ilu.pick(i)   # махната снимка → нова от запаса
@@ -219,6 +234,7 @@ def news_page(i):
             f'<h1>{e(i["title"])}</h1>' + (f'<p class="kick">{e(i["place"])}</p>' if i.get('place') else '') +
             (f'<figure class="ilu"><img src="{ilu.src(pid)}" alt="Илюстрация: {e(i["title"])}" width="1200" height="800" loading="eager"><figcaption>{ilu.credit_html(pid)}</figcaption></figure>' if pid else '') +
             (''.join(f'<p>{e(x)}</p>' for x in re.split(r'\n\s*\n', i['text']) if x.strip()) if i.get('text') else f'<p class="lead">{e(i["summary"])}</p>') +
+            geo_map(i) +
             (f'<div class="box"><b>Етап на делото</b>{e(i["case"])}</div>' if i.get('case') else '') +
             '<h2>Коментари</h2>' + f'<div id="kl" data-id="{e(i["id"])}"></div>' +
             ('<div class="ochev"><b>Търсят се очевидци</b><p>Ако сте очевидец на това ПТП или разполагате със снимки, видеозапис или други данни за него, пишете на ПТП 24. Изпратените материали могат да бъдат публикувани след преценка и обработка от редакцията (например заличаване на лица и регистрационни номера).</p><a class="pill" href="/#pishete">Пишете ни</a></div>' if i.get('type') == 'ПТП' else '') +

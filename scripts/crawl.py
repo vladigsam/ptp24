@@ -347,7 +347,13 @@ def api_candidates(seen):
         except Exception: pass
         txt = (f'ПТП по данни на АПИ (системата „Сега на пътя“): път {e.get("r") or "–"}; ОПУ {e.get("o") or "–"} (областта); '
                f'начало {_sof(e.get("a")) or "–"} ч.; край {do}. {e.get("x") or e.get("c") or ""}{pt}')
-        out.append({'title': txt[:1500], 'source': API_SRC, 'url': API_URL + str(e['i']), 'od': True, 'api': True})
+        geo = {}
+        try:
+            ls = [l for l in (e.get('l') or []) if isinstance(l, list) and len(l) > 1][:4]
+            geo['l'] = [[[round(float(q[0]), 5), round(float(q[1]), 5)] for q in l[::max(1, len(l) // 60)] + [l[-1]]] for l in ls]
+            if e.get('p'): geo['p'] = [round(float(e['p'][0][0]), 5), round(float(e['p'][0][1]), 5)]
+        except Exception: geo = {}
+        out.append({'title': txt[:1500], 'source': API_SRC, 'url': API_URL + str(e['i']), 'od': True, 'api': True, 'geo': geo if (geo.get('l') or geo.get('p')) else None})
         if len(out) >= 5: break
     return out, done
 
@@ -1272,12 +1278,14 @@ def main():
                     log('Claude пакет', k, e)
             if not okn: raise RuntimeError('няма успешен отговор от Claude')
             AF = {i['id']: i for i in items if i.get('af')}
+            GEO = {c['url']: c['geo'] for c in cands if c.get('geo')}   # участъкът по АПИ – мини карта в новината
             for raw in raws:
                 o = clean(raw)
                 up = AF.get(str((raw or {}).get('upd') or ''))
                 if o and up and not o['sources'][0]['url'].startswith(API_URL) and o['id'] not in {i['id'] for i in items}:   # нова новина „Както ПТП 24 първи съобщи по данни на АПИ…“ + новите данни
                     o['sources'] = (o['sources'] + [s for s in up.get('sources', []) if s['url'].startswith(API_URL)])[:4]
                     o['added'] = NOW.isoformat(timespec='seconds'); o['po_api'] = up['id']
+                    if up.get('geo'): o['geo'] = up['geo']
                     up.pop('af', None); AF.pop(up['id'], None)            # по-нататък – като обикновена публикувана новина
                     keyset.add((o['date'], o['region'], norm(o.get('place', ''))[:14])); towns.add((o['date'], o['region'], town(o.get('place', ''))))
                     items.append(o); added += 1; log('нова новина след АПИ', up['id'], o['title'][:60]); continue
@@ -1291,7 +1299,9 @@ def main():
                     log('повторение – пропуснато', o['title'][:60]); continue
                 keyset.add(kk); towns.add((o['date'], o['region'], town(o.get('place', ''))))
                 o['added'] = NOW.isoformat(timespec='seconds')   # кога е публикувано в сайта
-                if o['sources'][0]['url'].startswith(API_URL): o['af'] = 1
+                if o['sources'][0]['url'].startswith(API_URL):
+                    o['af'] = 1
+                    if GEO.get(o['sources'][0]['url']): o['geo'] = GEO[o['sources'][0]['url']]
                 items.append(o); added += 1
             ensure_style(items[len(items) - added:])
             try:                          # новите id – за публикуването във Facebook (scripts/facebook.py)
