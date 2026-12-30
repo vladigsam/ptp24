@@ -52,6 +52,8 @@ details.links{margin:26px 0;border:1px solid var(--ln);border-radius:12px;paddin
 .klay label:has(input:checked){border-color:var(--ink);background:var(--soft)}.klay input{width:22px;height:22px;accent-color:#111;flex:none;margin:0}
 .klay b{display:block;font-size:16px}.klay small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 .klay .ld{width:34px;height:34px;flex:none;display:grid;place-items:center}
+#kalg{border-left:3px solid #1a7f37;padding-left:8px}.kanote{margin:4px 0 0;font-size:13px;color:#1a7f37}
+.kpl hr{border:0;border-top:1px solid #e3e6ea;margin:8px 0}
 .kgrp{font:700 12px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 0}
 .klg .ai{width:18px;height:18px;border:0;box-shadow:none;border-radius:0;display:inline-grid}
 .kalive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:5px;vertical-align:1px;animation:kpl 2s infinite}@keyframes kpl{50%{opacity:.3}}
@@ -64,13 +66,13 @@ details.links{margin:26px 0;border:1px solid var(--ln);border-radius:12px;paddin
 <section id="karta"><span id="api"></span>
 <p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.<span id="kapit" hidden> Слоят <b>„Сега на пътя“ по данни на АПИ</b> показва текущите затворени участъци, ограничения, ремонти, срутища и неблагоприятни пътни условия, обновявани на 15 минути; слоевете се включват и изключват от бутоните.</span></p><div class="klay" id="klay" hidden role="group" aria-label="Слоеве на картата"><label><input type="checkbox" id="lmvr" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="12" r="5" fill="#e10600" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="9" r="4" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="21" r="6" fill="#6d3b1f" stroke="#fff" stroke-width="1.5"/></svg></span><span><b>ПТП – данни на МВР</b><small id="lmvrs">произшествията за избрания период</small></span></label><label><input type="checkbox" id="lapi" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="5 5"/></svg></span><span><b>Сега на пътя – данни на АПИ</b><small id="lapis">зареждане…</small></span></label></div>
 <div class="kctl">
- <label>Период<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
+ <label>Период (ПТП – МВР)<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
  <span class="kcus" id="kcus" hidden><label>от (дата и час)<input type="datetime-local" id="kfrom"></label><label>до (дата и час)<input type="datetime-local" id="kto"></label></span>
  <label>Област<select id="kreg"><option value="">цялата страна</option></select></label>
  <label>Път<select id="kroad"><option value="">всички</option><option value="1121">автомагистрала</option><option value="1122">път I клас</option><option value="1123">път II клас</option><option value="1124">път III клас</option><option value="out">извън населено място</option><option value="in">в населено място</option></select></label>
  <span class="chk"><input type="checkbox" id="ksev"><label for="ksev" style="display:inline;color:var(--ink);font-size:15px">само с пострадали</label></span>
 </div>
-<p class="kgrp" id="kgm" hidden>ПТП – МВР (за периода и областта по-горе)</p><div class="klg" id="klg" role="group" aria-label="Видове ПТП"></div><p class="kgrp" id="kga" hidden>Сега на пътя – АПИ</p><div class="klg" id="kalg" hidden role="group" aria-label="Видове събития по данни на АПИ"></div>
+<p class="kgrp" id="kgm" hidden>ПТП – МВР (за периода и областта по-горе)</p><div class="klg" id="klg" role="group" aria-label="Видове ПТП"></div><p class="kgrp" id="kga" hidden>Сега на пътя – АПИ · в момента</p><p class="knote kanote" id="kanote" hidden>Периодът, областта и видът път се отнасят само за ПТП по данни на МВР. „Сега на пътя“ показва текущата обстановка по данни на АПИ, независимо от тях.</p><div class="klg" id="kalg" hidden role="group" aria-label="Видове събития по данни на АПИ"></div>
 <div id="kmap" role="region" aria-label="Карта на ПТП"></div>
 <p class="knote" id="kinfo">Зареждане на данните…</p><p class="knote" id="kainfo"></p>
 <div class="kst" id="kst"></div>
@@ -103,7 +105,13 @@ const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const SAT=L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Сателитно изображение &copy; Esri, Maxar, Earthstar Geographics · данни: МВР'}),
  L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18})]);
 L.control.layers({'Карта':OSM,'Сателит с пътища':SAT},null,{position:'topright'}).addTo(map);
-const R=L.canvas({padding:.3});
+const TOUCH=matchMedia('(pointer:coarse)').matches,R=L.canvas({padding:.3,tolerance:TOUCH?14:7});   // по-голяма зона за натискане на точките
+let MLV=[];
+function kclick(e){const p0=map.latLngToContainerPoint(e.latlng),lim=(TOUCH?16:9)+e.target.options.radius,near=[];   // всички видими ПТП около мястото на натискане
+ for(const m of MLV){if(lay.getVisibleParent(m)!==m)continue;const q=map.latLngToContainerPoint(m.getLatLng());const d=Math.hypot(q.x-p0.x,q.y-p0.y);if(d<=lim)near.push([d,m._r])}
+ near.sort((a,b)=>a[0]-b[0]);const L1=near.map(x=>x[1]);if(!L1.length)L1.push(e.target._r);
+ const html=L1.length===1?pop(L1[0]):`<div class="kpop"><b>${nf(L1.length)} ПТП на това място</b></div><div class="kpl">`+L1.slice(0,10).map(pop).join('<hr>')+(L1.length>10?`<p class="knote">… и още ${nf(L1.length-10)} – приближете картата.</p>`:'')+'</div>';
+ L.popup({maxHeight:TOUCH?300:380,autoPanPadding:[20,20]}).setLatLng(e.target.getLatLng()).setContent(html).openOn(map)}
 let lay=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,disableClusteringAtZoom:12,showCoverageOnHover:false,spiderfyOnMaxZoom:false}).addTo(map);
 function pop(r){const sp=META.spot[r.spot],rd=META.road[r.road];
  return `<div class="kpop"><b>${esc(META.type[r.t]||'ПТП')}</b><br>${fdt(r.m)}<br>${esc(tc(r.loc))}${r.mun?', общ. '+esc(tc(r.mun)):''}, обл. ${esc(tc(r.reg))}<br>`+
@@ -125,7 +133,7 @@ function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt
  const vis=L0.filter(r=>ON[cat(r)]);lay.clearLayers();const pts=vis.filter(r=>r.la>40&&r.lo>21);
  const big=pts.length>120000,shown=big?pts.filter(r=>r.d||r.i):pts;
  const ML=[];shown.sort((x,y)=>(x.d?2:x.i?1:0)-(y.d?2:y.i?1:0)).forEach(r=>{const k=cat(r),c=CATS[k][1];
-  ML.push(L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:3.6,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85}).on('click',e=>L.popup().setLatLng(e.latlng).setContent(pop(r)).openOn(map)))});lay.addLayers(ML);
+  const m=L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:4.5,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85});m._r=r;ML.push(m.on('click',kclick))});lay.addLayers(ML);MLV=ML;
  const D=vis.reduce((s,r)=>s+r.d,0),I=vis.reduce((s,r)=>s+r.i,0),S=vis.filter(r=>r.d||r.i).length;
  $('lmvrs').textContent=`${nf(vis.length)} ПТП за избрания период · ${nf(D)} загинали, ${nf(I)} ранени`;$('kst').innerHTML=`<div><b>${nf(vis.length)}</b><span>ПТП</span></div><div><b>${nf(S)}</b><span>с пострадали (тежки)</span></div><div class="d"><b>${nf(D)}</b><span>загинали</span></div><div class="i"><b>${nf(I)}</b><span>ранени</span></div>`;
  $('kinfo').textContent=($('kper').value==='c'?`Период: ${klbl()} ч. `:'')+(big?`На картата са само ПТП с пострадали (${nf(shown.length)}) – за всички точки изберете по-кратък период или област. `:'')+(pts.length<vis.length?`${nf(vis.length-pts.length)} ПТП са без координати и са само в статистиката. `:'')+`Данните на МВР са обновени на ${META.updated.slice(8,10)}.${META.updated.slice(5,7)}.${META.updated.slice(0,4)} в ${META.updated.slice(11,16)} ч.`;
@@ -156,7 +164,7 @@ function apop(f){const c=ACAT[f.k]||ACAT.ogranichenie,txt=esc(f.x||f.c||'').repl
  return `<div class="apop"><div class="h">${asvg(f.k,22)}<b style="color:${c[1]}">${esc(c[0])}</b>${f.r?` <span class="r">${esc(f.r)}</span>`:''}</div>`+
  (txt?`<div class="t">${txt}</div>`:'')+(f.c&&f.x?`<div class="m">Причина: ${esc(f.c)}</div>`:'')+
  `<div class="m">${f.a?'От '+adt(f.a):''}${f.b?' до '+adt(f.b):(f.a?' – до отстраняване':'')}</div>`+
- `<div class="m">Обновено от АПИ: ${adt(f.u)||'—'}</div><div class="m" style="color:#8a8f98">Източник: Агенция „Пътна инфраструктура“ – Национална точка за достъп</div></div>`}
+ `<div class="m">Обновено от АПИ: ${adt(f.u)||'—'}</div><div class="m" style="color:#8a8f98">Източник: Агенция „Пътна инфраструктура“ – общественодостъпни данни (traffic.api.bg)</div></div>`}
 function amid(f){if(f.p&&f.p.length)return f.p[0];let best=null,n=0;for(const l of f.l||[])if(l.length>n){n=l.length;best=l}return best?best[Math.floor(best.length/2)]:null}
 function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers());if(!APID)return;const cnt={};APID.f.forEach(f=>cnt[f.k]=(cnt[f.k]||0)+1);
  $('kalg').innerHTML=Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>`<button type="button" data-k="${k}" aria-pressed="${AON[k]}"><span class="ai">${asvg(k,18)}</span>${n} <em>${nf(cnt[k]||0)}</em></button>`).join('')||'<span class="knote">Няма активни събития.</span>';
@@ -170,14 +178,14 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
   const m=amid(f);if(m){const mk=L.marker(m,{icon:L.divIcon({className:'aico',html:asvg(f.k,AMAJOR[f.k]?28:22),iconSize:AMAJOR[f.k]?[28,28]:[22,22]}),zIndexOffset:AMAJOR[f.k]?1000:0,keyboard:true,title:tip}).bindPopup(pp);
    AICO[ATIER[f.k]??10].addLayer(mk)}}
  azoom();const tot=APID.f.length;
- $('lapis').innerHTML=`<span class="kalive"></span>${nf(tot)} активни събития · обновено ${adt(APID.t)}`;
- $('kainfo').innerHTML=on?`<b>Сега на пътя (АПИ):</b> ${nf(tot)} активни събития – ${Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>n+' '+nf(cnt[k])).join(', ')}. Данните са обновени от АПИ в ${adt(APID.t)} и се опресняват на 15 минути. Отсечките са по координатите на АПИ; при отдалечаване остават само линиите и иконите на ПТП – приближете картата, за да видите иконите на останалите събития.`:''}
+ $('lapis').innerHTML=`<span class="kalive"></span>${nf(tot)} активни събития · обновено ${adt(APID.t)}`;$('kga').innerHTML=`<span class="kalive"></span>Сега на пътя – АПИ · в момента (към ${adt(APID.t)})`;
+ $('kainfo').innerHTML=on?`<b>Сега на пътя (АПИ):</b> ${nf(tot)} активни събития – ${Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>n+' '+nf(cnt[k])).join(', ')}. Данните са общественодостъпни – публикувани от Агенция „Пътна инфраструктура“ (АПИ) на traffic.api.bg. Обновени са от АПИ в ${adt(APID.t)} и се опресняват на 15 минути. Отсечките са по координатите на АПИ; при отдалечаване остават само линиите и иконите на ПТП – приближете картата, за да видите иконите на останалите събития.`:''}
 function azoom(){const z=map.getZoom(),on=$('lapi').checked;for(const t in AICO){const v=on&&z>=+t,g=AICO[t];if(v&&!map.hasLayer(g))g.addTo(map);if(!v&&map.hasLayer(g))map.removeLayer(g)}}
 map.on('zoomend',azoom);
 async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;let b=await r.arrayBuffer();if(new Uint8Array(b)[0]===31&&window.DecompressionStream)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));if(!d||!d.t||!Array.isArray(d.f))throw 0;
- const first=!APID;APID=d;if(first)['klay','kapit','kgm','kga','kalg'].forEach(i=>$(i).hidden=false);adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
+ const first=!APID;APID=d;if(first){['klay','kapit','kgm','kga','kalg'].forEach(i=>$(i).hidden=false);$('kanote').hidden=!$('lapi').checked}adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
 $('kalg').onclick=e=>{const b=e.target.closest('button');if(!b)return;AON[b.dataset.k]=!AON[b.dataset.k];adraw()};
-function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
+function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;$('kanote').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
 function mlay(){const on=$('lmvr').checked;if(on)lay.addTo(map);else map.removeLayer(lay);$('klg').hidden=!on;$('kgm').hidden=!on;$('kst').style.opacity=on?1:.45}
 $('lapi').onchange=alay;$('lmvr').onchange=mlay;
 aload();setInterval(()=>{if(document.visibilityState==='visible')aload()},5*60e3);
