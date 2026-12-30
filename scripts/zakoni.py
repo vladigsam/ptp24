@@ -6,7 +6,7 @@
 и само при ново идва писмо до redakcia@ptp24.eu – заглавие и линк. При първото пускане се запомня всичко без писмо."""
 import html, json, os, re, sys, urllib.parse, urllib.request
 
-UA = {'User-Agent': 'Mozilla/5.0 (ptp24.eu – наблюдение на нормативни промени; redakcia@ptp24.eu)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; ptp24.eu legal watch; redakcia@ptp24.eu)'}   # само латиница в заглавките
 SB = 'https://www.strategy.bg/bg/public-consultations'
 Q_STRATEGY = ['вещите лица', 'вещи лица', 'Закона за съдебната власт', 'Наказателно-процесуалния кодекс',
               'Гражданския процесуален кодекс']
