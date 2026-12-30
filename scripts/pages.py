@@ -436,7 +436,7 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
  $('kainfo').innerHTML=on?`<b>Сега на пътя (АПИ):</b> ${nf(tot)} активни събития – ${Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>n+' '+nf(cnt[k])).join(', ')}. Данните са обновени от АПИ в ${adt(APID.t)} и се опресняват на 15 минути. Отсечките са по координатите на АПИ; при отдалечаване остават само линиите и иконите на ПТП – приближете картата, за да видите иконите на останалите събития.`:''}
 function azoom(){const z=map.getZoom(),on=$('lapi').checked;for(const t in AICO){const v=on&&z>=+t,g=AICO[t];if(v&&!map.hasLayer(g))g.addTo(map);if(!v&&map.hasLayer(g))map.removeLayer(g)}}
 map.on('zoomend',azoom);
-async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();if(!d||!d.t||!Array.isArray(d.f))throw 0;
+async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;let b=await r.arrayBuffer();if(new Uint8Array(b)[0]===31&&window.DecompressionStream)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));if(!d||!d.t||!Array.isArray(d.f))throw 0;
  const first=!APID;APID=d;if(first)['klay','kapit','kgm','kga','kalg'].forEach(i=>$(i).hidden=false);adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
 $('kalg').onclick=e=>{const b=e.target.closest('button');if(!b)return;AON[b.dataset.k]=!AON[b.dataset.k];adraw()};
 function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
