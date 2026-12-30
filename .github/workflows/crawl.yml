@@ -36,6 +36,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Pillow (снимка-карта за новините по АПИ)
+        run: pip install --quiet --disable-pip-version-check pillow || true
       - name: OIDC токен от GitHub
         uses: actions/github-script@v8
         with:
