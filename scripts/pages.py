@@ -370,7 +370,7 @@ L.control.layers({'Карта':OSM,'Сателит с пътища':SAT},null,{p
 const TOUCH=matchMedia('(pointer:coarse)').matches,R=L.canvas({padding:.3,tolerance:TOUCH?14:7});   // по-голяма зона за натискане на точките
 let MLV=[];
 function kclick(e){const p0=map.latLngToContainerPoint(e.latlng),lim=(TOUCH?16:9)+e.target.options.radius,near=[];   // всички видими ПТП около мястото на натискане
- for(const m of MLV){if(lay.getVisibleParent(m)!==m)continue;const q=map.latLngToContainerPoint(m.getLatLng());const d=Math.hypot(q.x-p0.x,q.y-p0.y);if(d<=lim)near.push([d,m._r])}
+ for(const m of MLV){if(!m._map)continue;const q=map.latLngToContainerPoint(m.getLatLng());const d=Math.hypot(q.x-p0.x,q.y-p0.y);if(d<=lim)near.push([d,m._r])}
  near.sort((a,b)=>a[0]-b[0]);const L1=near.map(x=>x[1]);if(!L1.length)L1.push(e.target._r);
  const html=L1.length===1?pop(L1[0]):`<div class="kpop"><b>${nf(L1.length)} ПТП на това място</b></div><div class="kpl">`+L1.slice(0,10).map(pop).join('<hr>')+(L1.length>10?`<p class="knote">… и още ${nf(L1.length-10)} – приближете картата.</p>`:'')+'</div>';
  L.popup({maxHeight:TOUCH?300:380,autoPanPadding:[20,20]}).setLatLng(e.target.getLatLng()).setContent(html).openOn(map)}
