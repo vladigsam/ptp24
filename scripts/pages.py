@@ -311,6 +311,7 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 .klay b{display:block;font-size:16px}.klay small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 .klay .ld{width:34px;height:34px;flex:none;display:grid;place-items:center}
 #kalg{border-left:3px solid #1a7f37;padding-left:8px}.kanote{margin:4px 0 0;font-size:13px;color:#1a7f37}
+.kpl hr{border:0;border-top:1px solid #e3e6ea;margin:8px 0}
 .kgrp{font:700 12px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 0}
 .klg .ai{width:18px;height:18px;border:0;box-shadow:none;border-radius:0;display:inline-grid}
 .kalive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:5px;vertical-align:1px;animation:kpl 2s infinite}@keyframes kpl{50%{opacity:.3}}
@@ -366,7 +367,13 @@ const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const SAT=L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Сателитно изображение &copy; Esri, Maxar, Earthstar Geographics · данни: МВР'}),
  L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18})]);
 L.control.layers({'Карта':OSM,'Сателит с пътища':SAT},null,{position:'topright'}).addTo(map);
-const R=L.canvas({padding:.3});
+const TOUCH=matchMedia('(pointer:coarse)').matches,R=L.canvas({padding:.3,tolerance:TOUCH?14:7});   // по-голяма зона за натискане на точките
+let MLV=[];
+function kclick(e){const p0=map.latLngToContainerPoint(e.latlng),lim=(TOUCH?16:9)+e.target.options.radius,near=[];   // всички видими ПТП около мястото на натискане
+ for(const m of MLV){if(lay.getVisibleParent(m)!==m)continue;const q=map.latLngToContainerPoint(m.getLatLng());const d=Math.hypot(q.x-p0.x,q.y-p0.y);if(d<=lim)near.push([d,m._r])}
+ near.sort((a,b)=>a[0]-b[0]);const L1=near.map(x=>x[1]);if(!L1.length)L1.push(e.target._r);
+ const html=L1.length===1?pop(L1[0]):`<div class="kpop"><b>${nf(L1.length)} ПТП на това място</b></div><div class="kpl">`+L1.slice(0,10).map(pop).join('<hr>')+(L1.length>10?`<p class="knote">… и още ${nf(L1.length-10)} – приближете картата.</p>`:'')+'</div>';
+ L.popup({maxHeight:TOUCH?300:380,autoPanPadding:[20,20]}).setLatLng(e.target.getLatLng()).setContent(html).openOn(map)}
 let lay=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,disableClusteringAtZoom:12,showCoverageOnHover:false,spiderfyOnMaxZoom:false}).addTo(map);
 function pop(r){const sp=META.spot[r.spot],rd=META.road[r.road];
  return `<div class="kpop"><b>${esc(META.type[r.t]||'ПТП')}</b><br>${fdt(r.m)}<br>${esc(tc(r.loc))}${r.mun?', общ. '+esc(tc(r.mun)):''}, обл. ${esc(tc(r.reg))}<br>`+
@@ -388,7 +395,7 @@ function draw(){const L0=filt(),cnt={};L0.forEach(r=>{const k=cat(r);cnt[k]=(cnt
  const vis=L0.filter(r=>ON[cat(r)]);lay.clearLayers();const pts=vis.filter(r=>r.la>40&&r.lo>21);
  const big=pts.length>120000,shown=big?pts.filter(r=>r.d||r.i):pts;
  const ML=[];shown.sort((x,y)=>(x.d?2:x.i?1:0)-(y.d?2:y.i?1:0)).forEach(r=>{const k=cat(r),c=CATS[k][1];
-  ML.push(L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:3.6,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85}).on('click',e=>L.popup().setLatLng(e.latlng).setContent(pop(r)).openOn(map)))});lay.addLayers(ML);
+  const m=L.circleMarker([r.la,r.lo],{renderer:R,radius:r.d?7:r.i?5:4.5,color:r.d||r.i?'#fff':c,weight:r.d||r.i?1.5:.5,fillColor:c,fillOpacity:r.d?1:.85});m._r=r;ML.push(m.on('click',kclick))});lay.addLayers(ML);MLV=ML;
  const D=vis.reduce((s,r)=>s+r.d,0),I=vis.reduce((s,r)=>s+r.i,0),S=vis.filter(r=>r.d||r.i).length;
  $('lmvrs').textContent=`${nf(vis.length)} ПТП за избрания период · ${nf(D)} загинали, ${nf(I)} ранени`;$('kst').innerHTML=`<div><b>${nf(vis.length)}</b><span>ПТП</span></div><div><b>${nf(S)}</b><span>с пострадали (тежки)</span></div><div class="d"><b>${nf(D)}</b><span>загинали</span></div><div class="i"><b>${nf(I)}</b><span>ранени</span></div>`;
  $('kinfo').textContent=($('kper').value==='c'?`Период: ${klbl()} ч. `:'')+(big?`На картата са само ПТП с пострадали (${nf(shown.length)}) – за всички точки изберете по-кратък период или област. `:'')+(pts.length<vis.length?`${nf(vis.length-pts.length)} ПТП са без координати и са само в статистиката. `:'')+`Данните на МВР са обновени на ${META.updated.slice(8,10)}.${META.updated.slice(5,7)}.${META.updated.slice(0,4)} в ${META.updated.slice(11,16)} ч.`;
