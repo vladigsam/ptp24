@@ -109,7 +109,7 @@ export function arcCompact(L) {
     const st = all.map(z => +z.start_time || 0).filter(Boolean), up = all.map(z => +z.last_edited_date || +z.version_time || +z.created_date || 0);
     return { i: id, k, r: txt(a.location_description) || txt(a.name), x: x.join('\n'), c: c.join('; '),
       a: iso(st.length ? Math.min(...st) : 0), b: !end || end >= 253402207200000 ? '' : iso(end), u: iso(Math.max(...up)),
-      s: txt(a.overall_severity), n: txt(a.name), l: lines(rs), p: pt ? [pt] : [] } };
+      s: txt(a.overall_severity), n: txt(a.name), o: txt(a.opu_name) || rs.map(f => txt(f.attributes.opu_name)).find(Boolean) || '', l: lines(rs), p: pt ? [pt] : [] } };
   for (const id of [55, 56, 58, 59, 60, 61, 63]) for (const f of (L[id] || [])) {
     const a = (f && f.attributes) || {}; if (a.record_status === 'deleted') continue;
     const g = f.geometry || {}, pt = isFinite(g.x) && isFinite(g.y) ? [r5(g.y), r5(g.x)] : null;
