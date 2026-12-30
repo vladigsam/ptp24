@@ -418,7 +418,7 @@ function apop(f){const c=ACAT[f.k]||ACAT.ogranichenie,txt=esc(f.x||f.c||'').repl
  return `<div class="apop"><div class="h">${asvg(f.k,22)}<b style="color:${c[1]}">${esc(c[0])}</b>${f.r?` <span class="r">${esc(f.r)}</span>`:''}</div>`+
  (txt?`<div class="t">${txt}</div>`:'')+(f.c&&f.x?`<div class="m">Причина: ${esc(f.c)}</div>`:'')+
  `<div class="m">${f.a?'От '+adt(f.a):''}${f.b?' до '+adt(f.b):(f.a?' – до отстраняване':'')}</div>`+
- `<div class="m">Обновено от АПИ: ${adt(f.u)||'—'}</div><div class="m" style="color:#8a8f98">Източник: Агенция „Пътна инфраструктура“ – Национална точка за достъп</div></div>`}
+ `<div class="m">Обновено от АПИ: ${adt(f.u)||'—'}</div><div class="m" style="color:#8a8f98">Източник: Агенция „Пътна инфраструктура“ – общественодостъпни данни (traffic.api.bg)</div></div>`}
 function amid(f){if(f.p&&f.p.length)return f.p[0];let best=null,n=0;for(const l of f.l||[])if(l.length>n){n=l.length;best=l}return best?best[Math.floor(best.length/2)]:null}
 function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers());if(!APID)return;const cnt={};APID.f.forEach(f=>cnt[f.k]=(cnt[f.k]||0)+1);
  $('kalg').innerHTML=Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>`<button type="button" data-k="${k}" aria-pressed="${AON[k]}"><span class="ai">${asvg(k,18)}</span>${n} <em>${nf(cnt[k]||0)}</em></button>`).join('')||'<span class="knote">Няма активни събития.</span>';
@@ -433,7 +433,7 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
    AICO[ATIER[f.k]??10].addLayer(mk)}}
  azoom();const tot=APID.f.length;
  $('lapis').innerHTML=`<span class="kalive"></span>${nf(tot)} активни събития · обновено ${adt(APID.t)}`;
- $('kainfo').innerHTML=on?`<b>Сега на пътя (АПИ):</b> ${nf(tot)} активни събития – ${Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>n+' '+nf(cnt[k])).join(', ')}. Данните са обновени от АПИ в ${adt(APID.t)} и се опресняват на 15 минути. Отсечките са по координатите на АПИ; при отдалечаване остават само линиите и иконите на ПТП – приближете картата, за да видите иконите на останалите събития.`:''}
+ $('kainfo').innerHTML=on?`<b>Сега на пътя (АПИ):</b> ${nf(tot)} активни събития – ${Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>n+' '+nf(cnt[k])).join(', ')}. Данните са общественодостъпни – публикувани от Агенция „Пътна инфраструктура“ (АПИ) на traffic.api.bg. Обновени са от АПИ в ${adt(APID.t)} и се опресняват на 15 минути. Отсечките са по координатите на АПИ; при отдалечаване остават само линиите и иконите на ПТП – приближете картата, за да видите иконите на останалите събития.`:''}
 function azoom(){const z=map.getZoom(),on=$('lapi').checked;for(const t in AICO){const v=on&&z>=+t,g=AICO[t];if(v&&!map.hasLayer(g))g.addTo(map);if(!v&&map.hasLayer(g))map.removeLayer(g)}}
 map.on('zoomend',azoom);
 async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;let b=await r.arrayBuffer();if(new Uint8Array(b)[0]===31&&window.DecompressionStream)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));if(!d||!d.t||!Array.isArray(d.f))throw 0;
