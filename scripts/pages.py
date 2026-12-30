@@ -210,6 +210,13 @@ def news_sitemap(items, changed):
 
 CI = {'ПТП': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Пътна обстановка': '<img class="ci" src="/img/ptp24-ptp.png" alt="" width="30" height="34">', 'Съдебна хроника': '<img class="ci" src="/img/ptp24-sad.png" alt="" width="30" height="34">'}
 
+LIPSI = re.compile(r'(?:^|(?<=[.!?…»“"]\s))[^.!?]*?(?:В наличните данни (?:не се съдържа|няма|не е посочен)|[Нн]яма сведения за|[Нн]е се съдържа информация за)[^.!?]*[.!?]\s*')
+
+def bez_lipsi(t):
+    """Маха изреченията за липсващи данни и координатите (решение на редакцията 30.12.2026)."""
+    t = re.sub(r'\s*(?:Отбелязани|Посочени) са координати:?\s*\d+[.,]\d+\s*,\s*\d+[.,]\d+\s*\.?', ' ', str(t or ''))
+    return re.sub(r'\s{2,}', ' ', LIPSI.sub('', t)).strip()
+
 def geo_map(i):
     """Мини карта на участъка по данни на АПИ (OpenStreetMap) – за новините от АПИ и „Както ПТП 24 първи съобщи…“."""
     g = i.get('geo') or {}
@@ -233,7 +240,7 @@ def news_page(i):
             f'<span>{e(i["region"])} · {e(date_bg(i["date"]))} {e(i.get("time", ""))}</span>{toll(i)}</div>'
             f'<h1>{e(i["title"])}</h1>' + (f'<p class="kick">{e(i["place"])}</p>' if i.get('place') else '') +
             (f'<figure class="ilu"><img src="{ilu.src(pid)}" alt="Илюстрация: {e(i["title"])}" width="1200" height="800" loading="eager"><figcaption>{ilu.credit_html(pid)}</figcaption></figure>' if pid else '') +
-            (''.join(f'<p>{e(x)}</p>' for x in re.split(r'\n\s*\n', i['text']) if x.strip()) if i.get('text') else f'<p class="lead">{e(i["summary"])}</p>') +
+            (''.join(f'<p>{e(x)}</p>' for x in (bez_lipsi(y) for y in re.split(r'\n\s*\n', i['text'])) if x.strip()) if i.get('text') else f'<p class="lead">{e(bez_lipsi(i["summary"]))}</p>') +
             geo_map(i) +
             (f'<div class="box"><b>Етап на делото</b>{e(i["case"])}</div>' if i.get('case') else '') +
             '<h2>Коментари</h2>' + f'<div id="kl" data-id="{e(i["id"])}"></div>' +
