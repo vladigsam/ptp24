@@ -1,9 +1,12 @@
-// АПИ – текуща пътна обстановка: DATEX II от traffic.api.bg → компактни данни за картата на ptp24.eu (/api/pat).
+// АПИ – текуща пътна обстановка → компактни данни за картата на ptp24.eu (/api/pat).
+// v2: източник – публичните слоеве на пътната карта на АПИ (traffic.api.bg/road-status), изтеглени от QNAP22 (signal.ptp24.eu/pat),
+//     защото АПИ не отговаря на сървъри извън България (GitHub, Cloudflare). DATEX II (apiExtract/apiCat/compact) остава за справка.
 // Пуска се на 15 минути (ptp24-cron → workflow api-pat.yml). Нищо не се записва в хранилището.
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 const BASE = 'https://traffic.api.bg/EsriBg.RIA.DatexII.WebApi/api/';
 const FEEDS = ['Accident', 'ClosedRoads', 'Maintenance', 'Obstruction', 'Weather', 'SurfaceCondition', 'Visibility', 'PublicEvent'];
 const SITE = process.env.PAT_SITE || 'https://ptp24.eu';
+const QNAP = process.env.PAT_QNAP || 'https://signal.ptp24.eu/pat';
 const UA = 'Mozilla/5.0 (compatible; ptp24-bot/1.0; +https://ptp24.eu)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -80,6 +83,54 @@ export function compact(raw) {
   for (const o of out) { const s = new Set(); o.l = o.l.filter(l => { const k = JSON.stringify(l); if (s.has(k)) return false; s.add(k); return true }) }
   return out.sort((a, b) => PRI[a.k] - PRI[b.k]) }
 
+// ---- v2: публичните слоеве на АПИ (ArcGIS) ----
+const LCAT = { 55: 'ptp', 56: 'prechka', 58: 'sabitie', 59: 'uslovia', 60: 'nastilka', 61: 'uslovia', 63: 'remont' };
+const RCAT = { maintenance: 'remont', surfaceCondition: 'nastilka', obstruction: 'prechka', weather: 'uslovia', accident: 'ptp', publicEvent: 'sabitie', poorVisibility: 'uslovia' };
+const CLOSED = new Set(['fullRoadClosure', 'bothLanesClosure', 'carriagewayClosures', 'roadClosed']);
+const r5 = n => Math.round(n * 1e5) / 1e5;
+const iso = ms => (ms && isFinite(ms) ? new Date(+ms).toISOString() : '');
+const txt = v => (v == null ? '' : String(v).replace(/\s+/g, ' ').trim());
+const isClosed = a => CLOSED.has(a.closure_type) && !a.vehicle_weight_restriction && !a.vehicle_length_restriction_m && !a.vehicle_width_restriction_m && !a.vehicle_height_restriction_m;
+const isLimit = a => !!(a.vehicle_weight_restriction || +a.vehicle_length_restriction_m || +a.vehicle_width_restriction_m || +a.vehicle_height_restriction_m);
+
+export function arcCompact(L) {
+  const R = (L[25] || []).filter(f => f && f.attributes && f.attributes.record_status !== 'deleted');
+  const byCause = new Map(), used = new Set(), out = [];
+  for (const f of R) { const c = f.attributes.cause_entity_id; if (!c) continue; if (!byCause.has(c)) byCause.set(c, []); byCause.get(c).push(f) }
+  const lines = fs => { const o = []; for (const f of fs) for (const p of ((f.geometry || {}).paths || [])) if (p.length > 1) o.push(p.map(q => [r5(q[1]), r5(q[0])])); return o };
+  const make = (id, a, k, rs, pt) => {
+    const all = [a, ...rs.map(f => f.attributes)];
+    if (rs.some(f => isClosed(f.attributes)) || (a.weather_type && /^closed/.test(a.weather_type))) { if (PRI.zatvoren < PRI[k]) k = 'zatvoren' }
+    else if (k === 'remont' && rs.length && rs.every(f => isLimit(f.attributes))) k = 'ogranichenie';
+    const x = [], c = [];
+    for (const z of all) { const d = txt(z.description); if (d && !x.some(y => y.includes(d))) x.push(d); const cd = txt(z.cause_description); if (cd && !c.includes(cd)) c.push(cd) }
+    const adv = rs.map(f => txt(f.attributes.driver_advice)).find(Boolean); if (adv && !x.some(y => y.includes(adv))) x.push(adv);
+    const ends = all.map(z => +z.end_time || 0), end = Math.max(...ends);
+    const st = all.map(z => +z.start_time || 0).filter(Boolean), up = all.map(z => +z.last_edited_date || +z.version_time || +z.created_date || 0);
+    return { i: id, k, r: txt(a.location_description) || txt(a.name), x: x.join('\n'), c: c.join('; '),
+      a: iso(st.length ? Math.min(...st) : 0), b: !end || end >= 253402207200000 ? '' : iso(end), u: iso(Math.max(...up)),
+      s: txt(a.overall_severity), n: txt(a.name), l: lines(rs), p: pt ? [pt] : [] } };
+  for (const id of [55, 56, 58, 59, 60, 61, 63]) for (const f of (L[id] || [])) {
+    const a = (f && f.attributes) || {}; if (a.record_status === 'deleted') continue;
+    const g = f.geometry || {}, pt = isFinite(g.x) && isFinite(g.y) ? [r5(g.y), r5(g.x)] : null;
+    const rs = byCause.get(a.id) || []; rs.forEach(z => used.add(z));
+    const o = make(a.id || String(a.globalid || a.objectid), a, LCAT[id], rs, pt);
+    if (o.l.length || o.p.length) out.push(o) }
+  for (const f of R) { if (used.has(f)) continue; const a = f.attributes;   // ограничение без отделна причина
+    const o = make(a.id || String(a.globalid || a.objectid), a, RCAT[a.closure_reason] || 'ogranichenie', [f], null);
+    if (o.l.length) out.push(o) }
+  return out.sort((p, q) => PRI[p.k] - PRI[q.k] || (q.u > p.u ? 1 : -1)) }
+
+async function getQnap() {
+  if (process.env.PAT_LOCAL) return JSON.parse((await import('node:fs')).readFileSync(process.env.PAT_LOCAL, 'utf8'));
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(QNAP, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(60000) });
+      if (r.ok) { const d = JSON.parse(gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8')); const age = (Date.now() - Date.parse(d.t)) / 60000;
+        if (!(age < 45)) { console.log('данните от QNAP22 са стари:', d.t); return null } return d }
+      console.log('QNAP22 HTTP', r.status, (await r.text()).slice(0, 200)) } catch (e) { console.log('QNAP22', e.message) }
+    await sleep(10000) }
+  return null }
+
 async function getFeed(name) {
   if (process.env.PAT_LOCAL) { try { return JSON.parse((await import('node:fs')).readFileSync(process.env.PAT_LOCAL + '/' + name + '.json', 'utf8') || '{}') } catch (e) { return {} } }
   for (let i = 0; i < 3; i++) {
@@ -96,14 +147,13 @@ async function oidc() {
   return (await r.json()).value }
 
 async function main() {
-  const D = {}; let ok = 0;
-  for (const f of FEEDS) { const j = await getFeed(f); if (j) { D[f] = j; ok++ } else console.log('без данни:', f); await sleep(1500) }
-  if (ok < FEEDS.length - 1 || !D.ClosedRoads) { console.log('твърде много липсващи потоци – без промяна'); process.exit(1) }
-  const F = compact(apiExtract(D)), t = new Date().toISOString();
+  const d = await getQnap();
+  if (!d || !d.L || !(d.L[25] || []).length) { console.log('няма данни от QNAP22 – без промяна'); process.exit(1) }
+  const F = arcCompact(d.L), t = d.t || new Date().toISOString();
   const cnt = {}; F.forEach(f => cnt[f.k] = (cnt[f.k] || 0) + 1);
-  const body = JSON.stringify({ t, src: 'АПИ – Национална точка за достъп (traffic.api.bg)', n: F.length, f: F });
+  const body = JSON.stringify({ t, src: 'Агенция „Пътна инфраструктура“ – traffic.api.bg', n: F.length, f: F });
   const gz = gzipSync(Buffer.from(body), { level: 9 });
-  console.log('събития:', F.length, JSON.stringify(cnt), 'JSON', (body.length / 1024).toFixed(0) + ' KB, gzip', (gz.length / 1024).toFixed(0) + ' KB');
+  console.log('събития:', F.length, JSON.stringify(cnt), 'JSON', (body.length / 1024).toFixed(0) + ' KB, gzip', (gz.length / 1024).toFixed(0) + ' KB', 'данни от', t);
   if (process.env.PAT_DRY) { (await import('node:fs')).writeFileSync(process.env.PAT_DRY, body); return }
   const tok = await oidc(), H = { authorization: 'Bearer ' + tok };
   const prev = await fetch(SITE + '/api/pat-ix', { headers: { 'user-agent': UA } }).then(r => r.json()).catch(() => ({}));
