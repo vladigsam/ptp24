@@ -310,6 +310,7 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 .klay label:has(input:checked){border-color:var(--ink);background:var(--soft)}.klay input{width:22px;height:22px;accent-color:#111;flex:none;margin:0}
 .klay b{display:block;font-size:16px}.klay small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 .klay .ld{width:34px;height:34px;flex:none;display:grid;place-items:center}
+#kalg{border-left:3px solid #1a7f37;padding-left:8px}.kanote{margin:4px 0 0;font-size:13px;color:#1a7f37}
 .kgrp{font:700 12px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 0}
 .klg .ai{width:18px;height:18px;border:0;box-shadow:none;border-radius:0;display:inline-grid}
 .kalive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:5px;vertical-align:1px;animation:kpl 2s infinite}@keyframes kpl{50%{opacity:.3}}
@@ -324,13 +325,13 @@ KARTA_BODY = '''<h1 style="margin-top:18px">Карта и статистика �
 <section id="karta"><span id="api"></span>
 <p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.<span id="kapit" hidden> Слоят <b>„Сега на пътя“ по данни на АПИ</b> показва текущите затворени участъци, ограничения, ремонти, срутища и неблагоприятни пътни условия, обновявани на 15 минути; слоевете се включват и изключват от бутоните.</span></p><div class="klay" id="klay" hidden role="group" aria-label="Слоеве на картата"><label><input type="checkbox" id="lmvr" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="12" r="5" fill="#e10600" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="9" r="4" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="21" r="6" fill="#6d3b1f" stroke="#fff" stroke-width="1.5"/></svg></span><span><b>ПТП – данни на МВР</b><small id="lmvrs">произшествията за избрания период</small></span></label><label><input type="checkbox" id="lapi" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="5 5"/></svg></span><span><b>Сега на пътя – данни на АПИ</b><small id="lapis">зареждане…</small></span></label></div>
 <div class="kctl">
- <label>Период<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
+ <label>Период (ПТП – МВР)<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
  <span class="kcus" id="kcus" hidden><label>от (дата и час)<input type="datetime-local" id="kfrom"></label><label>до (дата и час)<input type="datetime-local" id="kto"></label></span>
  <label>Област<select id="kreg"><option value="">цялата страна</option></select></label>
  <label>Път<select id="kroad"><option value="">всички</option><option value="1121">автомагистрала</option><option value="1122">път I клас</option><option value="1123">път II клас</option><option value="1124">път III клас</option><option value="out">извън населено място</option><option value="in">в населено място</option></select></label>
  <span class="chk"><input type="checkbox" id="ksev"><label for="ksev" style="display:inline;color:var(--ink);font-size:15px">само с пострадали</label></span>
 </div>
-<p class="kgrp" id="kgm" hidden>ПТП – МВР (за периода и областта по-горе)</p><div class="klg" id="klg" role="group" aria-label="Видове ПТП"></div><p class="kgrp" id="kga" hidden>Сега на пътя – АПИ</p><div class="klg" id="kalg" hidden role="group" aria-label="Видове събития по данни на АПИ"></div>
+<p class="kgrp" id="kgm" hidden>ПТП – МВР (за периода и областта по-горе)</p><div class="klg" id="klg" role="group" aria-label="Видове ПТП"></div><p class="kgrp" id="kga" hidden>Сега на пътя – АПИ · в момента</p><p class="knote kanote" id="kanote" hidden>Периодът, областта и видът път се отнасят само за ПТП по данни на МВР. „Сега на пътя“ показва текущата обстановка по данни на АПИ, независимо от тях.</p><div class="klg" id="kalg" hidden role="group" aria-label="Видове събития по данни на АПИ"></div>
 <div id="kmap" role="region" aria-label="Карта на ПТП"></div>
 <p class="knote" id="kinfo">Зареждане на данните…</p><p class="knote" id="kainfo"></p>
 <div class="kst" id="kst"></div>
@@ -432,14 +433,14 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
   const m=amid(f);if(m){const mk=L.marker(m,{icon:L.divIcon({className:'aico',html:asvg(f.k,AMAJOR[f.k]?28:22),iconSize:AMAJOR[f.k]?[28,28]:[22,22]}),zIndexOffset:AMAJOR[f.k]?1000:0,keyboard:true,title:tip}).bindPopup(pp);
    AICO[ATIER[f.k]??10].addLayer(mk)}}
  azoom();const tot=APID.f.length;
- $('lapis').innerHTML=`<span class="kalive"></span>${nf(tot)} активни събития · обновено ${adt(APID.t)}`;
+ $('lapis').innerHTML=`<span class="kalive"></span>${nf(tot)} активни събития · обновено ${adt(APID.t)}`;$('kga').innerHTML=`<span class="kalive"></span>Сега на пътя – АПИ · в момента (към ${adt(APID.t)})`;
  $('kainfo').innerHTML=on?`<b>Сега на пътя (АПИ):</b> ${nf(tot)} активни събития – ${Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>n+' '+nf(cnt[k])).join(', ')}. Данните са общественодостъпни – публикувани от Агенция „Пътна инфраструктура“ (АПИ) на traffic.api.bg. Обновени са от АПИ в ${adt(APID.t)} и се опресняват на 15 минути. Отсечките са по координатите на АПИ; при отдалечаване остават само линиите и иконите на ПТП – приближете картата, за да видите иконите на останалите събития.`:''}
 function azoom(){const z=map.getZoom(),on=$('lapi').checked;for(const t in AICO){const v=on&&z>=+t,g=AICO[t];if(v&&!map.hasLayer(g))g.addTo(map);if(!v&&map.hasLayer(g))map.removeLayer(g)}}
 map.on('zoomend',azoom);
 async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;let b=await r.arrayBuffer();if(new Uint8Array(b)[0]===31&&window.DecompressionStream)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));if(!d||!d.t||!Array.isArray(d.f))throw 0;
- const first=!APID;APID=d;if(first)['klay','kapit','kgm','kga','kalg'].forEach(i=>$(i).hidden=false);adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
+ const first=!APID;APID=d;if(first){['klay','kapit','kgm','kga','kalg'].forEach(i=>$(i).hidden=false);$('kanote').hidden=!$('lapi').checked}adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
 $('kalg').onclick=e=>{const b=e.target.closest('button');if(!b)return;AON[b.dataset.k]=!AON[b.dataset.k];adraw()};
-function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
+function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;$('kanote').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
 function mlay(){const on=$('lmvr').checked;if(on)lay.addTo(map);else map.removeLayer(lay);$('klg').hidden=!on;$('kgm').hidden=!on;$('kst').style.opacity=on?1:.45}
 $('lapi').onchange=alay;$('lmvr').onchange=mlay;
 aload();setInterval(()=>{if(document.visibilityState==='visible')aload()},5*60e3);
