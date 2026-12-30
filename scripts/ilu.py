@@ -174,12 +174,16 @@ def pick(item, used=None):
     return top[_h(key) % len(top)]
 
 def live(pid):
+    if str(pid or '').startswith('m'):                 # снимка-карта на участъка (scripts/apimap.py)
+        return os.path.exists(os.path.join(D, str(pid) + '.webp'))
     return bool(pid) and any(pid in v for v in ((M or {}).get('cats') or {}).values())
 
 def src(pid, small=False):
     return f'/img/ilu/{pid}{"-s" if small else ""}.webp'
 
 def credit(pid):
+    if str(pid).startswith('m'):
+        return 'Карта: © OpenStreetMap contributors · участък по данни на АПИ'
     m = ((M or {}).get('meta') or {}).get(str(pid), {})
     a = m.get('a')
     if str(pid).startswith('c'):                       # Wikimedia Commons – авторството е задължително по лиценза
@@ -202,7 +206,7 @@ def assign(items, last=8, posted=12):
     нова снимка се дава само ако старата е махната от библиотеката или е закачена ръчно (pin.json).
     Новата снимка не повтаря снимките на съседните `last` новини (по дата) и на последните `posted` публикувани (по време на добавяне)."""
     def _cr(i, p):
-        if str(p).startswith('c'): i['cr'] = credit(p)
+        if str(p).startswith(('c', 'm')): i['cr'] = credit(p)
         else: i.pop('cr', None)
     by_added = sorted(items, key=lambda i: (i.get('added') or '', i.get('date', ''), i.get('time', '')), reverse=True)
     pub = [i['img'] for i in by_added if live(i.get('img'))][:posted]
@@ -210,6 +214,14 @@ def assign(items, last=8, posted=12):
     for i in sorted(items, key=lambda i: (i.get('date', ''), i.get('time', '')), reverse=True):
         if i.get('type') == 'ПТП' and 'train' in features(i): i['icon'] = 'train'
         pin = PIN.get(i.get('id') or '')
+        if i.get('geo') and not pin:                     # новина по АПИ – снимка-карта на участъка вместо илюстрация
+            try:
+                import apimap
+                mp = apimap.map_id(i)
+                if live(mp) or apimap.render(i['geo'], mp):
+                    i['img'] = mp; _cr(i, mp); continue
+            except Exception as e:
+                print('карта на участъка', i.get('id'), e)
         cur = pin if pin and live(pin) else i.get('img')
         if live(cur):
             i['img'] = cur; recent.append(cur); _cr(i, cur)
