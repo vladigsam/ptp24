@@ -79,7 +79,8 @@ NAV = ('<header class="mast"><div class="wrap"><a class="logo" href="/"><img src
        '<nav class="mnav" aria-label="Разделите на сайта"><a href="/#emisia">Новини</a><a href="/#sadebna"><span class="lx">Съдебна хроника</span><span class="sx">Дела</span></a><a href="/karta">Карта<span class="lx"> и статистика</span></a><a class="simb" href="/simulator" title="Можете ли да спрете навреме? Тренажорен симулатор на ПТП 24"><span class="sw" aria-hidden="true">🛞</span><span class="lx">Симулатор на ПТП</span><span class="sx">Симулатор</span></a><a href="/#eksperti"><span class="lx">Експертите разясняват</span><span class="sx">Експерти</span></a><a href="/arhiv">Архив</a></nav></div></header>')
 FOOT = ('<footer><div class="wrap"><b>ПТП 24</b> · ptp24.eu · пътни новини от цяла България<br>'
         '<a href="/za-nas">За нас</a> · <a href="/avtor/vladislav-samohodov">Автор</a> · <a href="/pravila">Общи условия</a> · <a href="/poveritelnost">Поверителност</a> · '
-        '<a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a></div></footer>')
+        '<a href="/arhiv">Архив</a> · <a href="/rss.xml">RSS</a> · <a href="mailto:redakcia@ptp24.eu">redakcia@ptp24.eu</a><br>'
+        '<a href="/patna-obstanovka">Пътна обстановка сега</a> · <a href="/karta">Карта на ПТП</a> · <a href="/simulator">Симулатор на ПТП „Спри навреме!“</a></div></footer>')
 
 def cur_nav(path):
     return NAV.replace('<a href="' + path + '">', '<a href="' + path + '" aria-current="page">')
@@ -493,7 +494,7 @@ map.on('click',e=>{const t=Date.now();setTimeout(()=>{if(!SEGA||WXT0>=t-50||Date
  L.popup({maxWidth:330,autoPanPadding:[20,20]}).setLatLng(e.latlng).setContent(`<div class="apop"><b>Времето тук</b><div class="kwx" data-la="${la}" data-lo="${lo}" data-full="1">зареждане…</div></div>`).openOn(map)},320)});
 // ---- режим „Пътна обстановка сега“: само АПИ + време, без минали ПТП на МВР ----
 // ---- два раздела: „Пътна обстановка сега“ (АПИ + време) и „ПТП – статистика“ (МВР) – никога заедно ----
-let SEGA=null,WX1=innerWidth>=600;   // на телефона времето е изключено по подразбиране (иначе иконките закриват картата)
+let SEGA=null,WX1=true;   // времето е включено по подразбиране в раздела „сега“
 function sega(on){if(on===SEGA)return;const was=SEGA;SEGA=on;
  $('ksega').setAttribute('aria-selected',on);$('kmvrb').setAttribute('aria-selected',!on);document.body.classList.toggle('ksega',on);document.body.classList.toggle('kmvrm',!on);
  $('ksnote').hidden=!on;$('kmnote').hidden=on;$('lmvr').checked=!on;$('lapi').checked=on;mlay();alay();

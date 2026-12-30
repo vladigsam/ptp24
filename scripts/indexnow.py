@@ -6,7 +6,8 @@ sys.dont_write_bytecode = True
 SITE, HOST = 'https://ptp24.eu', 'ptp24.eu'
 KEY = '9570e57af7b99dead3aa32d4a5947667'          # публичен ключ за потвърждение (файлът /<ключ>.txt е на сайта)
 STATIC = {'index.html': '/', 'arhiv.html': '/arhiv',
-          'za-nas.html': '/za-nas', 'pravila.html': '/pravila', 'poveritelnost.html': '/poveritelnost'}
+          'za-nas.html': '/za-nas', 'pravila.html': '/pravila', 'poveritelnost.html': '/poveritelnost',
+          'karta.html': '/karta', 'patna-obstanovka.html': '/patna-obstanovka', 'simulator.html': '/simulator'}
 
 def url(f):
     if f in STATIC: return SITE + STATIC[f]
