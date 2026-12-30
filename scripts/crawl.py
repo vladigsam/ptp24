@@ -312,6 +312,45 @@ def bta_official(seen):
         if len(out) >= 10: break
     return out, done
 
+# ---------- АПИ „Сега на пътя“ – ново ПТП веднага (данните се събират на 15 мин в ptp24.eu/api/pat) ----------
+API_PAT = 'https://ptp24.eu/api/pat'
+API_SRC = 'АПИ – Сега на пътя'
+API_URL = 'https://traffic.api.bg/#'           # + id на събитието (уникален адрес на източника)
+API_MAX_H = 6                                   # само събития, започнали през последните 6 часа
+
+def _sof(iso):
+    try: return dt.datetime.fromisoformat(str(iso).replace('Z', '+00:00')).astimezone(TZ).strftime('%d.%m.%Y %H:%M')
+    except Exception: return ''
+
+def api_candidates(seen):
+    """Нови ПТП от данните на АПИ – като официално съобщение (без web_search). Ключ в „seen“: api:<id>."""
+    out, done = [], []
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(API_PAT + '?r=' + str(int(NOW.timestamp())), headers=UA), timeout=25).read()
+        if raw[:2] == b'\x1f\x8b':
+            import gzip; raw = gzip.decompress(raw)
+        f = json.loads(raw.decode('utf-8')).get('f') or []
+    except Exception as e:
+        log('АПИ ПТП', e); return out, done
+    lim = (NOW - dt.timedelta(hours=API_MAX_H)).astimezone(dt.timezone.utc).isoformat()[:16]
+    for e in f:
+        if e.get('k') != 'ptp' or not e.get('i'): continue
+        key = 'api:' + str(e['i'])
+        if key in seen or str(e.get('a') or e.get('u') or '')[:16] < lim: continue
+        done.append(key)
+        b = str(e.get('b') or '')
+        do = _sof(b) if b and b < '9000' else 'до отстраняване'
+        pt = ''
+        try:
+            pp = e.get('p') or []
+            if pp: pt = f' Координати: {pp[0][0]:.5f}, {pp[0][1]:.5f}.'
+        except Exception: pass
+        txt = (f'ПТП по данни на АПИ (системата „Сега на пътя“): път {e.get("r") or "–"}; ОПУ {e.get("o") or "–"} (областта); '
+               f'начало {_sof(e.get("a")) or "–"} ч.; край {do}. {e.get("x") or e.get("c") or ""}{pt}')
+        out.append({'title': txt[:1500], 'source': API_SRC, 'url': API_URL + str(e['i']), 'od': True, 'api': True})
+        if len(out) >= 5: break
+    return out, done
+
 # ---------- RSS на медиите (по-бързо от Google News) ----------
 MEDIA_RSS = ['https://plevenzapleven.bg/feed/', 'https://nova.bg/rss/latest', 'https://www.dnes.bg/rss.php?today', 'https://dnes.dir.bg/feeds/rss',
              'https://www.24chasa.bg/rss', 'https://www.dariknews.bg/rss.php', 'https://www.actualno.com/rss',
@@ -429,12 +468,15 @@ def recent_done(items, days=3):
 
 def prefilter(cands, done):
     """Маха кандидатите за вече публикувани събития и слива повтарящите се помежду си (едно извикване вместо няколко)."""
-    pubs = [stems(i['title'] + ' ' + i.get('summary', '') + ' ' + i.get('place', '')) for i in done]
+    pubs = [stems(i['title'] + ' ' + i.get('summary', '') + ' ' + i.get('place', '')) for i in done if not i.get('af')]
+    afs = [(i['id'], stems(i['title'] + ' ' + i.get('summary', '') + ' ' + i.get('place', ''))) for i in done if i.get('af')]   # публикувани само по АПИ – не се махат, а допълват
     keep, groups, dropped = [], [], 0
     for c in cands:
         st = stems(c['title'][:400])
         if not DEVEL.search(c['title'][:200]) and any(same_event(st, p) for p in pubs):
             dropped += 1; continue
+        for aid, ap in afs:
+            if same_event(st, ap): c['title'] += f' | вероятно същото като [само АПИ id={aid}]'; break
         for g in groups:
             if same_event(st, g[0]):
                 g[1]['title'] += f' | същото и в {c["source"]}'; dropped += 1; break
@@ -486,7 +528,8 @@ def norm(s):
 SYSTEM = """Ти си редактор на ПТП 24 – български новинарски сайт за пътнотранспортни произшествия и съдебни дела за ПТП, с бележка от автоексперт.
 Получаваш списък със заглавия от последните часове. Задачата:
 1. Избери само: (а) събития в България, които са ПТП (катастрофа, блъснат пешеходец/велосипедист, верижна катастрофа и т.н.) – като „ПТП“; (б) като „Съдебна хроника“: развитие по съдебно/досъдебно производство за вече настъпило ПТП (мярка за неотклонение, обвинение, присъда, обжалване, споразумение, протест пред съд или прокуратура) – дори да се споменават загиналите и пострадалите при ПТП, това не е ново ПТП; и съдебни и административни дела в България за тежки пътни нарушения и без ПТП – гонки, дрифт, управление след алкохол или наркотици, без книжка, конфискация на МПС, отменени глоби и наказания; (в) ПТП в чужбина, в които има загинали или пострадали български граждани, или участва български автобус или ППС с българска регистрация – с region „Чужбина“ и place „<населено място/път>, <държава>“. Пропусни всичко друго (криминални новини без пътна тема, политика, ПТП в чужбина без българи, реклами, общи кампании). При (в) не пиши „expert“.
-2. Пропусни събитията от списъка „вече публикувани“. Обедини заглавия за едно и също събитие.
+2. Пропусни събитията от списъка „вече публикувани“. Обедини заглавия за едно и също събитие. Изключение – „[само АПИ id=…]“: в списъка „вече публикувани“ така са отбелязани новини, публикувани от ПТП 24 само по данни на АПИ. Ако сред новите заглавия или официалните съобщения има същото събитие (същият път/място и ден), НЕ го пропускай: напиши нова пълна новина по новите източници и добави поле "upd":"<id>". Тогава „text“ започва с „Както ПТП 24 първи съобщи по данни на АПИ, …“ (едно изречение с данните от АПИ – път, участък, обход), а следват фактите от медиите, ОДМВР и др. по правилата по т. 4.
+2а. СЪОБЩЕНИЯ С ИЗТОЧНИК „АПИ – Сега на пътя“: данни на Агенция „Пътна инфраструктура“ за ПТП, отразено в системата им. Пиши веднага кратка новина само по дадените данни – 1–2 абзаца, без разширяване и без web_search; type „ПТП“; killed и injured – 0, освен ако са посочени; "expert" – ""; region – областта по ОПУ; place – пътят и участъкът (напр. „път II-55, проход на Републиката“); time – началният час; в текста посочи „по данни на Агенция „Пътна инфраструктура“ (АПИ)“ и обхода/ограничението, ако е даден; източник {"name":"АПИ – Сега на пътя","url":<дадения URL>}.
 3. За всяко избрано събитие провери с web_search и вземи фактите от поне един надежден източник. Ако не можеш да потвърдиш – пропусни го. Изключение: съобщенията в раздела „Официални съобщения“ (ОДМВР, ГДПБЗН, ГДНП, Прокуратура на Република България, съдилища, АПИ, ЦСМП и др. – и когато са публикувани чрез БТА) са официални – за тях НЕ търси с web_search; пиши само по дадения им текст и като източник посочи {"name":<източника, както е даден в квадратните скоби>,"url":<дадения URL>}. Областта (region) определи по мястото в текста. Ако в списъка със заглавия има и медия за същото събитие, добави и нея като източник.
 4. Пиши на български, със свои думи (никога не копирай изречения от източника, най-много 8 поредни думи), неутрално, без сензация. Новината е собствен репортаж на ПТП 24: в „text“ не пиши „според <медия>“, „както съобщи <сайт>“, „по информация на <медия>“ – медиите са само в „sources“. Официалните данни посочвай с институцията: „по данни на ОДМВР – <област>“, „от полицията съобщиха“, „от прокуратурата уточниха“. Където е уместно (най-много веднъж в текста), посочи, че фактите са проверени: „при направена справка ПТП 24 установи, че…“, „след проверка на ПТП 24…“, „по проверени от ПТП 24 данни…“ – само за факти, потвърдени от източниците. Не пиши, че ПТП 24 е разговаряло с хора или институции, и не пиши „наш източник“, „наши информатори“, „очевидци разказаха пред ПТП 24“.
    „text“ е пълният преразказ – 2000–3000 знака, 4–6 абзаца, разделени с празен ред (\\n\\n). Обработи всичко, което източниците (вкл. от web_search) съдържат за събитието, без пълнеж и без повторения: (1) кога и къде – дата, час, път/улица, км, населено място, посока; (2) участниците – вид и марка на ППС, посока на движение, лента; (3) механизмът, доколкото е известен – маневра, мястото и частите на ППС, в които е настъпил ударът, крайните положения; (4) пътната обстановка – настилка и състоянието ѝ, видимост, светлата/тъмната част на денонощието, метеорологични условия, ако са известни; (5) последствията – загинали, пострадали, травми по данни на медиците, болница, затворено движение и обходен маршрут; (6) действията на институциите – проби за алкохол и наркотици и резултатите им, задържане, досъдебно производство, мярка, обвинение, етап на делото. Ако фактите са малко, текстът е по-къс – не ги допълвай.
@@ -1172,6 +1215,11 @@ def main():
             odc += pc; od_done += pd; log('прокуратура', len(pc))
         except Exception as e:
             log('прокуратура', e)
+    try:
+        ac, ad = api_candidates(SEEN | known_urls)
+        odc += ac; od_done += ad; log('АПИ ПТП', len(ac))
+    except Exception as e:
+        log('АПИ ПТП', e)
     if extra_ok and BTA_OK:
         bo, bd = bta_official(SEEN | known_urls)
         odc += bo; od_done += bd; log('БТА официални', len(bo))
@@ -1195,7 +1243,8 @@ def main():
     ok = not cands
     if cands and TOKEN:
         try:
-            pub = [i['title'] for i in sorted(items, key=lambda x: x['date'], reverse=True)]
+            srt = sorted(items, key=lambda x: x['date'], reverse=True)
+            pub = [f"[само АПИ id={i['id']}] {i['title']}" for i in srt if i.get('af')] + [i['title'] for i in srt if not i.get('af')]   # новините само по АПИ – първи, за да се допълнят
             keyset = {(i['date'], i['region'], norm(i.get('place', ''))[:14]) for i in items if i.get('place')}
             towns = {(i['date'], i['region'], town(i.get('place', ''))) for i in items if i.get('place')}
             d7 = (NOW - dt.timedelta(days=7)).strftime('%Y-%m-%d')
@@ -1222,8 +1271,16 @@ def main():
                 except Exception as e:
                     log('Claude пакет', k, e)
             if not okn: raise RuntimeError('няма успешен отговор от Claude')
+            AF = {i['id']: i for i in items if i.get('af')}
             for raw in raws:
                 o = clean(raw)
+                up = AF.get(str((raw or {}).get('upd') or ''))
+                if o and up and not o['sources'][0]['url'].startswith(API_URL) and o['id'] not in {i['id'] for i in items}:   # нова новина „Както ПТП 24 първи съобщи по данни на АПИ…“ + новите данни
+                    o['sources'] = (o['sources'] + [s for s in up.get('sources', []) if s['url'].startswith(API_URL)])[:4]
+                    o['added'] = NOW.isoformat(timespec='seconds'); o['po_api'] = up['id']
+                    up.pop('af', None); AF.pop(up['id'], None)            # по-нататък – като обикновена публикувана новина
+                    keyset.add((o['date'], o['region'], norm(o.get('place', ''))[:14])); towns.add((o['date'], o['region'], town(o.get('place', ''))))
+                    items.append(o); added += 1; log('нова новина след АПИ', up['id'], o['title'][:60]); continue
                 if not o or o['id'] in {i['id'] for i in items} or (o['sources'][0]['url'] in known_urls and 'mvr.bg' not in o['sources'][0]['url']) or norm(o['title']) in known_titles:
                     continue
                 if not RESCAN and o['date'] < (NOW - dt.timedelta(days=2)).strftime('%Y-%m-%d'):
@@ -1234,6 +1291,7 @@ def main():
                     log('повторение – пропуснато', o['title'][:60]); continue
                 keyset.add(kk); towns.add((o['date'], o['region'], town(o.get('place', ''))))
                 o['added'] = NOW.isoformat(timespec='seconds')   # кога е публикувано в сайта
+                if o['sources'][0]['url'].startswith(API_URL): o['af'] = 1
                 items.append(o); added += 1
             ensure_style(items[len(items) - added:])
             try:                          # новите id – за публикуването във Facebook (scripts/facebook.py)
