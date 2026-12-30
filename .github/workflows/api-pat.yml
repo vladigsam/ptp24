@@ -1,9 +1,12 @@
 name: api-pat
 # АПИ – текуща пътна обстановка за картата на ptp24.eu (/karta, слой „Сега на пътя“).
-# Пуска се на 15 минути от Cloudflare Worker ptp24-cron (workflow_dispatch); в хранилището нищо не се записва –
+# Данните на АПИ се теглят от QNAP22 (signal.ptp24.eu/pat), защото АПИ не отговаря на сървъри извън България.
+# Пуска се на 15 минути по график на GitHub (и ръчно); в хранилището нищо не се записва –
 # данните отиват в ptp24.eu/api/pat-in с токен на GitHub (OIDC), без ключове.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
 permissions:
   id-token: write
   contents: read
