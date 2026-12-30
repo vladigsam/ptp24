@@ -1,0 +1,29 @@
+name: zakoni
+# Наблюдение на промени за вещите лица: strategy.bg (обществени обсъждания) и parliament.bg (законопроекти).
+# Работни дни в 18:31 ч. българско (зимно) време; при ново – писмо до redakcia@ptp24.eu през ptp24.eu/api/zakoni-in.
+# Без Claude и без ключове (токен на GitHub, OIDC); в хранилището нищо не се записва.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '31 16 * * 1-5'
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: zakoni
+  cancel-in-progress: false
+jobs:
+  zakoni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: strategy.bg и parliament.bg → ptp24.eu
+        run: python scripts/zakoni.py
