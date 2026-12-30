@@ -313,6 +313,7 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 #kalg{border-left:3px solid #1a7f37;padding-left:8px}.kanote{margin:4px 0 0;font-size:13px;color:#1a7f37}
 .kpl hr{border:0;border-top:1px solid #e3e6ea;margin:8px 0}
 .leaflet-apiL-pane>svg{pointer-events:none}
+.ksbar{margin:10px 0 2px}.ksbar button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;border:2px solid #1a7f37;border-radius:14px;padding:10px 14px;background:#f0fbf3;cursor:pointer;font:inherit;color:var(--ink)}.ksbar button b{font-size:16px}.ksbar small{flex-basis:100%;font-size:13px;color:var(--mut)}.ksbar button[aria-pressed=true]{background:#1a7f37;color:#fff}.ksbar button[aria-pressed=true] small{color:#e6f4ea}.ksbar button[aria-pressed=true] .kalive{background:#fff}.ksnote{color:#1a7f37}.ksega #kctl,.ksega #klg,.ksega #kgm,.ksega #kanote,.ksega #kinfo,.ksega #kst,.ksega #kgr,.ksega #ksrc,.ksega #klay{display:none!important}.kwh{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.kwh span{flex:none;min-width:58px;text-align:center;background:#f3f5f7;border-radius:8px;padding:4px 5px;font-size:12px;line-height:1.3}.kwh em{display:block;font-style:normal;font-weight:700}.kwh small{color:#57606a;font-size:11px}
 .kgrp{font:700 12px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 0}
 .klg .ai{width:18px;height:18px;border:0;box-shadow:none;border-radius:0;display:inline-grid}
 .kalive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:5px;vertical-align:1px;animation:kpl 2s infinite}@keyframes kpl{50%{opacity:.3}}
@@ -325,8 +326,8 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 KARTA_BODY = '''<h1 style="margin-top:18px">Карта и статистика на ПТП</h1>
 <div class="ktabs" role="navigation" aria-label="Раздели на страницата"><a href="#karta">Карта на ПТП</a><a href="#statistika">Статистика по области</a></div>
 <section id="karta"><span id="api"></span>
-<p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.<span id="kapit" hidden> Слоят <b>„Сега на пътя“ по данни на АПИ</b> показва текущите затворени участъци, ограничения, ремонти, срутища и неблагоприятни пътни условия, обновявани на 15 минути; слоевете се включват и изключват от бутоните.</span></p><div class="klay" id="klay" hidden role="group" aria-label="Слоеве на картата"><label><input type="checkbox" id="lmvr" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="12" r="5" fill="#e10600" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="9" r="4" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="21" r="6" fill="#6d3b1f" stroke="#fff" stroke-width="1.5"/></svg></span><span><b>ПТП – данни на МВР</b><small id="lmvrs">произшествията за избрания период</small></span></label><label><input type="checkbox" id="lapi" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="5 5"/></svg></span><span><b>Сега на пътя – данни на АПИ</b><small id="lapis">зареждане…</small></span></label></div>
-<div class="kctl">
+<p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.<span id="kapit" hidden> Картата има и данни за <b>актуалната пътна обстановка</b> в България – слоят „Сега на пътя“ по данни на АПИ показва текущите затворени участъци, ограничения, ремонти, срутища и неблагоприятни пътни условия, обновявани на 15 минути, а с натискане на място на картата се вижда времето там сега и за следващите часове.</span></p><div class="ksbar" id="ksbar" hidden><button type="button" id="ksega" aria-pressed="false"><span class="kalive"></span><b>Пътна обстановка сега</b><small>само текущите събития на АПИ и времето – без минали ПТП</small></button></div><p class="knote ksnote" id="ksnote" hidden>Показана е само <b>актуалната пътна обстановка</b>: текущите събития по данни на АПИ. Натиснете място на картата, за да видите времето там. ПТП по данни на МВР (минали периоди) са скрити – бутонът „Пътна обстановка сега“ ги връща.</p><div class="klay" id="klay" hidden role="group" aria-label="Слоеве на картата"><label><input type="checkbox" id="lmvr" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="12" r="5" fill="#e10600" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="9" r="4" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="21" r="6" fill="#6d3b1f" stroke="#fff" stroke-width="1.5"/></svg></span><span><b>ПТП – данни на МВР</b><small id="lmvrs">произшествията за избрания период</small></span></label><label><input type="checkbox" id="lapi" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="5 5"/></svg></span><span><b>Сега на пътя – данни на АПИ</b><small id="lapis">зареждане…</small></span></label></div>
+<div class="kctl" id="kctl">
  <label>Период (ПТП – МВР)<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
  <span class="kcus" id="kcus" hidden><label>от (дата и час)<input type="datetime-local" id="kfrom"></label><label>до (дата и час)<input type="datetime-local" id="kto"></label></span>
  <label>Област<select id="kreg"><option value="">цялата страна</option></select></label>
@@ -337,7 +338,7 @@ KARTA_BODY = '''<h1 style="margin-top:18px">Карта и статистика �
 <div id="kmap" role="region" aria-label="Карта на ПТП"></div>
 <p class="knote" id="kinfo">Зареждане на данните…</p><p class="knote" id="kainfo"></p>
 <div class="kst" id="kst"></div>
-<div class="kgr"><div><h3>По вид на ПТП (първите 12)</h3><div id="ktype"></div><h3>По вид път</h3><div id="kroadst"></div></div>
+<div class="kgr" id="kgr"><div><h3>По вид на ПТП (първите 12)</h3><div id="ktype"></div><h3>По вид път</h3><div id="kroadst"></div></div>
 <div><h3>По час от денонощието</h3><div class="hrs" id="khrs"></div><div class="hrl">''' + ''.join(f'<span>{h if h % 3 == 0 else ""}</span>' for h in range(24)) + '''</div>
 <h3>По ден от седмицата</h3><div id="kdow"></div><h3>Населени места с най-много ПТП</h3><div id="ktop"></div></div></div>
 <p class="knote" id="ksrc"></p></section>
@@ -427,7 +428,7 @@ function apop(f){const c=ACAT[f.k]||ACAT.ogranichenie,txt=esc(f.x||f.c||'').repl
  return `<div class="apop"><div class="h">${asvg(f.k,22)}<b style="color:${c[1]}">${esc(c[0])}</b>${f.r?` <span class="r">${esc(f.r)}</span>`:''}</div>`+
  (txt?`<div class="t">${txt}</div>`:'')+(f.c&&f.x?`<div class="m">Причина: ${esc(f.c)}</div>`:'')+
  `<div class="m">${f.a?'От '+adt(f.a):''}${f.b?' до '+adt(f.b):(f.a?' – до отстраняване':'')}</div>`+
- `<div class="m">Обновено от АПИ: ${adt(f.u)||'—'}</div><div class="m" style="color:#8a8f98">Източник: Агенция „Пътна инфраструктура“ – общественодостъпни данни (traffic.api.bg)</div></div>`}
+ `<div class="m">Обновено от АПИ: ${adt(f.u)||'—'}</div>`+((m=>m?`<div class="kwx" data-la="${m[0]}" data-lo="${m[1]}">Време сега: зареждане…</div>`:'')(amid(f)))+`<div class="m" style="color:#8a8f98">Източник: Агенция „Пътна инфраструктура“ – общественодостъпни данни (traffic.api.bg)</div></div>`}
 function amid(f){if(f.p&&f.p.length)return f.p[0];let best=null,n=0;for(const l of f.l||[])if(l.length>n){n=l.length;best=l}return best?best[Math.floor(best.length/2)]:null}
 function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers());if(!APID)return;const cnt={};APID.f.forEach(f=>cnt[f.k]=(cnt[f.k]||0)+1);
  $('kalg').innerHTML=Object.entries(ACAT).filter(([k])=>cnt[k]).map(([k,[n]])=>`<button type="button" data-k="${k}" aria-pressed="${AON[k]}"><span class="ai">${asvg(k,18)}</span>${n} <em>${nf(cnt[k]||0)}</em></button>`).join('')||'<span class="knote">Няма активни събития.</span>';
@@ -446,13 +447,36 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
 function azoom(){const z=map.getZoom(),on=$('lapi').checked;for(const t in AICO){const v=on&&z>=+t,g=AICO[t];if(v&&!map.hasLayer(g))g.addTo(map);if(!v&&map.hasLayer(g))map.removeLayer(g)}}
 map.on('zoomend',azoom);
 async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;let b=await r.arrayBuffer();if(new Uint8Array(b)[0]===31&&window.DecompressionStream)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));if(!d||!d.t||!Array.isArray(d.f))throw 0;
- const first=!APID;APID=d;if(first){['klay','kapit','kgm','kga','kalg'].forEach(i=>$(i).hidden=false);$('kanote').hidden=!$('lapi').checked}adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
+ const first=!APID;APID=d;if(first){['klay','kapit','kgm','kga','kalg','ksbar'].forEach(i=>$(i).hidden=false);$('kanote').hidden=!$('lapi').checked;if(location.hash==='#sega'||location.hash==='#api')sega(true)}adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
 $('kalg').onclick=e=>{const b=e.target.closest('button');if(!b)return;AON[b.dataset.k]=!AON[b.dataset.k];adraw()};
 function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;$('kanote').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
 function mlay(){const on=$('lmvr').checked;if(on)lay.addTo(map);else map.removeLayer(lay);$('klg').hidden=!on;$('kgm').hidden=!on;$('kst').style.opacity=on?1:.45}
 $('lapi').onchange=alay;$('lmvr').onchange=mlay;
+// ---- време сега (Open-Meteo, по модел) – в прозорчетата на АПИ и при натискане на празно място ----
+const WXC={};
+async function wxNow(la,lo){const k=(+la).toFixed(2)+','+(+lo).toFixed(2),c=WXC[k];if(c&&Date.now()-c.t<20*6e4)return c.d;
+ const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+la).toFixed(3)+'&longitude='+(+lo).toFixed(3)+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,snowfall,visibility&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=8&timezone=Europe%2FSofia');
+ if(!r.ok)throw 0;const d=await r.json();WXC[k]={t:Date.now(),d};return d}
+function wxHtml(d,full){const c=d.current||{},f=x=>String(Math.round(x*10)/10).replace('.',','),v=c.visibility;
+ let s=`<b>Време сега</b> ≈ ${WCODE[c.weather_code]||'—'}, ${f(c.temperature_2m)} °C`+(c.precipitation>0?`, валеж ${f(c.precipitation)} mm`:'')+(c.snowfall>0?`, сняг ${f(c.snowfall)} cm`:'')+`, вятър ${Math.round(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m>c.wind_speed_10m+15?` (пориви ${Math.round(c.wind_gusts_10m)})`:'')+(v!=null&&v<5000?`, видимост ${v<1000?Math.round(v)+' m':f(v/1000)+' km'}`:'');
+ if(full&&d.hourly&&d.hourly.time){const h=d.hourly,i0=Math.max(0,h.time.findIndex(t=>t>(c.time||'')));s+='<div class="kwh">'+h.time.map((t,i)=>[t,i]).slice(i0,i0+6).map(([t,i])=>`<span><em>${t.slice(11,16)}</em>${f(h.temperature_2m[i])}°<br><small>${WCODE[h.weather_code[i]]||''}${h.precipitation_probability[i]>=30?' · '+h.precipitation_probability[i]+'%':''}</small></span>`).join('')+'</div>'}
+ return `<div class="kw">${s}<br><span style="color:#8a8f98;font-size:12px">по метеорологичен модел (Open-Meteo), не е измерено на пътя</span></div>`}
+let WXT0=0,WXT1=0,WXD=0;map.on('dblclick',()=>{WXD=Date.now()});
+map.on('popupopen',e=>{WXT0=Date.now();const P=e.popup,c0=P._wx0||P.getContent();if(typeof c0!=='string'||c0.indexOf('class="kwx"')<0)return;P._wx0=c0;
+ const m=c0.match(/data-la="([^"]+)" data-lo="([^"]+)"( data-full="1")?/);if(!m)return;if(P.getContent()!==c0)P.setContent(c0);   // всеки път – пресни данни (кеш 20 min)
+ wxNow(m[1],m[2]).then(d=>{if(P.isOpen())P.setContent(c0.replace(/<div class="kwx"[^>]*>[^<]*<\/div>/,wxHtml(d,!!m[3])))}).catch(()=>{if(P.isOpen())P.setContent(c0.replace(/(<div class="kwx"[^>]*>)[^<]*/,'$1Време сега: няма връзка с метеорологичните данни.'))})});
+map.on('popupclose',()=>{WXT1=Date.now()});
+map.on('click',e=>{const t=Date.now();setTimeout(()=>{if(WXT0>=t-50||Date.now()-WXT1<400||Date.now()-WXD<500)return;   // натиснато е празно място (не точка, линия или затваряне на прозорче)
+ const la=e.latlng.lat.toFixed(4),lo=e.latlng.lng.toFixed(4);
+ L.popup({maxWidth:330,autoPanPadding:[20,20]}).setLatLng(e.latlng).setContent(`<div class="apop"><b>Времето тук</b><div class="kwx" data-la="${la}" data-lo="${lo}" data-full="1">зареждане…</div></div>`).openOn(map)},320)});
+// ---- режим „Пътна обстановка сега“: само АПИ + време, без минали ПТП на МВР ----
+let SEGA=false,SEGA0=null;
+function sega(on){if(on===SEGA)return;SEGA=on;$('ksega').setAttribute('aria-pressed',on);document.body.classList.toggle('ksega',on);$('ksnote').hidden=!on;
+ if(on){SEGA0=[$('lmvr').checked,$('lapi').checked];$('lmvr').checked=false;$('lapi').checked=true}else if(SEGA0){$('lmvr').checked=SEGA0[0];$('lapi').checked=SEGA0[1]}
+ mlay();alay();if(on)map.fitBounds(BG)}
+$('ksega').onclick=()=>sega(!SEGA);
 aload();setInterval(()=>{if(document.visibilityState==='visible')aload()},5*60e3);
-if(location.hash==='#api')setTimeout(()=>{$('kmap').scrollIntoView({block:'center'})},300);
+if(location.hash==='#api'||location.hash==='#sega')setTimeout(()=>{$('kmap').scrollIntoView({block:'center'})},300);
 
 async function go(){const per=$('kper').value,y=new Date().getFullYear();
  $('kcus').hidden=per!=='c';if(per==='c'&&!$('kfrom').value){const now=Math.floor((Date.now()+2*36e5-E0)/6e4);$('kfrom').value=mdt(now-now%1440);$('kto').value=mdt(now)}
