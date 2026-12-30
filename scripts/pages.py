@@ -313,7 +313,7 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 #kalg{border-left:3px solid #1a7f37;padding-left:8px}.kanote{margin:4px 0 0;font-size:13px;color:#1a7f37}
 .kpl hr{border:0;border-top:1px solid #e3e6ea;margin:8px 0}
 .leaflet-apiL-pane>svg{pointer-events:none}
-.ksbar{margin:10px 0 2px}.ksbar button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;border:2px solid #1a7f37;border-radius:14px;padding:10px 14px;background:#f0fbf3;cursor:pointer;font:inherit;color:var(--ink)}.ksbar button b{font-size:16px}.ksbar small{flex-basis:100%;font-size:13px;color:var(--mut)}.ksbar button[aria-pressed=true]{background:#1a7f37;color:#fff}.ksbar button[aria-pressed=true] small{color:#e6f4ea}.ksbar button[aria-pressed=true] .kalive{background:#fff}.ksnote{color:#1a7f37}.ksega #kctl,.ksega #klg,.ksega #kgm,.ksega #kanote,.ksega #kinfo,.ksega #kst,.ksega #kgr,.ksega #ksrc,.ksega #klay{display:none!important}.kwh{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.kwh span{flex:none;min-width:58px;text-align:center;background:#f3f5f7;border-radius:8px;padding:4px 5px;font-size:12px;line-height:1.3}.kwh em{display:block;font-style:normal;font-weight:700}.kwh small{color:#57606a;font-size:11px}
+.ksbar{margin:10px 0 2px}.ksbar button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;border:2px solid #1a7f37;border-radius:14px;padding:10px 14px;background:#f0fbf3;cursor:pointer;font:inherit;color:var(--ink)}.ksbar button b{font-size:16px}.ksbar small{flex-basis:100%;font-size:13px;color:var(--mut)}.ksbar button[aria-pressed=true]{background:#1a7f37;color:#fff}.ksbar button[aria-pressed=true] small{color:#e6f4ea}.ksbar button[aria-pressed=true] .kalive{background:#fff}.ksnote{color:#1a7f37}.kslist{display:inline-block;margin:6px 2px 0;font-size:14px;font-weight:600}.klc{background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.25);padding:4px;display:flex;flex-direction:column;gap:2px;font:13px/1.2 system-ui}.klc label[hidden]{display:none}.klc label{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:9px;cursor:pointer;color:#111}.klc label:has(input:checked){background:#f1f3f5}.klc input{width:18px;height:18px;margin:0;accent-color:#111;flex:none}.klc i{font-style:normal;width:12px;text-align:center;flex:none}.klc i.c1{height:12px;border-radius:50%;background:#e10600;box-shadow:0 0 0 2px #fff,0 0 0 3px #e10600}.klc i.kalive{margin:0;width:10px;height:10px}.klc i.c3{font-size:14px}.klc span{font-weight:700}.klc small{display:block;font-weight:400;color:#57606a;font-size:11px}@media(max-width:600px){.klc{font-size:12px}.klc small{display:none}.klc label{padding:5px 6px}}.kwi{background:#fff;border-radius:13px;box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 13px/26px system-ui;text-align:center;white-space:nowrap;color:#111}.kwi span{font-size:14px;margin-right:2px}.ksega #kctl,.ksega #klg,.ksega #kgm,.ksega #kanote,.ksega #kinfo,.ksega #kst,.ksega #kgr,.ksega #ksrc,.ksega #klay{display:none!important}.kwh{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.kwh span{flex:none;min-width:58px;text-align:center;background:#f3f5f7;border-radius:8px;padding:4px 5px;font-size:12px;line-height:1.3}.kwh em{display:block;font-style:normal;font-weight:700}.kwh small{color:#57606a;font-size:11px}
 .kgrp{font:700 12px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 0}
 .klg .ai{width:18px;height:18px;border:0;box-shadow:none;border-radius:0;display:inline-grid}
 .kalive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:5px;vertical-align:1px;animation:kpl 2s infinite}@keyframes kpl{50%{opacity:.3}}
@@ -326,7 +326,7 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 KARTA_BODY = '''<h1 style="margin-top:18px">Карта и статистика на ПТП</h1>
 <div class="ktabs" role="navigation" aria-label="Раздели на страницата"><a href="#karta">Карта на ПТП</a><a href="#statistika">Статистика по области</a></div>
 <section id="karta"><span id="api"></span>
-<p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.<span id="kapit" hidden> Картата има и данни за <b>актуалната пътна обстановка</b> в България – слоят „Сега на пътя“ по данни на АПИ показва текущите затворени участъци, ограничения, ремонти, срутища и неблагоприятни пътни условия, обновявани на 15 минути, а с натискане на място на картата се вижда времето там сега и за следващите часове.</span></p><div class="ksbar" id="ksbar" hidden><button type="button" id="ksega" aria-pressed="false"><span class="kalive"></span><b>Пътна обстановка сега</b><small>само текущите събития на АПИ и времето – без минали ПТП</small></button></div><p class="knote ksnote" id="ksnote" hidden>Показана е само <b>актуалната пътна обстановка</b>: текущите събития по данни на АПИ. Натиснете място на картата, за да видите времето там. ПТП по данни на МВР (минали периоди) са скрити – бутонът „Пътна обстановка сега“ ги връща.</p><div class="klay" id="klay" hidden role="group" aria-label="Слоеве на картата"><label><input type="checkbox" id="lmvr" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="12" r="5" fill="#e10600" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="9" r="4" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="21" r="6" fill="#6d3b1f" stroke="#fff" stroke-width="1.5"/></svg></span><span><b>ПТП – данни на МВР</b><small id="lmvrs">произшествията за избрания период</small></span></label><label><input type="checkbox" id="lapi" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="5 5"/></svg></span><span><b>Сега на пътя – данни на АПИ</b><small id="lapis">зареждане…</small></span></label></div>
+<p>Всички регистрирани от МВР пътнотранспортни произшествия от 2024 г. до днес – по вид, място, загинали и ранени. Изберете период и област, натиснете точка за подробности. Видовете се включват и изключват от легендата.<span id="kapit" hidden> Картата има и данни за <b>актуалната пътна обстановка</b> в България – слоят „Сега на пътя“ по данни на АПИ показва текущите затворени участъци, ограничения, ремонти, срутища и неблагоприятни пътни условия, обновявани на 15 минути, а с натискане на място на картата се вижда времето там сега и за следващите часове. Слоевете се включват и изключват от бутоните в горния десен ъгъл на картата.</span></p><div class="ksbar" id="ksbar" hidden><button type="button" id="ksega" aria-pressed="false"><span class="kalive"></span><b>Пътна обстановка сега</b><small>само текущите събития на АПИ и времето – без минали ПТП</small></button><a class="kslist" href="/patna-obstanovka">Списък на затворените пътища и ремонтите сега →</a></div><p class="knote ksnote" id="ksnote" hidden>Показана е само <b>актуалната пътна обстановка</b>: текущите събития по данни на АПИ. Натиснете място на картата, за да видите времето там. ПТП по данни на МВР (минали периоди) са скрити – бутонът „Пътна обстановка сега“ или бутонът „ПТП“ в картата ги връща.</p><div class="klay" id="klay" hidden role="group" aria-label="Слоеве на картата"><label><input type="checkbox" id="lmvr" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="10" cy="12" r="5" fill="#e10600" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="9" r="4" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/><circle cx="18" cy="21" r="6" fill="#6d3b1f" stroke="#fff" stroke-width="1.5"/></svg></span><span><b>ПТП – данни на МВР</b><small id="lmvrs">произшествията за избрания период</small></span></label><label><input type="checkbox" id="lapi" checked><span class="ld"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M3 22 Q10 6 16 15 T28 8" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="5 5"/></svg></span><span><b>Сега на пътя – данни на АПИ</b><small id="lapis">зареждане…</small></span></label></div>
 <div class="kctl" id="kctl">
  <label>Период (ПТП – МВР)<select id="kper"><option value="7">последните 7 дни</option><option value="30" selected>последните 30 дни</option><option value="90">последните 90 дни</option></select></label>
  <span class="kcus" id="kcus" hidden><label>от (дата и час)<input type="datetime-local" id="kfrom"></label><label>до (дата и час)<input type="datetime-local" id="kto"></label></span>
@@ -447,11 +447,36 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
 function azoom(){const z=map.getZoom(),on=$('lapi').checked;for(const t in AICO){const v=on&&z>=+t,g=AICO[t];if(v&&!map.hasLayer(g))g.addTo(map);if(!v&&map.hasLayer(g))map.removeLayer(g)}}
 map.on('zoomend',azoom);
 async function aload(){try{const r=await fetch('/api/pat',{cache:'no-cache'});if(!r.ok)throw 0;let b=await r.arrayBuffer();if(new Uint8Array(b)[0]===31&&window.DecompressionStream)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=JSON.parse(new TextDecoder().decode(b));if(!d||!d.t||!Array.isArray(d.f))throw 0;
- const first=!APID;APID=d;if(first){['klay','kapit','kgm','kga','kalg','ksbar'].forEach(i=>$(i).hidden=false);$('kanote').hidden=!$('lapi').checked;if(location.hash==='#sega'||location.hash==='#api')sega(true)}adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
+ const first=!APID;APID=d;if(first){['kapit','kgm','kga','kalg','ksbar','capil'].forEach(i=>$(i).hidden=false);$('kanote').hidden=!$('lapi').checked;if(location.hash==='#sega'||location.hash==='#api')sega(true)}adraw()}catch(e){}}   // без данни от АПИ слоят не се показва
 $('kalg').onclick=e=>{const b=e.target.closest('button');if(!b)return;AON[b.dataset.k]=!AON[b.dataset.k];adraw()};
-function alay(){const on=$('lapi').checked;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;$('kanote').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
-function mlay(){const on=$('lmvr').checked;if(on)lay.addTo(map);else map.removeLayer(lay);$('klg').hidden=!on;$('kgm').hidden=!on;$('kst').style.opacity=on?1:.45}
+function alay(){const on=$('lapi').checked;if($('capi'))$('capi').checked=on;if(on){ALAY.addTo(map)}else{map.removeLayer(ALAY)}azoom();$('kalg').hidden=!on;$('kga').hidden=!on;$('kanote').hidden=!on;if(APID)adraw();else $('kainfo').innerHTML=''}
+function mlay(){const on=$('lmvr').checked;if($('cmvr'))$('cmvr').checked=on;if(on)lay.addTo(map);else map.removeLayer(lay);$('klg').hidden=!on;$('kgm').hidden=!on;$('kctl').style.display=on?'':'none';$('kst').style.opacity=on?1:.45;$('kgr').style.opacity=on?1:.45}
 $('lapi').onchange=alay;$('lmvr').onchange=mlay;
+// ---- бутони за слоевете в самата карта: ПТП (МВР), Сега на пътя (АПИ), Време ----
+const LC=L.control({position:'topright'});LC.onAdd=()=>{const d=L.DomUtil.create('div','klc');d.setAttribute('role','group');d.setAttribute('aria-label','Слоеве на картата');
+ d.innerHTML='<label><input type="checkbox" id="cmvr" checked><i class="c1"></i><span>ПТП<small>МВР · период</small></span></label>'+
+  '<label id="capil" hidden><input type="checkbox" id="capi" checked><i class="kalive"></i><span>Сега на пътя<small>АПИ</small></span></label>'+
+  '<label><input type="checkbox" id="cwx"><i class="c3">☁</i><span>Време<small>сега</small></span></label>';
+ L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d};LC.addTo(map);
+$('cmvr').onchange=()=>{$('lmvr').checked=$('cmvr').checked;if(SEGA&&$('cmvr').checked){SEGA=false;$('ksega').setAttribute('aria-pressed',false);document.body.classList.remove('ksega');$('ksnote').hidden=true}mlay()};
+$('capi').onchange=()=>{$('lapi').checked=$('capi').checked;alay()};
+$('cwx').onchange=()=>wlay($('cwx').checked);
+// ---- слой „Време“: областните градове и основните проходи (Open-Meteo, по модел) ----
+const WPTS=[['Благоевград',42.0209,23.0943],['Бургас',42.5048,27.4626],['Варна',43.2141,27.9147],['Велико Търново',43.0757,25.6172],['Видин',43.9962,22.8679],['Враца',43.2102,23.5529],
+ ['Габрово',42.8742,25.3187],['Добрич',43.5726,27.8273],['Кърджали',41.6338,25.3777],['Кюстендил',42.2839,22.6911],['Ловеч',43.137,24.7142],['Монтана',43.4085,23.2257],['Пазарджик',42.1928,24.3336],
+ ['Перник',42.6052,23.0378],['Плевен',43.417,24.6067],['Пловдив',42.1354,24.7453],['Разград',43.5333,26.5167],['Русе',43.8356,25.9657],['Силистра',44.1171,27.2606],['Сливен',42.6817,26.3229],
+ ['Смолян',41.5774,24.7011],['София',42.6977,23.3219],['Стара Загора',42.4258,25.6345],['Търговище',43.2512,26.5722],['Хасково',41.9344,25.5554],['Шумен',43.2712,26.9361],['Ямбол',42.4842,26.5035],
+ ['проход Шипка',42.7486,25.3214],['проход Петрохан',43.1108,23.1336],['проход Троян – Беклемето',42.7783,24.6117],['Кресненско дефиле',41.785,23.155]];
+const WICO=c=>c<=1?'☀️':c===2?'⛅':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
+const WXL=L.layerGroup();let WXT=0;
+async function wload(){if(Date.now()-WXT<20*6e4&&WXL.getLayers().length)return;
+ try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+WPTS.map(p=>p[1]).join(',')+'&longitude='+WPTS.map(p=>p[2]).join(',')+'&current=temperature_2m,weather_code&timezone=Europe%2FSofia');if(!r.ok)throw 0;
+  let d=await r.json();if(!Array.isArray(d))d=[d];WXL.clearLayers();WXT=Date.now();
+  d.forEach((w,i)=>{const p=WPTS[i],c=(w&&w.current)||{};if(c.temperature_2m==null)return;
+   L.marker([p[1],p[2]],{icon:L.divIcon({className:'kwi',html:`<span>${WICO(c.weather_code)}</span>${Math.round(c.temperature_2m)}°`,iconSize:[54,26]}),keyboard:true,title:p[0]+' – времето сега'})
+    .bindPopup(`<div class="apop"><b>${esc(p[0])}</b><div class="kwx" data-la="${p[1]}" data-lo="${p[2]}" data-full="1">зареждане…</div></div>`,{maxWidth:330}).addTo(WXL)})}catch(e){}}
+function wlay(on){$('cwx').checked=on;if(on){WXL.addTo(map);wload()}else map.removeLayer(WXL)}
+setInterval(()=>{if(map.hasLayer(WXL)&&document.visibilityState==='visible')wload()},20*6e4);
 // ---- време сега (Open-Meteo, по модел) – в прозорчетата на АПИ и при натискане на празно място ----
 const WXC={};
 async function wxNow(la,lo){const k=(+la).toFixed(2)+','+(+lo).toFixed(2),c=WXC[k];if(c&&Date.now()-c.t<20*6e4)return c.d;
@@ -472,7 +497,7 @@ map.on('click',e=>{const t=Date.now();setTimeout(()=>{if(WXT0>=t-50||Date.now()-
 // ---- режим „Пътна обстановка сега“: само АПИ + време, без минали ПТП на МВР ----
 let SEGA=false,SEGA0=null;
 function sega(on){if(on===SEGA)return;SEGA=on;$('ksega').setAttribute('aria-pressed',on);document.body.classList.toggle('ksega',on);$('ksnote').hidden=!on;
- if(on){SEGA0=[$('lmvr').checked,$('lapi').checked];$('lmvr').checked=false;$('lapi').checked=true}else if(SEGA0){$('lmvr').checked=SEGA0[0];$('lapi').checked=SEGA0[1]}
+ if(on){SEGA0=[$('lmvr').checked,$('lapi').checked,$('cwx').checked];$('lmvr').checked=false;$('lapi').checked=true;wlay(true)}else if(SEGA0){$('lmvr').checked=SEGA0[0];$('lapi').checked=SEGA0[1];wlay(SEGA0[2])}
  mlay();alay();if(on)map.fitBounds(BG)}
 $('ksega').onclick=()=>sega(!SEGA);
 aload();setInterval(()=>{if(document.visibilityState==='visible')aload()},5*60e3);
@@ -538,9 +563,76 @@ def karta_mvr(ytd=None):
      '<div id="sytd"></div><p class="note" id="ssrc"></p></section>')
     body = (KARTA_BODY + KARTA_JS + '</script>' + stats +
             f'<script>const D={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>' + STATS_JS + '</script>')
-    return page('Карта и статистика на ПТП в България – ПТП 24',
-                'Интерактивна карта на всички пътнотранспортни произшествия в България от 2024 г. по данни на МВР и официална статистика по области – загинали, ранени, пешеходци.',
-                '/karta', body, extra_head=AHEAD + KARTA_CSS)
+    ld = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Карта на ПТП и пътна обстановка в България', 'url': SITE + '/karta', 'inLanguage': 'bg',
+           'description': 'Интерактивна карта: пътна обстановка сега по данни на АПИ, времето и всички ПТП в България от 2024 г. по данни на МВР.',
+           'publisher': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE + '/'}},
+          {'@context': 'https://schema.org', '@type': 'Dataset', 'name': 'Пътнотранспортни произшествия в България от 2024 г. – карта и статистика',
+           'description': 'Всички регистрирани от МВР пътнотранспортни произшествия в България от 2024 г. до днес – дата и час, вид, място, загинали и ранени, с карта, филтри по период, област и вид път и статистика по области.',
+           'url': SITE + '/karta', 'inLanguage': 'bg', 'temporalCoverage': '2024-01-01/..', 'spatialCoverage': {'@type': 'Place', 'name': 'България'},
+           'isBasedOn': 'https://data.egov.bg', 'creator': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE + '/'},
+           'keywords': ['ПТП', 'катастрофи', 'пътна обстановка', 'България', 'МВР', 'АПИ', 'статистика']}]
+    return page('Карта на ПТП и пътна обстановка в България сега – ПТП 24',
+                'Интерактивна карта: пътна обстановка сега по данни на АПИ – затворени пътища, ремонти, ограничения, срутища, времето – и всички ПТП в България от 2024 г. по данни на МВР, със статистика по области.',
+                '/karta', body, jsonld=ld, extra_head=AHEAD + KARTA_CSS)
+
+
+PAT_CAT = [('zatvoren', 'Затворени пътища и участъци, обходи'), ('ptp', 'ПТП по данни на АПИ'), ('prechka', 'Срутища, свлачища и препятствия'),
+           ('uslovia', 'Сняг, лед, мъгла и други неблагоприятни условия'), ('ogranichenie', 'Ограничения на движението (вкл. за тежки МПС)'),
+           ('remont', 'Ремонти и пътни работи'), ('nastilka', 'Нарушена пътна настилка и габарит'), ('sabitie', 'Публични събития')]
+
+def pat_data():
+    import urllib.request, gzip
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(SITE + '/api/pat', headers={'User-Agent': 'ptp24-bot/1.0 (+https://ptp24.eu)', 'Accept-Encoding': 'gzip'}), timeout=25)
+        b = r.read()
+        if b[:2] == b'\x1f\x8b': b = gzip.decompress(b)
+        d = json.loads(b.decode('utf-8'))
+        return d if d.get('t') and isinstance(d.get('f'), list) and d['f'] else None
+    except Exception as ex:
+        print('pat_data:', ex); return None
+
+def patna_page(d):
+    t = dt.datetime.fromisoformat(d['t'].replace('Z', '+00:00')).astimezone(TZ)
+    tt = t.strftime('%d.%m.%Y г., %H:%M ч.')
+    def dd(s):
+        try: return dt.datetime.fromisoformat(s.replace('Z', '+00:00')).astimezone(TZ).strftime('%d.%m.%Y')
+        except Exception: return ''
+    by = {}
+    for f in d['f']: by.setdefault(f.get('k') or 'ogranichenie', []).append(f)
+    cnt = ', '.join(f'{n.split(",")[0].split(" (")[0].lower()} – {len(by[k])}' for k, n in PAT_CAT if by.get(k))
+    secs = []
+    for k, name in PAT_CAT:
+        lst = by.get(k)
+        if not lst: continue
+        grp = {}
+        for f in lst: grp.setdefault((f.get('o') or '').strip() or 'без посочено пътно управление', []).append(f)
+        rows = []
+        for o in sorted(grp, key=lambda x: (x.startswith('без'), x)):
+            items = ''.join(
+                f'<li><b>{e(f.get("r") or "–")}</b> – {e((f.get("x") or f.get("c") or "").replace(chr(10), " ")[:600])}'
+                + (f' <span class="pm">({"от " + dd(f["a"]) if f.get("a") else ""}{" до " + dd(f["b"]) if f.get("b") else " – до отстраняване" if f.get("a") else ""})</span>' if f.get('a') or f.get('b') else '') + '</li>'
+                for f in sorted(grp[o], key=lambda f: f.get('r') or ''))
+            rows.append(f'<h3>ОПУ {e(o)}</h3><ul class="list">{items}</ul>' if not o.startswith('без') else f'<h3>{e(o)}</h3><ul class="list">{items}</ul>')
+        inner = ''.join(rows)
+        secs.append(f'<h2 id="{k}">{e(name)} – {len(lst)}</h2>' + (inner if k in ('zatvoren', 'ptp', 'prechka', 'uslovia') or len(lst) <= 25
+                                                                     else f'<details><summary>Покажи всички ({len(lst)})</summary>{inner}</details>'))
+    cta = ('<p style="margin:16px 0 20px"><a href="/karta#sega" style="display:inline-block;background:#1a7f37;color:#fff;font-weight:700;font-size:17px;padding:12px 22px;'
+           'border-radius:12px;text-decoration:none">🟢 Вижте пътната обстановка на картата</a></p>')
+    body = ('<div class="crumb"><a href="/">Начало</a> › <a href="/karta">Карта</a> › Пътна обстановка</div>'
+            '<h1>Пътна обстановка в България сега</h1>'
+            f'<p style="font-size:18px">Актуална пътна обстановка по републиканската пътна мрежа по данни на Агенция „Пътна инфраструктура“ към <b>{tt}</b>: '
+            f'{len(d["f"])} активни събития – {e(cnt)}.</p>' + cta +
+            '<p>Списъкът е подреден по вид на събитието и по областно пътно управление (ОПУ). На картата събитията се обновяват на всеки 15 минути, а натискането на място '
+            'показва и времето там сега и за следващите часове. Тази страница се обновява на всеки час.</p>' +
+            ''.join(secs) + cta +
+            '<p class="note" style="color:#57606a">Източник: Агенция „Пътна инфраструктура“ – общественодостъпни данни (traffic.api.bg). ПТП 24 не носи отговорност за пълнотата '
+            'и актуалността на данните на АПИ. Преди пътуване проверявайте и указанията на място.</p>')
+    ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Пътна обстановка в България сега', 'url': SITE + '/patna-obstanovka', 'inLanguage': 'bg',
+          'dateModified': t.isoformat(), 'description': f'Актуална пътна обстановка в България: затворени пътища, ремонти, ограничения, срутища – {len(d["f"])} събития по данни на АПИ.',
+          'isBasedOn': 'https://traffic.api.bg/road-status/', 'publisher': {'@type': 'Organization', 'name': 'ПТП 24', 'url': SITE + '/'}}
+    return page('Пътна обстановка сега – затворени пътища, ремонти и ограничения в България | ПТП 24',
+                f'Актуална пътна обстановка в България към {tt}: затворени пътища и участъци, обходи, ремонти, ограничения, срутища и неблагоприятни условия по данни на АПИ, по области.',
+                '/patna-obstanovka', body, jsonld=ld)
 
 TILES = [['Видин',0,0],['Монтана',1,0],['Враца',2,0],['Плевен',3,0],['Велико Търново',4,0],['Русе',5,0],['Разград',6,0],['Силистра',7,0],['Добрич',8,0],
          ['София (столица)',1,1],['София област',2,1],['Ловеч',3,1],['Габрово',4,1],['Търговище',5,1],['Шумен',6,1],['Варна',7,1],
@@ -745,10 +837,13 @@ def build():
     write('avtor/vladislav-samohodov.html', avtor_page(), changed)
     import static_pages as SP
     for k, (t, d, b) in SP.PAGES.items(): write(f'{k}.html', page(t, d, f'/{k}', b), changed)
+    pd = pat_data()   # пътна обстановка сега – текст за търсачките (картата е с JavaScript)
+    if pd: write('patna-obstanovka.html', patna_page(pd), changed)
     write('simulator.html', page(SP.SIM_TITLE, SP.SIM_DESC, '/simulator', SP.SIM_BODY, jsonld=SP.SIM_LD, og=SITE + '/img/simulator-og-g.jpg'), changed)   # симулатор на ПТП – за търсачките
     now = dt.datetime.now(TZ).strftime('%Y-%m-%d')
     urls = [('/', now, 'hourly', '1.0'), ('/arhiv', now, 'daily', '0.8'), ('/karta', now, 'daily', '0.8'), ('/simulator', '2026-12-30', 'monthly', '0.8'), ('/za-nas', None, 'yearly', '0.3'), ('/pravila', None, 'yearly', '0.2'), ('/poveritelnost', None, 'yearly', '0.2'),
             ('/mnenie/nezavisimostta-na-veshtoto-lice', '2026-12-11', None, '0.8'), ('/mnenie/edinstvoto-na-veshtite-lica-dava-rezultat', '2026-12-15', None, '0.8'), (AVTOR_PATH, None, 'monthly', '0.5')]   # мнение (статична страница)
+    if os.path.exists(os.path.join(ROOT, 'patna-obstanovka.html')): urls.append(('/patna-obstanovka', now, 'hourly', '0.9'))
     urls += [(f'/oblast/{sl}', by_r[r][0]['date'] if by_r.get(r) else None, 'daily', '0.7') for r, sl in PSLUG_X.items()]
     urls += [(f'/mesec/{m}', by_m[m][0]['date'], 'weekly', '0.5') for m in months]
     # sitemap.xml е индекс: основните страници и новините по години са в отделни, по-малки файлове
