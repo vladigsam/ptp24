@@ -312,6 +312,7 @@ KARTA_CSS = '''<link rel="stylesheet" href="/lib/leaflet/leaflet.css"><link rel=
 .klay .ld{width:34px;height:34px;flex:none;display:grid;place-items:center}
 #kalg{border-left:3px solid #1a7f37;padding-left:8px}.kanote{margin:4px 0 0;font-size:13px;color:#1a7f37}
 .kpl hr{border:0;border-top:1px solid #e3e6ea;margin:8px 0}
+.leaflet-apiL-pane>svg{pointer-events:none}
 .kgrp{font:700 12px/1 system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 0}
 .klg .ai{width:18px;height:18px;border:0;box-shadow:none;border-radius:0;display:inline-grid}
 .kalive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:5px;vertical-align:1px;animation:kpl 2s infinite}@keyframes kpl{50%{opacity:.3}}
@@ -419,7 +420,7 @@ function asvg(k,z){z=z||26;const c=ACAT[k][1],w='#fff';const S=b=>`<svg width="$
  if(k==='nastilka')return S(`<circle cx="13" cy="13" r="11.5" fill="${c}" stroke="${w}" stroke-width="2"/><path d="M5.5 15.5c2-3 3.5-3 5 0s3 3 5 0 3.5-3 5 0" stroke="${w}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
  if(k==='sabitie')return S(`<circle cx="13" cy="13" r="11.5" fill="${c}" stroke="${w}" stroke-width="2"/><circle cx="13" cy="8" r="1.7" fill="${w}"/><rect x="11.6" y="11" width="2.8" height="8.5" rx="1" fill="${w}"/>`);
  return S(`<circle cx="13" cy="13" r="11.5" fill="${c}" stroke="${w}" stroke-width="2"/><rect x="11.8" y="6.5" width="2.4" height="8.5" rx="1" fill="#111"/><circle cx="13" cy="18.6" r="1.6" fill="#111"/>`)}
-map.createPane('apiL').style.zIndex=450;
+map.createPane('apiL').style.zIndex=450;const ASVG=L.svg({pane:'apiL',padding:.3});   // линиите на АПИ – SVG: празните места пропускат натискането към точките на МВР отдолу
 let APID=null,ALAY=L.layerGroup().addTo(map),AICO={0:L.layerGroup(),8:L.layerGroup(),9:L.layerGroup(),10:L.layerGroup()};
 const adt=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':d.toLocaleString('bg-BG',{timeZone:'Europe/Sofia',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(' г.,',' г.,')+' ч.'};
 function apop(f){const c=ACAT[f.k]||ACAT.ogranichenie,txt=esc(f.x||f.c||'').replace(/\n/g,'<br>');
@@ -434,9 +435,9 @@ function adraw(){ALAY.clearLayers();Object.values(AICO).forEach(g=>g.clearLayers
  const L0=APID.f.filter(f=>AON[f.k]).sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));
  for(const f of L0){const c=(ACAT[f.k]||ACAT.ogranichenie)[1],pp=apop(f),tip=`${ACAT[f.k][0]}${f.r?' · '+f.r:''}`,dash=f.k==='remont'?'7 6':f.k==='zatvoren'?'10 7':null;
   for(const l of f.l||[]){if(l.length<2)continue;
-   ALAY.addLayer(L.polyline(l,{pane:'apiL',color:'#fff',weight:f.k==='zatvoren'||f.k==='ptp'?9:7,opacity:.9,interactive:false}));
-   if(f.k==='zatvoren')ALAY.addLayer(L.polyline(l,{pane:'apiL',color:'#111',weight:5,opacity:1,interactive:false}));
-   ALAY.addLayer(L.polyline(l,{pane:'apiL',color:c,weight:f.k==='zatvoren'||f.k==='ptp'?5:4,opacity:1,dashArray:dash,lineCap:dash?'butt':'round'}).bindPopup(pp).bindTooltip(tip,{sticky:true}))}
+   ALAY.addLayer(L.polyline(l,{pane:'apiL',renderer:ASVG,color:'#fff',weight:f.k==='zatvoren'||f.k==='ptp'?9:7,opacity:.9,interactive:false}));
+   if(f.k==='zatvoren')ALAY.addLayer(L.polyline(l,{pane:'apiL',renderer:ASVG,color:'#111',weight:5,opacity:1,interactive:false}));
+   ALAY.addLayer(L.polyline(l,{pane:'apiL',renderer:ASVG,color:c,weight:f.k==='zatvoren'||f.k==='ptp'?5:4,opacity:1,dashArray:dash,lineCap:dash?'butt':'round'}).bindPopup(pp).bindTooltip(tip,{sticky:true}))}
   const m=amid(f);if(m){const mk=L.marker(m,{icon:L.divIcon({className:'aico',html:asvg(f.k,AMAJOR[f.k]?28:22),iconSize:AMAJOR[f.k]?[28,28]:[22,22]}),zIndexOffset:AMAJOR[f.k]?1000:0,keyboard:true,title:tip}).bindPopup(pp);
    AICO[ATIER[f.k]??10].addLayer(mk)}}
  azoom();const tot=APID.f.length;
