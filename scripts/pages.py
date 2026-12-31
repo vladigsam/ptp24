@@ -381,7 +381,7 @@ const pad=n=>String(n).padStart(2,'0'),fdt=m=>{const d=wall(m);return `${d.getUT
 const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s.\-(])(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/^(Гр|С|Кв|Ж\.к|Вз|Ман)\.\s*/,(a,b)=>b.toLowerCase()+'. ');
 let META,ROWS=[],LOADED={};
 const WX={};
-async function loadYear(y){if(LOADED[y])return;LOADED[y]=1;const [d,w]=await Promise.all([fetch('/novini/mvr/'+y+'.json').then(r=>r.json()),fetch('/novini/mvr/vreme-'+y+'.json').then(r=>r.ok?r.json():{d:{}}).catch(()=>({d:{}}))]);Object.assign(WX,w.d||{});
+async function loadYear(y){if(LOADED[y]||(META&&!META.years.includes(y)))return;LOADED[y]=1;const [d,w]=await Promise.all([fetch('/novini/mvr/'+y+'.json').then(r=>r.json()),fetch('/novini/mvr/vreme-'+y+'.json').then(r=>r.ok?r.json():{d:{}}).catch(()=>({d:{}}))]);Object.assign(WX,w.d||{});
  d.r.forEach(r=>ROWS.push({id:r[0],m:r[1],la:r[2]/1e5,lo:r[3]/1e5,t:r[4],d:r[5],i:r[6],n:r[7],out:r[8],road:r[9],spot:r[10],reg:d.s[r[11]],mun:d.s[r[12]],loc:d.s[r[13]],ap:r[14]||0}))}
 const cat=r=>r.d>0?'d':(META.cat[r.t]||'x');
 const BG=[[41.2,22.3],[44.25,28.65]],map=L.map('kmap',{preferCanvas:true,scrollWheelZoom:false,zoomControl:true}).fitBounds(BG);
@@ -541,7 +541,7 @@ async function go(){const per=$('kper').value,y=new Date().getFullYear();
 ['kper','kreg','kroad','ksev','kfrom','kto'].forEach(i=>$(i).onchange=go);
 (async()=>{META=await fetch('/novini/mvr/meta.json').then(r=>r.json());
  $('kper').insertAdjacentHTML('beforeend',[...META.years].reverse().map(y=>`<option value="y${y}">цялата ${y} г.</option>`).join('')+'<option value="all">всички години</option><option value="c">по избор – дата и час…</option>');
- await loadYear(new Date().getFullYear());
+ await loadYear(Math.max(...META.years.filter(q=>q<=new Date().getFullYear())));
  $('kreg').insertAdjacentHTML('beforeend',[...new Set(ROWS.map(r=>r.reg))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'bg')).map(r=>`<option value="${esc(r)}">${esc(tc(r))}</option>`).join(''));
  $('ksrc').innerHTML=`Източник: <a href="${META.url}" rel="noopener" target="_blank">${esc(META.source)}</a>. Тежки ПТП са произшествията с ранени или загинали. Местоположението и видът са по данните на МВР. Времето (където е посочено) е ориентировъчно – по метеорологичен модел на <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (CC BY 4.0). При отдалечаване близките ПТП се групират – приближете картата или натиснете групата. Когато координатите в данните на МВР са извън посочената област (напр. в морето или извън страната), точката е поставена в центъра на общината и е отбелязана като приблизителна.`;
  go()})();
