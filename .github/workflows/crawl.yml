@@ -15,7 +15,7 @@ on:
         description: 'само тези ОДМВР, една по една (през запетая, напр. Пловдив,Варна) – за ръчно пре-четене'
         default: ''
       rezhim:
-        description: 'auto – по часа (в :20–:35 пълно, иначе само ОДМВР); full – пълно; od – само ОДМВР'
+        description: 'auto – по часа (в :20–:35 пълно, иначе само ОДМВР); full – пълно; od – само ОДМВР; api – само ново ПТП от АПИ'
         default: 'auto'
 permissions:
   id-token: write
@@ -69,7 +69,8 @@ jobs:
           OD_BUDGET: ${{ inputs.od_budget || '4' }}
           OD_UNITS: ${{ inputs.od_units || '' }}
           MVR_BUDGET: ${{ inputs.od_units && '1500' || '600' }}
-          ONLY_OD: ${{ inputs.rezhim == 'full' && '0' || (inputs.rezhim == 'od' && '1' || '') }}
+          ONLY_OD: ${{ inputs.rezhim == 'full' && '0' || ((inputs.rezhim == 'od' || inputs.rezhim == 'api') && '1' || '') }}
+          ONLY_API: ${{ inputs.rezhim == 'api' && '1' || '' }}
         run: python scripts/crawl.py
       - name: Публикуване
         run: |

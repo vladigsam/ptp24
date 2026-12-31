@@ -10,6 +10,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  actions: write      # само за пускане на робота за новините при ново ПТП
 concurrency:
   group: api-pat
   cancel-in-progress: false
@@ -24,4 +25,10 @@ jobs:
           fetch-depth: 1
           sparse-checkout: scripts/api
       - name: АПИ → ptp24.eu
+        id: pat
         run: node scripts/api/api_pat.mjs
+      - name: Ново ПТП → роботът за новините веднага
+        if: steps.pat.outputs.novo_ptp == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run crawl.yml --repo "$GITHUB_REPOSITORY" --ref main -f rezhim=api
