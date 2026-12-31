@@ -146,6 +146,12 @@ async function oidc() {
   const r = await fetch(u + '&audience=' + encodeURIComponent('https://ptp24.eu/api/pat-in'), { headers: { authorization: 'Bearer ' + t } });
   return (await r.json()).value }
 
+// ново ПТП (номер, който не е имало при предишното изтегляне), започнало през последните 6 ч.; само в часовете на робота – 7:08–23:23
+export function novoPtp(F, prev, now) {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number), t = h * 60 + m;
+  if (t < 428 || t > 1403) return [];
+  return F.filter(f => f.k === 'ptp' && !(f.i in prev) && now - Date.parse(f.a || f.u) < 6 * 3600e3) }
+
 async function main() {
   const d = await getQnap();
   if (!d || !d.L || !(d.L[25] || []).length) { console.log('няма данни от QNAP22 – без промяна'); process.exit(1) }
@@ -166,6 +172,9 @@ async function main() {
   for (let i = 0; i < Math.max(add.length, 1); i += 40) {
     const part = { t, first, add: add.slice(i, i + 40), gone: i === 0 ? gone : [], seen: i === 0 };
     r = await fetch(SITE + '/api/pat-ev', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(part) });
-    console.log('pat-ev', r.status, (await r.text()).slice(0, 200)) } }
+    console.log('pat-ev', r.status, (await r.text()).slice(0, 200)) }
+  const np = first ? [] : novoPtp(F, prev, new Date());
+  if (np.length) { console.log('ново ПТП – пуска се роботът за новините:', np.map(f => f.i + ' ' + f.r).join('; '));
+    if (process.env.GITHUB_OUTPUT) (await import('node:fs')).appendFileSync(process.env.GITHUB_OUTPUT, 'novo_ptp=1\n') } }
 
 if (import.meta.url === 'file://' + process.argv[1]) main().catch(e => { console.error(e); process.exit(1) });
