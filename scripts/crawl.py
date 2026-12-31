@@ -45,6 +45,9 @@ DNEVNO = {}
 OD_DAYS = max(1, int(os.environ.get('OD_DAYS') or 1))
 # Бърза проверка само на ОДМВР (на всеки 15 мин. през деня): часовото пълно обхождане е в :23 (Cloudflare ptp24-cron).
 ONLY_OD = os.environ.get('ONLY_OD') == '1' or (os.environ.get('ONLY_OD') != '0' and not (20 <= dt.datetime.now(ZoneInfo('Europe/Sofia')).minute < 36))
+# Само АПИ: пуска се веднага от api-pat.yml при ново ПТП в данните на АПИ (rezhim=api) – без ОДМВР и без медии.
+ONLY_API = os.environ.get('ONLY_API') == '1'
+if ONLY_API: ONLY_OD = True
 VREME = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'novini', 'odmvr_vreme.json')
 FIRST = {}   # кога за пръв път виждаме всяко съобщение на ОДМВР / прокуратурата
 RESCAN = OD_DAYS > 1
@@ -100,6 +103,7 @@ SEL = [u for u in sorted(_UNITS, key=lambda u: _late(u)[1:]) if _late(u)[0]][:_C
 OD_UNITS = [u.strip() for u in (os.environ.get('OD_UNITS') or '').split(',') if u.strip() in _UNITS]
 OD_UNIT_PAUSE = float(os.environ.get('OD_UNIT_PAUSE') or 30)
 if OD_UNITS: SEL = OD_UNITS
+if ONLY_API: SEL = []
 KARTA_DUE = _due(_ST.get('karta', ''))
 MVR_OK = bool(SEL)
 MVR_USED, KARTA_DONE = [False], [False]
@@ -322,7 +326,27 @@ def _sof(iso):
     try: return dt.datetime.fromisoformat(str(iso).replace('Z', '+00:00')).astimezone(TZ).strftime('%d.%m.%Y %H:%M')
     except Exception: return ''
 
-def api_candidates(seen):
+def _mid(geo):
+    """Представителна точка на участъка по АПИ: точката на ПТП, а без нея – средата на първата линия."""
+    try:
+        if geo.get('p'): return geo['p']
+        l = geo['l'][0]; return l[len(l) // 2]
+    except Exception: return None
+
+def api_twin(geo, start, items):
+    """Същото ПТП, въведено от АПИ повторно с нов номер: до 1 km и до 6 ч. от вече публикувана новина по АПИ."""
+    m = _mid(geo)
+    if not m or not start: return None
+    for i in items:
+        q = _mid(i.get('geo') or {})
+        if not q or not i.get('time'): continue
+        try: t = dt.datetime.strptime(i['date'] + ' ' + i['time'][:5], '%Y-%m-%d %H:%M').replace(tzinfo=TZ)
+        except Exception: continue
+        km = (((m[0] - q[0]) * 111.2) ** 2 + ((m[1] - q[1]) * 81.5) ** 2) ** 0.5   # 81,5 km за 1° дължина при ширина 43°
+        if km <= 1 and abs((start - t).total_seconds()) <= 6 * 3600: return i['id']
+    return None
+
+def api_candidates(seen, items=()):
     """Нови ПТП от данните на АПИ – като официално съобщение (без web_search). Ключ в „seen“: api:<id>."""
     out, done = [], []
     try:
@@ -349,6 +373,10 @@ def api_candidates(seen):
             geo['l'] = [[[round(float(q[0]), 5), round(float(q[1]), 5)] for q in l[::max(1, len(l) // 60)] + [l[-1]]] for l in ls]
             if e.get('p'): geo['p'] = [round(float(e['p'][0][0]), 5), round(float(e['p'][0][1]), 5)]
         except Exception: geo = {}
+        try: st = dt.datetime.fromisoformat(str(e.get('a')).replace('Z', '+00:00'))
+        except Exception: st = None
+        tw = api_twin(geo, st, items)
+        if tw: log('АПИ – същото ПТП с нов номер, пропуснато', e['i'], '=', tw); continue
         out.append({'title': txt[:1500], 'source': API_SRC, 'url': API_URL + str(e['i']), 'od': True, 'api': True, 'geo': geo if (geo.get('l') or geo.get('p')) else None})
         if len(out) >= 5: break
     return out, done
@@ -1162,8 +1190,8 @@ def main():
     data = json.load(open(NEWS, encoding='utf-8'))
     items = [i for i in data.get('items', []) if i['id'] not in DROP]
     log('режим', 'само ОДМВР (бърза проверка)' if ONLY_OD else 'пълно обхождане', '· ОДМВР в това пускане:', ', '.join(SEL) or 'няма (всички са проверени през последния час)')
-    if ONLY_OD and not SEL:
-        log('бърза проверка на ОДМВР – пропусната'); return
+    # без ОДМВР за проверка в това пускане – пак се гледа АПИ (резерва, ако веднагашното пускане не е тръгнало)
+    api_only = ONLY_API or (ONLY_OD and not SEL)
     if ONLY_OD:
         for reg, slug in SLUGS.items():   # началните страници на областите – нужни за od_region
             if reg not in SEL: continue
@@ -1195,7 +1223,7 @@ def main():
     known_titles = {norm(i['title']) for i in items}
     SEEN.update(data.get('seen', []))
     cands = [] if ONLY_OD else candidates(known_titles, known_urls)
-    if extra_ok:
+    if extra_ok and not api_only:
         try:
             mc = media_candidates(known_titles, {norm(c['title']) for c in cands})
             if ONLY_OD: mc = [c for c in mc if BIG.search(c['title'])]   # бърза проверка – само тежките
@@ -1218,7 +1246,10 @@ def main():
         except Exception as e:
             log('прокуратура', e)
     try:
-        ac, ad = api_candidates(SEEN | known_urls)
+        ac, ad = api_candidates(SEEN | known_urls, items)
+        for _ in range(4 if ONLY_API else 0):   # пуснато заради ново ПТП – ако данните още не са се опреснили, изчаква до 4 мин
+            if ac or ad: break
+            time.sleep(60); ac, ad = api_candidates(SEEN | known_urls, items)
         odc += ac; od_done += ad; log('АПИ ПТП', len(ac))
     except Exception as e:
         log('АПИ ПТП', e)
@@ -1323,7 +1354,7 @@ def main():
                 json.dump(fbids, open('/tmp/ptp24_new.json', 'w', encoding='utf-8'))
         except Exception as e:
             log('законопроекти', e)
-    if TOKEN and ENRICH_N:
+    if TOKEN and ENRICH_N and not api_only:
         try:
             enrich(items)
         except Exception as e:
