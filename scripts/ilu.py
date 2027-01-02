@@ -183,6 +183,12 @@ def src(pid, small=False):
 
 def credit(pid):
     if str(pid).startswith('m'):
+        try:
+            import apimap
+            if apimap.source(pid) == 'mapbox':
+                return 'Сателитно изображение: © Mapbox © OpenStreetMap · участък по данни на АПИ'
+        except Exception:
+            pass
         return 'Карта: © OpenStreetMap contributors · участък по данни на АПИ'
     m = ((M or {}).get('meta') or {}).get(str(pid), {})
     a = m.get('a')
