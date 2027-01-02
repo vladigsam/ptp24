@@ -1,0 +1,47 @@
+name: proba-karta
+# Проба на сателитната карта (Mapbox) за новините по АПИ. Пуска се ръчно.
+# Прави картите за последните новини с участък на АПИ в папка proba-karta/ и ги записва
+# в отделен клон „proba-karta“. Сайтът (клон main) и публикуваните новини не се променят.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet --disable-pip-version-check pillow
+      - name: Сателитни карти за пробата
+        env:
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, 'scripts')
+          import apimap
+          if not apimap.sat_token():
+              print('ЛИПСВА тайната MAPBOX_TOKEN'); sys.exit(1)
+          n = json.load(open('novini/news.json'))
+          items = n if isinstance(n, list) else n.get('items', n)
+          geo = [i for i in items if i.get('geo')][:6]
+          os.makedirs('proba-karta', exist_ok=True)
+          for i in geo:
+              pid = apimap.map_id(i)
+              ok = apimap.render(i['geo'], pid, out='proba-karta')
+              print(i['id'], pid, ok, apimap.source(pid, 'proba-karta'))
+          PY
+      - name: Запис в клон proba-karta
+        run: |
+          git config user.name "ptp24-bot"
+          git config user.email "ptp24-bot@users.noreply.github.com"
+          git checkout -B proba-karta
+          git add proba-karta
+          git commit -m "Проба: сателитни карти за новините по АПИ"
+          git push -f origin proba-karta
